@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Volleyball Arcade Legends 3D</title>
+<style>
+  /* ====== BASE ====== */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#050816;color:#fff;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+    user-select:none;-webkit-user-select:none}
+  #app{position:fixed;inset:0}
+  #game{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+  .hidden{display:none !important}
+  .glass{background:linear-gradient(160deg,rgba(18,28,62,.84),rgba(8,12,30,.8));
+    border:1px solid rgba(120,170,255,.28);border-radius:14px;
+    box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .kicker{font-size:12px;letter-spacing:3px;font-weight:700;color:#7fb3ff;text-transform:uppercase}
+  .key{display:inline-block;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.28);font-size:11px;font-weight:700;letter-spacing:1px}
+
+  /* ====== BOTONES ====== */
+  .btn{cursor:pointer;border:none;border-radius:14px;padding:13px 24px;font-weight:900;
+    font-size:16px;letter-spacing:1.2px;color:#fff;text-transform:uppercase;
+    font-family:inherit;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;
+    box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.4)}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn-play{background:linear-gradient(180deg,#31c7ff,#1668ff);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .btn-spin{background:linear-gradient(180deg,#c46bff,#7a2bff);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .btn-free{background:linear-gradient(180deg,#3ee08f,#12a05c);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .btn-ghost{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.25)}
+
+  /* ====== HUD ====== */
+  #hud{position:absolute;inset:0;pointer-events:none;z-index:5}
+  #scoreboard{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;
+    gap:0;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.55);
+    border:1px solid rgba(150,190,255,.35);background:rgba(6,10,26,.82);backdrop-filter:blur(6px)}
+  .sb-side{display:flex;align-items:center;gap:12px;padding:8px 20px;min-width:150px}
+  .sb-p1{background:linear-gradient(90deg,rgba(30,110,255,.15),rgba(30,110,255,.55))}
+  .sb-bot{background:linear-gradient(270deg,rgba(255,60,80,.15),rgba(255,60,80,.55));justify-content:flex-end}
+  .sb-tag{font-weight:900;font-size:15px;letter-spacing:2px;display:flex;align-items:center;gap:6px}
+  .sb-num{font-size:44px;font-weight:900;line-height:1;font-style:italic;min-width:34px;text-align:center;
+    text-shadow:0 0 18px rgba(120,190,255,.9),0 3px 0 rgba(0,0,0,.45)}
+  .sb-bot .sb-num{text-shadow:0 0 18px rgba(255,110,120,.9),0 3px 0 rgba(0,0,0,.45)}
+  .sb-mid{padding:8px 18px;text-align:center;min-width:150px}
+  .sb-set{font-size:11px;letter-spacing:2.5px;color:#8fb3ff;font-weight:800}
+  .sb-goal{font-size:17px;font-weight:900;letter-spacing:1px;margin-top:2px;color:#ffe27a}
+  .serve-dot{width:9px;height:9px;border-radius:50%;background:#ffe27a;box-shadow:0 0 10px #ffe27a;display:inline-block;opacity:0}
+  .serve-dot.on{opacity:1}
+  #hud-left{position:absolute;top:16px;left:16px;padding:10px 14px;min-width:210px}
+  .lbl{font-size:10px;letter-spacing:2px;color:#8fb3ff;font-weight:800;margin-bottom:4px}
+  .style-chip{display:flex;align-items:center;gap:8px;font-size:17px}
+  #hud-style-dot{width:14px;height:14px;border-radius:50%;display:inline-block;box-shadow:0 0 12px currentColor;background:currentColor}
+  .style-chip em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+  .pity-line{font-size:12px;color:#b9c8ea;margin-top:5px}
+  .pity-line b{color:#ffe27a}
+  #hud-right{position:absolute;top:16px;right:16px;padding:10px 14px;text-align:right;min-width:170px}
+  .tickets{font-size:22px;font-weight:900}
+  #dash-box{position:absolute;left:16px;bottom:16px;padding:10px 14px;width:230px}
+  .dash-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;letter-spacing:2px;color:#cfe0ff;margin-bottom:6px}
+  .dash-bar{height:13px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+  #dash-fill{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,#31c7ff,#7dffcf);transition:background .2s}
+  #dash-fill.cooling{background:linear-gradient(90deg,#42527a,#7f8fb8)}
+  #hints{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 14px;display:flex;gap:14px;
+    font-size:12px;color:#c8d6f5;white-space:nowrap;max-width:96vw;overflow:hidden;flex-wrap:wrap;justify-content:center}
+  #hints b{color:#fff;background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.22);font-size:11px}
+  #round-label{position:absolute;top:96px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:3px;color:#9fb6e6;font-weight:800}
+
+  /* ====== TOAST / FLASH ====== */
+  #toast{position:absolute;top:24%;left:50%;max-width:96vw;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
+    font-size:clamp(26px,5vw,58px);font-weight:900;font-style:italic;letter-spacing:2px;text-align:center;white-space:nowrap;
+    transition:opacity .18s ease,transform .18s cubic-bezier(.2,1.6,.4,1);z-index:8;
+    text-shadow:0 0 24px rgba(80,160,255,.9),0 4px 0 rgba(0,0,0,.6)}
+  #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #toast.p1{color:#8fd0ff}
+  #toast.bot{color:#ff8a92;text-shadow:0 0 24px rgba(255,70,90,.9),0 4px 0 rgba(0,0,0,.6)}
+  #toast.ultra{color:#e2b8ff;text-shadow:0 0 26px #b46bff,0 0 50px #7a2bff,0 4px 0 rgba(0,0,0,.6)}
+  #toast.legend{color:#ffc26b;text-shadow:0 0 26px #ff7a1a,0 0 50px #ff3d00,0 4px 0 rgba(0,0,0,.6)}
+  #toast.plain{color:#fff;font-size:clamp(18px,2.6vw,30px)}
+  #flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:7;background:radial-gradient(circle at 50% 45%,rgba(220,190,255,.95),rgba(140,80,255,.35) 45%,rgba(0,0,0,0) 75%);transition:opacity .35s ease}
+  #flash.on{opacity:.75;transition:opacity .04s ease}
+
+  /* ====== MENÚ PRINCIPAL ====== */
+  #menu{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:24px 16px;
+    background:radial-gradient(ellipse at 50% 35%,rgba(12,20,52,.42),rgba(3,5,16,.9) 78%)}
+  .menu-inner{width:min(980px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto}
+  #menu h1{margin:0;font-size:clamp(38px,7vw,86px);font-weight:900;font-style:italic;letter-spacing:2px;line-height:.95;
+    background:linear-gradient(180deg,#ffffff 10%,#8fd0ff 45%,#2b7bff 78%,#1538a8 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 0 rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(60,140,255,.55))}
+  #menu h1 span{background:linear-gradient(180deg,#fff6c9 5%,#ffc23d 45%,#ff5a1f 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{max-width:640px;margin:0;color:#c7d6f5;font-size:15px;line-height:1.45}
+  .equipped-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:9px 18px;border-radius:18px;background:rgba(8,14,36,.8);
+    border:1px solid rgba(140,180,255,.35);font-weight:800;font-size:15px;max-width:720px;text-align:center}
+  .equipped-banner .badge{font-size:11px;letter-spacing:1.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12)}
+  .menu-buttons{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .menu-buttons .btn{font-size:19px;padding:15px 30px}
+  .cards-title{margin-top:8px;font-size:12px;letter-spacing:2.5px;font-weight:800;color:#9fb6e6}
+  .cards-title small{letter-spacing:0;font-weight:600;color:#7f92bd}
+  #style-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+  .style-card{position:relative;text-align:left;padding:12px 12px 11px;border-radius:16px;cursor:pointer;min-height:118px;
+    background:linear-gradient(165deg,rgba(22,32,66,.92),rgba(8,12,28,.92));border:2px solid rgba(120,150,220,.25);
+    transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
+  .style-card .sc-top{display:flex;align-items:center;gap:7px;font-weight:900;font-size:16px}
+  .style-card .sc-rar{font-size:10px;letter-spacing:1.6px;font-weight:900;text-transform:uppercase;margin-top:3px}
+  .style-card .sc-desc{font-size:11.5px;color:#b9c8ea;line-height:1.3;margin-top:6px}
+  .style-card .sc-state{position:absolute;right:10px;top:10px;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.1)}
+  .style-card.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.7)}
+  .style-card.owned:hover{transform:translateY(-3px)}
+  .style-card.equipped{transform:translateY(-3px)}
+  .style-card.r-comun.equipped{border-color:#9cc4ff;box-shadow:0 0 22px rgba(140,180,255,.45)}
+  .style-card.r-raro.equipped{border-color:#3dff9a;box-shadow:0 0 24px rgba(61,255,154,.5)}
+  .style-card.r-legendario.equipped{border-color:#ff9a2e;box-shadow:0 0 26px rgba(255,140,40,.6)}
+  .style-card.r-ultrasecreto.equipped{border-color:#d38bff;box-shadow:0 0 30px rgba(180,107,255,.75)}
+  .style-card.r-comun .sc-rar{color:#cfe0ff}.style-card.r-raro .sc-rar{color:#6dffb0}
+  .style-card.r-legendario .sc-rar{color:#ffb057}.style-card.r-ultrasecreto .sc-rar{color:#d9a6ff}
+  .menu-help{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#b8c7e8;margin-top:8px}
+  .menu-help b{color:#fff;background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.22);font-size:11px}
+
+  /* ====== RULETA ====== */
+  #spinOverlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;
+    background:radial-gradient(ellipse at 50% 40%,rgba(40,16,90,.55),rgba(3,4,14,.92) 75%)}
+  .spin-panel{width:min(620px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:11px;margin:auto;
+    padding:22px 20px 20px;border-radius:24px;background:linear-gradient(170deg,rgba(26,22,66,.94),rgba(8,8,26,.96));
+    border:1px solid rgba(170,130,255,.4);box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 60px rgba(120,60,255,.25)}
+  .spin-panel h2{margin:0;font-size:clamp(30px,5vw,46px);font-weight:900;font-style:italic;letter-spacing:2px;
+    background:linear-gradient(180deg,#fff,#d9a6ff 55%,#7a2bff);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 0 rgba(0,0,0,.5))}
+  .spin-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .glass.mini{padding:6px 12px;font-size:12px;color:#c8d6f5}
+  .glass.mini b{color:#ffe27a;font-size:14px}
+  .reel-window{position:relative;width:min(360px,92vw);height:108px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,#0a0e24,#141a3c);border:2px solid rgba(170,130,255,.55);
+    box-shadow:inset 0 0 26px rgba(0,0,0,.8),0 0 26px rgba(140,80,255,.35)}
+  #reel{position:absolute;left:0;top:0;width:100%;will-change:transform}
+  .reel-item{height:100px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:9px;
+    border-radius:14px;font-weight:900;font-size:22px;letter-spacing:1px}
+  .reel-item small{font-size:10px;letter-spacing:1.5px;opacity:.8;text-transform:uppercase;font-weight:800}
+  .reel-item .reel-ico{font-size:24px}
+  .r-comun{background:linear-gradient(90deg,#1c2748,#2c3d6e,#1c2748);color:#dbe8ff;border:2px solid #7d97cc}
+  .r-raro{background:linear-gradient(90deg,#0c3324,#1a6b46,#0c3324);color:#c4ffe0;border:2px solid #3dff9a}
+  .r-legendario{background:linear-gradient(90deg,#43180a,#8f3d09,#43180a);color:#ffe6c2;border:2px solid #ff9a2e;box-shadow:inset 0 0 22px rgba(255,120,20,.5)}
+  .r-ultrasecreto{background:linear-gradient(90deg,#24093f,#5b1fa8,#24093f,#5b1fa8);color:#f6e3ff;border:2px solid #e0a6ff;box-shadow:inset 0 0 26px rgba(180,107,255,.75)}
+  .reel-fade{position:absolute;left:0;right:0;height:26px;pointer-events:none}
+  .reel-fade.top{top:0;background:linear-gradient(180deg,rgba(6,8,22,.95),rgba(6,8,22,0))}
+  .reel-fade.bottom{bottom:0;background:linear-gradient(0deg,rgba(6,8,22,.95),rgba(6,8,22,0))}
+  .reel-marker{position:absolute;top:6px;bottom:6px;width:4px;border-radius:4px;background:#ffe27a;box-shadow:0 0 14px #ffe27a;pointer-events:none}
+  .reel-marker.left{left:8px}.reel-marker.right{right:8px}
+  #spin-result{padding:12px 18px;border-radius:16px;max-width:460px;animation:pop .35s cubic-bezier(.2,1.7,.4,1)}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .sr-rarity{font-size:11px;letter-spacing:2.5px;font-weight:900;text-transform:uppercase;opacity:.9}
+  .sr-name{font-size:30px;font-weight:900;font-style:italic;letter-spacing:1px;margin:2px 0 4px}
+  .sr-desc{font-size:13px;line-height:1.35;opacity:.95}
+  .odds{font-size:11px;color:#8fa1cc;line-height:1.4}
+  .spin-buttons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+  /* ====== FIN DE PARTIDA ====== */
+  #gameover{position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:radial-gradient(ellipse at 50% 45%,rgba(10,18,50,.6),rgba(2,4,12,.9) 80%)}
+  .over-panel{width:min(560px,100%);text-align:center;padding:26px 22px;border-radius:24px;
+    background:linear-gradient(170deg,rgba(18,28,64,.95),rgba(6,10,26,.96));border:1px solid rgba(140,180,255,.4);
+    box-shadow:0 24px 70px rgba(0,0,0,.65)}
+  .over-panel h2{margin:6px 0 4px;font-size:clamp(32px,6vw,56px);font-weight:900;font-style:italic;letter-spacing:2px}
+  .over-panel h2.win{color:#8fd0ff;text-shadow:0 0 30px rgba(60,150,255,.8),0 4px 0 rgba(0,0,0,.5)}
+  .over-panel h2.lose{color:#ff8a92;text-shadow:0 0 30px rgba(255,70,90,.8),0 4px 0 rgba(0,0,0,.5)}
+  .over-score{display:flex;align-items:center;justify-content:center;gap:14px;font-size:56px;font-weight:900;font-style:italic;margin:6px 0}
+  .over-score .p1{color:#8fd0ff}.over-score .bot{color:#ff8a92}.over-score i{color:#68789f;font-size:34px}
+  #over-sub{color:#c4d3f2;font-size:14px;line-height:1.45;margin:4px 0 14px}
+
+  @media (max-width:820px){
+    #style-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #hints{display:none}
+    #hud-left,#hud-right{top:88px;min-width:0;padding:8px 10px}
+    .sb-side{min-width:96px;padding:6px 12px}.sb-mid{min-width:96px;padding:6px 8px}.sb-num{font-size:34px}
+    .sb-goal{font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Lienzo donde se renderiza el juego 3D -->
+  <canvas id="game"></canvas>
+
+  <!-- ================= HUD DE PARTIDA ================= -->
+  <div id="hud" class="hidden">
+    <div id="scoreboard">
+      <div class="sb-side sb-p1">
+        <div class="sb-tag">TÚ <span class="serve-dot" id="srv-p1"></span></div>
+        <div class="sb-num" id="score-p1">0</div>
+      </div>
+      <div class="sb-mid">
+        <div class="sb-set">SET ÚNICO</div>
+        <div class="sb-goal">PRIMERO A 10</div>
+      </div>
+      <div class="sb-side sb-bot">
+        <div class="sb-tag"><span class="serve-dot" id="srv-bot"></span> BOT</div>
+        <div class="sb-num" id="score-bot">0</div>
+      </div>
+    </div>
+    <div id="hud-left" class="glass">
+      <div class="lbl">ESTILO EQUIPADO</div>
+      <div class="style-chip"><span id="hud-style-dot"></span><b id="hud-style-name">Novato</b><em id="hud-style-rarity">Común</em></div>
+      <div class="pity-line">Pity Ultra Secreto: <b id="hud-pity">0</b>/15</div>
+    </div>
+    <div id="hud-right" class="glass">
+      <div class="lbl">BOLETOS DE RULETA</div>
+      <div class="tickets">🎟️ <b id="hud-tickets">3</b></div>
+      <div class="pity-line">Giros totales: <b id="hud-spins">0</b></div>
+    </div>
+    <div id="dash-box" class="glass">
+      <div class="dash-head"><span>DASH</span><span class="key">SHIFT</span></div>
+      <div class="dash-bar"><div id="dash-fill"></div></div>
+    </div>
+    <div id="hints" class="glass">
+      <span><b>WASD</b> mover</span><span><b>ESPACIO</b> saltar</span><span><b>J / Clic izq</b> voleo</span>
+      <span><b>K / Clic der</b> remate</span><span><b>L / E</b> bloqueo</span><span><b>SHIFT</b> dash</span>
+    </div>
+  </div>
+
+  <!-- Avisos grandes (¡PUNTO!, ¡REMATE!, etc.) y destello de pantalla -->
+  <div id="toast"></div>
+  <div id="flash"></div>
+
+  <!-- ================= MENÚ PRINCIPAL ================= -->
+  <div id="menu">
+    <div class="menu-inner">
+      <div class="kicker">Arcade 3D · Inspirado en Volleyball Legends</div>
+      <h1>VOLLEYBALL <span>LEGENDS</span></h1>
+      <p class="sub">Primero en llegar a <b>10 puntos</b> gana el set. Gira la ruleta, consigue estilos con rarezas y domina la red contra el bot.</p>
+      <div class="equipped-banner" id="menu-equipped"></div>
+      <div class="menu-buttons">
+        <button id="btn-play" class="btn btn-play">▶ Jugar</button>
+        <button id="btn-spins" class="btn btn-spin">🎰 Ruleta / Spins</button>
+        <button id="btn-free" class="btn btn-free">🎁 Giros Gratis</button>
+      </div>
+      <div class="cards-title">TUS ESTILOS <small>(clic en uno desbloqueado para equiparlo)</small></div>
+      <div id="style-cards"></div>
+      <div class="menu-help">
+        <span><b>WASD / Flechas</b> mover</span><span><b>Espacio</b> saltar</span><span><b>J / Clic izq</b> recepción y voleo</span>
+        <span><b>K / Clic der</b> remate</span><span><b>L / E</b> bloqueo</span><span><b>Shift</b> dash</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RULETA DE ESTILOS ================= -->
+  <div id="spinOverlay" class="hidden">
+    <div class="spin-panel">
+      <div class="kicker">Ruleta de estilos</div>
+      <h2>🎰 SPINS</h2>
+      <div class="spin-top">
+        <div class="glass mini">Pity Ultra Secreto <b id="spin-pity">0/15</b></div>
+        <div class="glass mini">Boletos 🎟️ <b id="spin-tickets">3</b></div>
+        <div class="glass mini">Giros <b id="spin-count">0</b></div>
+      </div>
+      <div class="reel-window">
+        <div id="reel"></div>
+        <div class="reel-fade top"></div><div class="reel-fade bottom"></div>
+        <div class="reel-marker left"></div><div class="reel-marker right"></div>
+      </div>
+      <div id="spin-result" class="hidden"></div>
+      <div class="odds">Común 55% · Raro 28% · Legendario 13% · Ultra Secreto 4% · Ultra Secreto garantizado en el giro 15 sin conseguirlo</div>
+      <div class="spin-buttons">
+        <button id="btn-spin" class="btn btn-spin">🎰 Girar (1 boleto)</button>
+        <button id="btn-spin-free" class="btn btn-free">🎁 Giro Gratis</button>
+        <button id="btn-spin-close" class="btn btn-ghost">Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FIN DEL SET ================= -->
+  <div id="gameover" class="hidden">
+    <div class="over-panel">
+      <div class="kicker">Fin del set</div>
+      <h2 id="over-title">¡GANASTE!</h2>
+      <div class="over-score"><span class="p1" id="over-p1">0</span><i>—</i><span class="bot" id="over-bot">0</span></div>
+      <p id="over-sub"></p>
+      <div class="spin-buttons">
+        <button id="btn-again" class="btn btn-play">↻ Revancha</button>
+        <button id="btn-menu" class="btn btn-ghost">Menú principal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js local (funciona sin internet). Si falta, se carga desde CDN. -->
+<script src="vendor/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"><\/script>');</script>
+<script>
+/* =========================================================================
+   VOLLEYBALL ARCADE LEGENDS 3D — Parte 1: utilidades, constantes, estilos,
+   guardado, renderer, cámara, luces y texturas procedurales (CanvasTexture).
+   ========================================================================= */
+'use strict';
+
+/* ---------- 0. Utilidades matemáticas cortas ---------- */
+const clamp = (v, a, b) => (v < a ? a : (v > b ? b : v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const damp = (a, b, lambda, dt) => a + (b - a) * (1 - Math.exp(-lambda * dt));
+const rand = (a, b) => a + Math.random() * (b - a);
+const randi = (a, b) => Math.floor(rand(a, b + 1));
+const $ = (id) => document.getElementById(id);
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ---------- 1. Constantes del mundo (1 unidad = 1 metro) ---------- */
+const COURT_HW = 4.5;            // media anchura de la cancha (eje X)
+const COURT_HL = 9.0;            // media longitud de la cancha (eje Z)
+const NET_TOP = 2.43;            // altura de la red
+const NET_HALF_W = 4.8;          // media anchura de la malla de la red
+const BALL_R = 0.17;             // radio del balón
+const BALL_G = 19.0;             // gravedad del balón (arcade)
+const BALL_DRAG = 0.10;          // rozamiento del aire
+const MAGNUS = 0.0022;           // coeficiente del efecto (spin)
+const PLAYER_G = 19.0;           // gravedad de jugadores
+const WIN_SCORE = 10;            // puntos para ganar el set
+const BASE_SPEED = 7.2;          // velocidad de P1
+const BASE_JUMP_V = 7.05;        // impulso de salto base
+const BASE_SPIKE_SPEED = 17.5;   // velocidad base de remate
+const DASH_CD = 2.4;             // recarga del dash (s)
+const P1_LIMITS = { minX: -6.2, maxX: 6.2, minZ: 0.5, maxZ: 10.6 };   // campo de P1 (z > 0)
+const BOT_LIMITS = { minX: -6.2, maxX: 6.2, minZ: -10.6, maxZ: -0.5 }; // campo del bot (z < 0)
+const ARENA = { minX: -21, maxX: 21, minZ: -23, maxZ: 19, maxY: 15.5 }; // límites del gimnasio
+const SAVE_KEY = 'vball_arcade_legends_v1';
+
+/* ---------- 2. Estilos y rarezas ---------- */
+const STYLES = {
+  comun: {
+    id: 'comun', name: 'Novato', rarity: 'Común', rarityKey: 'comun', icon: '🏐',
+    desc: 'Estadísticas base equilibradas. El punto de partida perfecto.',
+    color: 0xbfd8ff, css: '#cfe0ff', aura: 0x8fb8ff, aura2: 0xe6f0ff,
+    trail: [0xffffff, 0xa9d6ff, 0x6fb2ff], weight: 55, jumpMul: 1, spikeMul: 1
+  },
+  raro: {
+    id: 'raro', name: 'Saltarín', rarity: 'Raro', rarityKey: 'raro', icon: '🦘',
+    desc: '+25% de altura de salto. Llega a balones imposibles y remata por encima del bloqueo.',
+    color: 0x4dff9a, css: '#5dffa8', aura: 0x3dff9a, aura2: 0xb6ffd9,
+    trail: [0x7dffb0, 0x3dff9a, 0xd8ffe9], weight: 28, jumpMul: 1.25, spikeMul: 1
+  },
+  legendario: {
+    id: 'legendario', name: 'Cañón', rarity: 'Legendario', rarityKey: 'legendario', icon: '🔥',
+    desc: 'Remates un 35% más rápidos con estela de fuego 3D.',
+    color: 0xff8a2a, css: '#ffa24a', aura: 0xff6a1a, aura2: 0xffd36b,
+    trail: [0xff5a00, 0xffa21a, 0xffe066], weight: 13, jumpMul: 1, spikeMul: 1.35, fire: true
+  },
+  ultrasecreto: {
+    id: 'ultrasecreto', name: 'Dios del Aire', rarity: 'Ultra Secreto', rarityKey: 'ultrasecreto', icon: '⚡',
+    desc: 'Doble salto en el aire + remate ultrarrápido con partículas de rayo y cámara lenta al impactar.',
+    color: 0xb46bff, css: '#cf96ff', aura: 0x9b4dff, aura2: 0x7ff0ff,
+    trail: [0xffffff, 0xd9a6ff, 0x8f5bff], weight: 4, jumpMul: 1, spikeMul: 1.55,
+    doubleJump: true, hitstop: true, lightning: true
+  }
+};
+const STYLE_IDS = ['comun', 'raro', 'legendario', 'ultrasecreto'];
+const PITY_MAX = 15; // giro en el que se garantiza el Ultra Secreto
+
+/* ---------- 3. Guardado local (pity, estilos, boletos) ---------- */
+let save = { pity: 0, tickets: 3, spins: 0, wins: 0, owned: { comun: true }, equipped: 'comun' };
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      save = Object.assign(save, d);
+      save.owned = Object.assign({ comun: true }, d.owned || {});
+      if (!STYLES[save.equipped] || !save.owned[save.equipped]) save.equipped = 'comun';
+      save.pity = clamp(Number(save.pity) || 0, 0, PITY_MAX - 1);
+      save.tickets = Math.max(0, Number(save.tickets) || 0);
+    }
+  } catch (e) { /* localStorage no disponible: seguimos en memoria */ }
+}
+function persist() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* nada */ }
+}
+
+/* ---------- 4. Renderer, escena, cámara e iluminación ---------- */
+const canvas = $('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.shadowMap.enabled = true;                 // sombras en tiempo real
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070b1c);
+scene.fog = new THREE.Fog(0x070b1c, 34, 80);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 220);
+camera.position.set(0, 6.4, 14.5);
+
+// Luz ambiental hemisférica (cielo azulado / suelo cálido)
+scene.add(new THREE.HemisphereLight(0x9fc4ff, 0x3a2a22, 1.15));
+
+// Luz direccional principal con sombras en tiempo real
+const sun = new THREE.DirectionalLight(0xfff3dd, 2.4);
+sun.position.set(9, 20, 11);
+sun.target.position.set(0, 0, -1);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -17; sun.shadow.camera.right = 17;
+sun.shadow.camera.top = 17; sun.shadow.camera.bottom = -17;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+scene.add(sun); scene.add(sun.target);
+
+// Luces de apoyo del gimnasio (sin sombras, solo para dar color)
+const pLightA = new THREE.PointLight(0xfff0d0, 160, 46, 2); pLightA.position.set(0, 11.5, 2); scene.add(pLightA);
+const pLightB = new THREE.PointLight(0x7fa8ff, 110, 46, 2); pLightB.position.set(-1, 11.5, -9); scene.add(pLightB);
+const pLightC = new THREE.PointLight(0xff7ab0, 70, 40, 2); pLightC.position.set(10, 8, 4); scene.add(pLightC);
+
+/* ---------- 5. Texturas procedurales (CanvasTexture, sin imágenes externas) ---------- */
+// 5.1 Suelo del gimnasio: baldosas oscuras con juntas
+function makeSurroundTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#141d3a'; g.fillRect(0, 0, 256, 256);
+  for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
+    const l = 16 + randi(-3, 4);
+    g.fillStyle = `hsl(${222 + randi(-6, 6)}, 48%, ${l}%)`;
+    g.fillRect(tx * 64 + 2, ty * 64 + 2, 60, 60);
+    // brillo sutil en la baldosa
+    const gr = g.createLinearGradient(tx * 64, ty * 64, tx * 64 + 64, ty * 64 + 64);
+    gr.addColorStop(0, 'rgba(140,180,255,0.10)'); gr.addColorStop(1, 'rgba(0,0,0,0.12)');
+    g.fillStyle = gr; g.fillRect(tx * 64 + 2, ty * 64 + 2, 60, 60);
+  }
+  for (let i = 0; i < 700; i++) {
+    g.fillStyle = `rgba(255,255,255,${Math.random() * 0.035})`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, rand(2, 14), 1.2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// 5.2 Cancha (16m x 26m): madera procedural, zona interior azul y líneas blancas
+function makeCourtTexture() {
+  const PPM = 50, W = 16 * PPM, H = 26 * PPM; // 50 px por metro
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const wx = (x) => (x + 8) * PPM;   // mundo X (-8..8) -> píxel
+  const wz = (z) => (z + 13) * PPM;  // mundo Z (-13..13) -> píxel
+
+  // Fondo de madera clara (zona exterior)
+  g.fillStyle = '#b9773d'; g.fillRect(0, 0, W, H);
+  // Tablones verticales a lo largo de Z
+  const plankW = 0.28 * PPM;
+  for (let x = 0; x < W; x += plankW) {
+    g.fillStyle = `hsl(${27 + randi(-4, 5)}, ${58 + randi(-8, 8)}%, ${50 + randi(-6, 6)}%)`;
+    g.fillRect(x, 0, plankW - 1.4, H);
+    let y = Math.random() * 2.4 * PPM;
+    while (y < H) { g.fillStyle = 'rgba(50,25,8,0.28)'; g.fillRect(x, y, plankW - 1.4, 2); y += rand(1.6, 3.4) * PPM; }
+  }
+  // Veta y ruido de la madera
+  for (let i = 0; i < 1800; i++) {
+    g.fillStyle = Math.random() < 0.5 ? `rgba(255,225,175,${rand(0.03, 0.08)})` : `rgba(70,35,10,${rand(0.03, 0.08)})`;
+    g.fillRect(Math.random() * W, Math.random() * H, rand(10, 70), 1.5);
+  }
+  // Zona interior de la cancha: tinte azul semitransparente sobre la madera
+  g.fillStyle = 'rgba(22,84,196,0.66)';
+  g.fillRect(wx(-COURT_HW), wz(-COURT_HL), COURT_HW * 2 * PPM, COURT_HL * 2 * PPM);
+  const grd = g.createLinearGradient(0, wz(-COURT_HL), 0, wz(COURT_HL));
+  grd.addColorStop(0, 'rgba(6,16,64,0.40)'); grd.addColorStop(0.5, 'rgba(70,150,255,0.10)'); grd.addColorStop(1, 'rgba(6,16,64,0.40)');
+  g.fillStyle = grd; g.fillRect(wx(-COURT_HW), wz(-COURT_HL), COURT_HW * 2 * PPM, COURT_HL * 2 * PPM);
+  // Zona de ataque (3 m) ligeramente más clara para leer la pista
+  g.fillStyle = 'rgba(120,190,255,0.08)';
+  g.fillRect(wx(-COURT_HW), wz(-3), COURT_HW * 2 * PPM, 3 * PPM);
+  g.fillRect(wx(-COURT_HW), wz(0), COURT_HW * 2 * PPM, 3 * PPM);
+
+  // Líneas de límite, línea central y líneas de ataque (blanco brillante)
+  g.strokeStyle = '#ffffff'; g.lineWidth = 0.075 * PPM;
+  g.shadowColor = 'rgba(255,255,255,0.85)'; g.shadowBlur = 7;
+  g.strokeRect(wx(-COURT_HW), wz(-COURT_HL), COURT_HW * 2 * PPM, COURT_HL * 2 * PPM);
+  g.beginPath();
+  for (const z of [-3, 0, 3]) { g.moveTo(wx(-COURT_HW), wz(z)); g.lineTo(wx(COURT_HW), wz(z)); }
+  g.stroke();
+  g.shadowBlur = 0;
+
+  // Borde exterior del tapiz
+  g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H - 8);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// 5.3 Balón: paneles curvos azul / amarillo / blanco (textura equirectangular)
+function makeBallTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f6f8ff'; g.fillRect(0, 0, 512, 256);
+  const panel = (x0, col) => {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x0, 0); g.bezierCurveTo(x0 + 58, 60, x0 + 58, 196, x0, 256);
+    g.lineTo(x0 + 62, 256); g.bezierCurveTo(x0 + 122, 196, x0 + 122, 60, x0 + 62, 0);
+    g.closePath(); g.fill();
+    // sombra interior para dar volumen al panel
+    g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 4; g.stroke();
+  };
+  panel(18, '#1f5fe0'); panel(150, '#ffd21f'); panel(282, '#1f5fe0'); panel(414, '#ffd21f'); panel(-50, '#1f5fe0'); panel(546, '#ffd21f');
+  // Costuras blancas entre paneles
+  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 5;
+  for (const x0 of [80, 212, 344, 476]) {
+    g.beginPath(); g.moveTo(x0, 0); g.bezierCurveTo(x0 + 58, 60, x0 + 58, 196, x0, 256); g.stroke();
+  }
+  // Oscurecer polos
+  const top = g.createLinearGradient(0, 0, 0, 40); top.addColorStop(0, 'rgba(0,0,0,0.35)'); top.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = top; g.fillRect(0, 0, 512, 40);
+  const bot = g.createLinearGradient(0, 256, 0, 216); bot.addColorStop(0, 'rgba(0,0,0,0.35)'); bot.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = bot; g.fillRect(0, 216, 512, 40);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// 5.4 Red: malla blanca semitransparente sobre fondo transparente
+function makeNetTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 256, 256);
+  g.strokeStyle = 'rgba(238,246,255,0.95)'; g.lineWidth = 3.2;
+  for (let i = 0; i <= 16; i++) {
+    const p = i * 16;
+    g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke();
+    g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// 5.5 Carteles/banderines del gimnasio
+function makeBannerTexture(text, c1, c2, accent) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 128);
+  g.strokeStyle = accent; g.lineWidth = 6; g.strokeRect(6, 6, 500, 116);
+  g.fillStyle = accent; g.fillRect(0, 0, 26, 128); g.fillRect(486, 0, 26, 128);
+  g.font = 'italic 900 56px "Trebuchet MS", Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillText(text, 258, 68);
+  g.fillStyle = '#ffffff'; g.fillText(text, 256, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// 5.6 Marcador gigante del fondo del gimnasio
+function makeBigScreenTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 360;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 360); gr.addColorStop(0, '#0c1230'); gr.addColorStop(1, '#060a1c');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 360);
+  g.strokeStyle = '#3d7dff'; g.lineWidth = 10; g.strokeRect(8, 8, 1008, 344);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = 'italic 900 112px "Trebuchet MS", Arial, sans-serif';
+  g.fillStyle = '#63b6ff'; g.fillText('VOLLEYBALL', 512, 118);
+  g.font = 'italic 900 108px "Trebuchet MS", Arial, sans-serif';
+  g.fillStyle = '#ffb43d'; g.fillText('LEGENDS', 512, 232);
+  g.font = '800 28px "Trebuchet MS", Arial, sans-serif'; g.fillStyle = '#9fb6e6';
+  g.fillText('★  ARENA ARCADE 3D  ·  PRIMERO A 10  ★', 512, 318);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
+  return t;
+}
+</script>
+<script>
+/* =========================================================================
+   Parte 2: escenario 3D (cancha, red, postes, gimnasio, gradas, carteles)
+   ========================================================================= */
+
+// Helper para crear cajas con posición
+function addBox(w, h, d, x, y, z, mat, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  (parent || scene).add(m);
+  return m;
+}
+
+function buildArena() {
+  /* ----- 6.1 Suelo general del gimnasio ----- */
+  const surrTex = makeSurroundTexture(); surrTex.repeat.set(22, 22);
+  const gym = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 120),
+    new THREE.MeshStandardMaterial({ map: surrTex, roughness: 0.9, metalness: 0.05, color: 0xb8c6ff })
+  );
+  gym.rotation.x = -Math.PI / 2; gym.receiveShadow = true; scene.add(gym);
+
+  /* ----- 6.2 Tapiz de la cancha con textura procedural ----- */
+  const court = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 26),
+    new THREE.MeshStandardMaterial({ map: makeCourtTexture(), roughness: 0.55, metalness: 0.04 })
+  );
+  court.rotation.x = -Math.PI / 2; court.position.y = 0.012; court.receiveShadow = true; scene.add(court);
+
+  /* ----- 6.3 Red semitransparente, cinta superior, postes y antenas ----- */
+  const netTex = makeNetTexture(); netTex.repeat.set(10, 2);
+  const net = new THREE.Mesh(
+    new THREE.PlaneGeometry(NET_HALF_W * 2, 1.0),
+    new THREE.MeshStandardMaterial({
+      map: netTex, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false,
+      roughness: 0.8, metalness: 0.1, emissive: 0x9fb8ff, emissiveIntensity: 0.22
+    })
+  );
+  net.position.set(0, NET_TOP - 0.5, 0); scene.add(net);
+  // Cinta blanca superior e inferior
+  const tapeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, emissive: 0xbfd4ff, emissiveIntensity: 0.25 });
+  addBox(NET_HALF_W * 2, 0.07, 0.035, 0, NET_TOP, 0, tapeMat);
+  addBox(NET_HALF_W * 2, 0.04, 0.03, 0, NET_TOP - 1.0, 0, tapeMat);
+
+  // Postes metálicos
+  const postMat = new THREE.MeshStandardMaterial({ color: 0xaebfd8, metalness: 0.92, roughness: 0.28 });
+  const postPadMat = new THREE.MeshStandardMaterial({ color: 0x1d4fd8, roughness: 0.7, emissive: 0x0a1f66, emissiveIntensity: 0.4 });
+  for (const sx of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, NET_TOP + 0.32, 18), postMat);
+    post.position.set(sx * (NET_HALF_W + 0.12), (NET_TOP + 0.32) / 2, 0); post.castShadow = true; scene.add(post);
+    addBox(0.62, 0.1, 0.62, sx * (NET_HALF_W + 0.12), 0.05, 0, postMat);           // base
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 1.15, 14), postPadMat);
+    pad.position.set(sx * (NET_HALF_W + 0.12), 0.68, 0); scene.add(pad);            // protector acolchado
+    // Antena (varilla roja y blanca que marca el límite lateral por encima de la red)
+    const antW = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.9, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    antW.position.set(sx * (COURT_HW + 0.1), NET_TOP - 0.5, 0); scene.add(antW);
+    const antR = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.95, 8), new THREE.MeshBasicMaterial({ color: 0xff2f4a }));
+    antR.position.set(sx * (COURT_HW + 0.1), NET_TOP + 0.45, 0); scene.add(antR);
+  }
+
+  /* ----- 6.4 Estructura del gimnasio (paredes, techo, neones) ----- */
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x121a3a, roughness: 0.92, metalness: 0.05 });
+  const wallMat2 = new THREE.MeshStandardMaterial({ color: 0x0e1532, roughness: 0.92, metalness: 0.05 });
+  const ceilMat = new THREE.MeshStandardMaterial({ color: 0x0a0f24, roughness: 1, side: THREE.DoubleSide });
+  addBox(46, 18, 1, 0, 9, -24.5, wallMat);          // pared del fondo
+  addBox(46, 18, 1, 0, 9, 20.5, wallMat);           // pared tras la cámara
+  addBox(1, 18, 46, -22.5, 9, -2, wallMat2);       // pared izquierda
+  addBox(1, 18, 46, 22.5, 9, -2, wallMat2);        // pared derecha
+  addBox(46, 1, 46, 0, 17.8, -2, ceilMat);          // techo
+
+  // Franjas de neón en las paredes laterales y del fondo
+  const neonA = new THREE.MeshBasicMaterial({ color: 0x35d0ff });
+  const neonB = new THREE.MeshBasicMaterial({ color: 0xff4d9a });
+  for (const sx of [-1, 1]) {
+    addBox(0.12, 0.22, 38, sx * 21.9, 4.6, -2, neonA);
+    addBox(0.12, 0.22, 38, sx * 21.9, 10.8, -2, neonB);
+    addBox(0.12, 0.22, 38, sx * 21.9, 14.2, -2, neonA);
+  }
+  addBox(38, 0.22, 0.12, 0, 15.2, -23.9, neonA);
+  addBox(38, 0.22, 0.12, 0, 3.2, -23.9, neonB);
+
+  /* ----- 6.5 Gradas con asientos de colores a ambos lados ----- */
+  const stepMatA = new THREE.MeshStandardMaterial({ color: 0x18223f, roughness: 0.9 });
+  const stepMatB = new THREE.MeshStandardMaterial({ color: 0x131b36, roughness: 0.9 });
+  const seatCols = [0x2b6cff, 0xff4d6d, 0xffc23d, 0x35d0a5];
+  const seatMats = seatCols.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, emissive: c, emissiveIntensity: 0.12 }));
+  for (const sx of [-1, 1]) {
+    for (let r = 0; r < 6; r++) {
+      const h = 0.55 + r * 0.55;
+      const x = sx * (9.9 + r * 1.15);
+      addBox(1.15, h, 27, x, h / 2, -2.5, r % 2 ? stepMatA : stepMatB);
+      for (let s = 0; s < 11; s++) {
+        addBox(0.6, 0.16, 1.9, x - sx * 0.1, h + 0.08, -15 + s * 2.5, seatMats[(r + s) % 4]);
+      }
+    }
+    // Barandilla luminosa al borde de la grada
+    addBox(0.1, 0.1, 27, sx * 9.25, 1.05, -2.5, sx < 0 ? neonA : neonB);
+  }
+
+  /* ----- 6.6 Carteles y pantalla gigante del fondo ----- */
+  const banners = [
+    { tex: makeBannerTexture('VOLLEYBALL', '#0f2a6b', '#1a4fd0', '#ffd23d'), x: -12.5, y: 7.4, ry: 0 },
+    { tex: makeBannerTexture('LEGENDS', '#5a1408', '#c23a12', '#ffe27a'), x: 12.5, y: 7.4, ry: 0 },
+    { tex: makeBannerTexture('ARENA 3D', '#0c3a2c', '#128a5e', '#b8ffd9'), x: 0, y: 5.2, ry: 0 }
+  ];
+  for (const b of banners) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 2.12), new THREE.MeshBasicMaterial({ map: b.tex }));
+    m.position.set(b.x, b.y, -23.9); m.rotation.y = b.ry; scene.add(m);
+  }
+  // Pantalla gigante
+  addBox(13.6, 4.9, 0.5, 0, 12.4, -24.1, new THREE.MeshStandardMaterial({ color: 0x05070f, roughness: 0.6 }));
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(13, 4.55), new THREE.MeshBasicMaterial({ map: makeBigScreenTexture() }));
+  screen.position.set(0, 12.4, -23.82); scene.add(screen);
+
+  // Carteles laterales (en las paredes de los lados)
+  const sideBannerTex = makeBannerTexture('VOLLEYBALL LEGENDS', '#241048', '#6a24c8', '#ffd23d');
+  for (const sx of [-1, 1]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.5), new THREE.MeshBasicMaterial({ map: sideBannerTex }));
+    m.position.set(sx * 21.9, 8.2, -6); m.rotation.y = sx * -Math.PI / 2; scene.add(m);
+  }
+
+  /* ----- 6.7 Focos del techo (cuerpos emisivos) ----- */
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff6dd });
+  for (const lx of [-8, -3, 3, 8]) for (const lz of [-9, -1, 7]) {
+    addBox(1.3, 0.16, 0.5, lx, 16.4, lz, new THREE.MeshStandardMaterial({ color: 0x1b2340, roughness: 0.6 }));
+    addBox(1.15, 0.06, 0.36, lx, 16.3, lz, lampMat);
+  }
+}
+buildArena();
+</script>
+<script>
+/* =========================================================================
+   Parte 3: balón, sombra del balón, partículas 3D, destellos, avatares
+   articulados, auras de estilo e indicadores de alcance / bloqueo.
+   ========================================================================= */
+
+/* ----- 7. Balón y su sombra circular en el suelo ----- */
+const ball = {
+  mesh: null, pos: new THREE.Vector3(0, 3, 0), vel: new THREE.Vector3(), spin: new THREE.Vector3(),
+  axis: new THREE.Vector3(0, 1, 0), radius: BALL_R
+};
+ball.mesh = new THREE.Mesh(
+  new THREE.SphereGeometry(BALL_R, 32, 22),
+  new THREE.MeshStandardMaterial({ map: makeBallTexture(), roughness: 0.45, metalness: 0.05, emissive: 0x223355, emissiveIntensity: 0.15 })
+);
+ball.mesh.castShadow = true; scene.add(ball.mesh);
+
+// Sombra circular oscura proyectada siempre bajo el balón (clave para leer la caída)
+const ballShadow = new THREE.Mesh(
+  new THREE.CircleGeometry(1, 36),
+  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false })
+);
+ballShadow.rotation.x = -Math.PI / 2; ballShadow.position.y = 0.03; ballShadow.renderOrder = 3; scene.add(ballShadow);
+function updateBallShadow() {
+  const h = Math.max(0, ball.pos.y - BALL_R);
+  const s = clamp(0.24 + h * 0.05, 0.24, 1.15);
+  ballShadow.position.set(ball.pos.x, 0.032, ball.pos.z);
+  ballShadow.scale.set(s, s, s);
+  ballShadow.material.opacity = clamp(0.62 - h * 0.04, 0.16, 0.62);
+}
+
+/* ----- 8. Sistema de partículas 3D (InstancedMesh) ----- */
+const PARTICLE_MAX = 560;
+const particles = [];
+let particleIdx = 0, particleMesh = null;
+const _dummy = new THREE.Object3D();
+const _col = new THREE.Color();
+function initParticles() {
+  const geo = new THREE.IcosahedronGeometry(0.075, 0);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+  particleMesh = new THREE.InstancedMesh(geo, mat, PARTICLE_MAX);
+  particleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  particleMesh.frustumCulled = false; particleMesh.renderOrder = 6;
+  _dummy.scale.set(0, 0, 0); _dummy.updateMatrix();
+  for (let i = 0; i < PARTICLE_MAX; i++) {
+    particles.push({ life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0.1, grav: 8, drag: 2 });
+    particleMesh.setMatrixAt(i, _dummy.matrix);
+    particleMesh.setColorAt(i, _col.set(0xffffff));
+  }
+  scene.add(particleMesh);
+}
+// Crea una partícula (reutiliza el hueco más antiguo del anillo)
+function spawnParticle(x, y, z, vx, vy, vz, life, size, color, grav, drag) {
+  const i = particleIdx; particleIdx = (particleIdx + 1) % PARTICLE_MAX;
+  const p = particles[i];
+  p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz;
+  p.life = life; p.max = life; p.size = size;
+  p.grav = grav === undefined ? 8 : grav; p.drag = drag === undefined ? 2 : drag;
+  particleMesh.setColorAt(i, _col.set(color));
+  if (particleMesh.instanceColor) particleMesh.instanceColor.needsUpdate = true;
+}
+// Ráfaga esférica de partículas
+function burst(x, y, z, color, count, speed, opt) {
+  opt = opt || {};
+  for (let i = 0; i < count; i++) {
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(rand(-1, 1));
+    const s = speed * rand(0.3, 1.15);
+    const col = Array.isArray(color) ? color[randi(0, color.length - 1)] : color;
+    spawnParticle(
+      x, y, z,
+      Math.sin(ph) * Math.cos(th) * s, Math.abs(Math.cos(ph)) * s * 0.9 + (opt.vy || 0), Math.sin(ph) * Math.sin(th) * s,
+      (opt.life || 0.5) * rand(0.6, 1.2), (opt.size || 0.11) * rand(0.6, 1.4), col,
+      opt.grav === undefined ? 8 : opt.grav, opt.drag === undefined ? 2.2 : opt.drag
+    );
+  }
+}
+function updateParticles(dt) {
+  for (let i = 0; i < PARTICLE_MAX; i++) {
+    const p = particles[i];
+    if (p.life > 0) {
+      p.life -= dt;
+      if (p.life > 0) {
+        p.vy -= p.grav * dt;
+        const d = Math.max(0, 1 - p.drag * dt);
+        p.vx *= d; p.vy *= d; p.vz *= d;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        if (p.y < 0.05 && p.grav > 0) { p.y = 0.05; p.vy *= -0.35; }
+        const k = p.life / p.max;
+        const s = p.size * (0.3 + 0.7 * k);
+        _dummy.position.set(p.x, p.y, p.z);
+        _dummy.scale.setScalar(s);
+        _dummy.rotation.set(p.x * 2.3, p.y * 2.3, p.z * 2.3);
+      } else { _dummy.scale.setScalar(0); }
+    } else { _dummy.scale.setScalar(0); }
+    _dummy.updateMatrix();
+    particleMesh.setMatrixAt(i, _dummy.matrix);
+  }
+  particleMesh.instanceMatrix.needsUpdate = true;
+}
+
+/* ----- 9. Destellos de impacto (esferas aditivas que se expanden) ----- */
+const flashes = [];
+function initFlashes() {
+  for (let i = 0; i < 7; i++) {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 18, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    m.visible = false; m.renderOrder = 7; scene.add(m);
+    flashes.push({ mesh: m, t: 0, dur: 0.26, max: 1 });
+  }
+}
+function spawnFlash(pos, color, maxScale, dur) {
+  let f = flashes.find(q => q.t <= 0) || flashes[0];
+  f.t = dur || 0.26; f.dur = f.t; f.max = maxScale;
+  f.mesh.position.copy(pos); f.mesh.material.color.set(color); f.mesh.visible = true;
+}
+function updateFlashes(dt) {
+  for (const f of flashes) {
+    if (f.t > 0) {
+      f.t -= dt;
+      const k = 1 - clamp(f.t / f.dur, 0, 1);
+      f.mesh.scale.setScalar(f.max * (0.15 + 0.85 * k));
+      f.mesh.material.opacity = (1 - k) * 0.8;
+      if (f.t <= 0) f.mesh.visible = false;
+    }
+  }
+}
+
+/* ----- 10. Avatares articulados estilo bloque/anime ----- */
+// Devuelve una jerarquía de grupos (cadera, rodilla, hombro, codo, cabeza, pelo...)
+function createAvatar(c) {
+  const matP = new THREE.MeshStandardMaterial({ color: c.primary, roughness: 0.5, metalness: 0.12 });
+  const matS = new THREE.MeshStandardMaterial({ color: c.secondary, roughness: 0.55, metalness: 0.1 });
+  const matD = new THREE.MeshStandardMaterial({ color: c.dark, roughness: 0.65 });
+  const matSkin = new THREE.MeshStandardMaterial({ color: c.skin, roughness: 0.75 });
+  const matHair = new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.45, emissive: c.hair, emissiveIntensity: 0.12 });
+  const matGlow = new THREE.MeshBasicMaterial({ color: c.glow });
+
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+
+  // Cadera y torso
+  const hips = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.24, 0.3), matD); hips.position.y = 0.94; body.add(hips);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.34), matP); torso.position.y = 1.37; body.add(torso);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.1, 0.36), matS); stripe.position.y = 1.5; body.add(stripe);
+  const number = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.02), matGlow); number.position.set(0, 1.34, 0.175); body.add(number);
+
+  // Cabeza y pelo anime con pinchos
+  const head = new THREE.Group(); head.position.y = 1.86; body.add(head);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), matSkin); head.add(skull);
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.228, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), matHair);
+  hairCap.position.y = 0.025; head.add(hairCap);
+  for (let i = 0; i < 7; i++) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.3, 5), matHair);
+    const a = (i / 7) * Math.PI * 2;
+    cone.position.set(Math.cos(a) * 0.12, 0.2 + (i % 2) * 0.04, Math.sin(a) * 0.12 - 0.02);
+    cone.rotation.set(Math.sin(a) * 0.75 + (i % 2 ? 0.2 : -0.1), 0, -Math.cos(a) * 0.75);
+    head.add(cone);
+  }
+  // Ojos
+  for (const sx of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, 0.02), matD); eye.position.set(sx * 0.08, 0.02, 0.195); head.add(eye);
+    const shine = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 0.02), matGlow); shine.position.set(sx * 0.08 + 0.012, 0.04, 0.203); head.add(shine);
+  }
+
+  // Brazos: hombro -> brazo -> codo -> antebrazo -> mano
+  function makeArm(side) {
+    const shoulder = new THREE.Group(); shoulder.position.set(side * 0.4, 1.6, 0); body.add(shoulder);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.15, 0.24), matS); pad.position.y = 0.02; shoulder.add(pad);
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.16), matP); upper.position.y = -0.18; shoulder.add(upper);
+    const elbow = new THREE.Group(); elbow.position.y = -0.36; shoulder.add(elbow);
+    const fore = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.33, 0.14), matSkin); fore.position.y = -0.165; elbow.add(fore);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.07, 0.155), matS); band.position.y = -0.1; elbow.add(band);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.092, 10, 8), matSkin); hand.position.y = -0.36; elbow.add(hand);
+    return { shoulder, elbow };
+  }
+  // Piernas: cadera -> muslo -> rodilla -> espinilla -> zapato
+  function makeLeg(side) {
+    const hip = new THREE.Group(); hip.position.set(side * 0.17, 0.9, 0); body.add(hip);
+    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.44, 0.22), matD); thigh.position.y = -0.22; hip.add(thigh);
+    const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
+    const shin = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.38, 0.19), matSkin); shin.position.y = -0.19; knee.add(shin);
+    const sock = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.12, 0.205), matS); sock.position.y = -0.3; knee.add(sock);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.33), matS); shoe.position.set(0, -0.41, 0.055); knee.add(shoe);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.035, 0.34), matGlow); sole.position.set(0, -0.485, 0.055); knee.add(sole);
+    return { hip, knee };
+  }
+
+  const armL = makeArm(-1), armR = makeArm(1), legL = makeLeg(-1), legR = makeLeg(1);
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  return { root, body, head, armL, armR, legL, legR };
+}
+
+/* ----- 11. Auras de estilo (anillos brillantes alrededor del personaje) ----- */
+function makeAuraRing(color, radius, tube) {
+  const geo = new THREE.TorusGeometry(radius, tube, 8, 48); geo.rotateX(Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  const m = new THREE.Mesh(geo, mat); m.renderOrder = 4; return m;
+}
+const auraP1 = new THREE.Group();
+const auraP1R1 = makeAuraRing(0x8fb8ff, 0.8, 0.042), auraP1R2 = makeAuraRing(0xe6f0ff, 1.08, 0.022);
+auraP1R2.position.y = 0.14; auraP1.add(auraP1R1, auraP1R2); scene.add(auraP1);
+const auraBot = new THREE.Group();
+const auraBotR1 = makeAuraRing(0xff3d55, 0.8, 0.036), auraBotR2 = makeAuraRing(0xff9a7a, 1.05, 0.018);
+auraBotR2.position.y = 0.14; auraBot.add(auraBotR1, auraBotR2); scene.add(auraBot);
+
+/* ----- 12. Indicadores 3D: anillo/esfera de alcance, muro de bloqueo y mira ----- */
+function makeGlowMat(color, opacity) {
+  return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+}
+const p1Ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.42, 56).rotateX(-Math.PI / 2), makeGlowMat(0xbfd8ff, 0.9));
+p1Ring.visible = false; p1Ring.renderOrder = 4; scene.add(p1Ring);
+const p1Sphere = new THREE.Mesh(new THREE.SphereGeometry(1.05, 22, 14), makeGlowMat(0xbfd8ff, 0.12));
+p1Sphere.visible = false; p1Sphere.renderOrder = 4; scene.add(p1Sphere);
+const p1Wall = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.95), makeGlowMat(0xbfd8ff, 0.18));
+p1Wall.visible = false; p1Wall.renderOrder = 4; scene.add(p1Wall);
+const botWall = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.95), makeGlowMat(0xff5a4a, 0.18));
+botWall.visible = false; botWall.renderOrder = 4; scene.add(botWall);
+
+// Mira 3D que marca el punto objetivo del remate en la cancha rival
+const aimGroup = new THREE.Group();
+{
+  const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 8, 40).rotateX(Math.PI / 2), makeGlowMat(0xbfd8ff, 0.95));
+  const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.02, 8, 40).rotateX(Math.PI / 2), makeGlowMat(0xbfd8ff, 0.55));
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: 0xbfd8ff }));
+  dot.position.y = 0.05; r2.position.y = 0.02;
+  aimGroup.add(r1, r2, dot);
+}
+aimGroup.visible = false; aimGroup.renderOrder = 4; scene.add(aimGroup);
+
+/* ----- 13. Jugadores (P1 azul y Bot rojo) ----- */
+const P1_PALETTE = { primary: 0x1f6bff, secondary: 0x9fe3ff, dark: 0x14224a, skin: 0xffd9bf, hair: 0x1b2f8a, glow: 0x9fe8ff };
+const BOT_PALETTE = { primary: 0xe2263c, secondary: 0xffc36b, dark: 0x3a1220, skin: 0xffd2b0, hair: 0x5a0d16, glow: 0xffb36b };
+
+function createPlayer(id, palette, x, z, limits) {
+  const avatar = createAvatar(palette);
+  scene.add(avatar.root);
+  return {
+    id, avatar, x, z, y: 0, vx: 0, vz: 0, vy: 0, limits,
+    grounded: true, heading: id === 'p1' ? Math.PI : 0,
+    inX: 0, inZ: 0, runPhase: Math.random() * 6,
+    blocking: false, blockT: 0, blockCd: 0,
+    action: null, actionT: 0,
+    buffer: null, hitCd: 0, reachT: 0,
+    airJumps: 0, dashT: 0, dashCd: 0, dashDirX: 0, dashDirZ: -1,
+    speed: id === 'p1' ? BASE_SPEED : 5.7,
+    blockRoll: true, blockRollT: 0   // decisión aleatoria de bloquear por cada ataque rival
+  };
+}
+const p1 = createPlayer('p1', P1_PALETTE, 0, 5.2, P1_LIMITS);
+const bot = createPlayer('bot', BOT_PALETTE, 0, -5.2, BOT_LIMITS);
+
+initParticles();
+initFlashes();
+</script>
+<script>
+/* =========================================================================
+   Parte 4: estado global, aplicación de estilos, física del balón,
+   ayudas de trayectoria y animación de los avatares.
+   ========================================================================= */
+
+/* ----- 14. Estado global de la partida ----- */
+let mode = 'menu';                 // 'menu' | 'game' | 'over'
+let spinOpen = false;              // true mientras la ruleta está abierta
+let curStyle = STYLES.comun;       // estilo equipado
+let curStats = computeStats(curStyle);
+let rally = { phase: 'serve', timer: 1.2, server: 'p1', nextServer: 'p1' }; // 'serve' | 'live' | 'dead'
+let score = { p1: 0, bot: 0 };
+let lastHitter = null;             // 'p1' | 'bot' | null
+let lastHitKind = null;            // 'serve' | 'pass' | 'spike' | 'block'
+let hitstopT = 0, shakeT = 0, shakeDur = 0.3, shakeMag = 0, zoomKick = 0;
+let reachAlpha = 0, auraAcc = 0, menuT = 0, perfNow = 0;
+let toastTimer = null, flashTimer = null;
+const keys = {};                   // teclas pulsadas
+const pointerNdc = new THREE.Vector2(0, 0);
+let pointerMoved = false;
+const mouseAim = { x: 0, z: -4, rawX: 0, rawZ: -4, valid: false };
+const raycaster = new THREE.Raycaster();
+
+/* ----- 15. Estadísticas derivadas del estilo equipado ----- */
+function computeStats(st) {
+  return {
+    jumpV: BASE_JUMP_V * Math.sqrt(st.jumpMul || 1),   // +25% de altura = raíz(1.25) de impulso
+    spikeSpeed: BASE_SPIKE_SPEED * (st.spikeMul || 1), // Cañón 1.35x / Dios del Aire 1.55x
+    doubleJump: !!st.doubleJump,
+    hitstop: !!st.hitstop,
+    fire: !!st.fire,
+    lightning: !!st.lightning
+  };
+}
+function applyStyle() {
+  curStyle = STYLES[save.equipped] || STYLES.comun;
+  curStats = computeStats(curStyle);
+  // Colores del aura, anillo de alcance, mira y muro de bloqueo
+  auraP1R1.material.color.set(curStyle.aura);
+  auraP1R2.material.color.set(curStyle.aura2);
+  p1Ring.material.color.set(curStyle.color);
+  p1Sphere.material.color.set(curStyle.color);
+  p1Wall.material.color.set(curStyle.color);
+  aimGroup.children.forEach(m => m.material.color.set(curStyle.color));
+  updateMenuEquipped();
+  updateStyleCards();
+  updateHudStyle();
+}
+
+/* ----- 16. Física del balón ----- */
+// Gravedad + efecto Magnus (spin x velocidad) + rozamiento del aire
+function stepBallPhysics(pos, vel, spin, h) {
+  const ax = (spin.y * vel.z - spin.z * vel.y) * MAGNUS;
+  const ay = (spin.z * vel.x - spin.x * vel.z) * MAGNUS - BALL_G;
+  const az = (spin.x * vel.y - spin.y * vel.x) * MAGNUS;
+  vel.x += ax * h; vel.y += ay * h; vel.z += az * h;
+  const d = Math.max(0, 1 - BALL_DRAG * h);
+  vel.x *= d; vel.y *= d; vel.z *= d;
+  pos.x += vel.x * h; pos.y += vel.y * h; pos.z += vel.z * h;
+}
+
+// Predice dónde llegará el balón a la altura targetY (misma integración que la real)
+function predictBall(p0, v0, s0, targetY) {
+  const p = { x: p0.x, y: p0.y, z: p0.z }, v = { x: v0.x, y: v0.y, z: v0.z }, s = { x: s0.x, y: s0.y, z: s0.z };
+  let t = 0, prevZ = p.z, cross = null;
+  const h = 1 / 120;
+  while (t < 4.5) {
+    const ax = (s.y * v.z - s.z * v.y) * MAGNUS, ay = (s.z * v.x - s.x * v.z) * MAGNUS - BALL_G, az = (s.x * v.y - s.y * v.x) * MAGNUS;
+    v.x += ax * h; v.y += ay * h; v.z += az * h;
+    const d = Math.max(0, 1 - BALL_DRAG * h); v.x *= d; v.y *= d; v.z *= d;
+    p.x += v.x * h; p.y += v.y * h; p.z += v.z * h; t += h;
+    let dec = Math.max(0, 1 - 0.5 * h); s.x *= dec; s.y *= dec; s.z *= dec;
+    if (!cross && ((prevZ > 0 && p.z <= 0) || (prevZ < 0 && p.z >= 0))) cross = { x: p.x, y: p.y, t: t };
+    prevZ = p.z;
+    if (p.y <= targetY && v.y < 0) break;
+    if (t > 0.25 && p.y < -1.5) break;
+  }
+  return { x: p.x, z: p.z, t: t, cross: cross };
+}
+
+// Velocidad para que el balón vaya de 'from' a 'to' con un arco que alcanza 'apex' (altura máxima)
+function solveArc(from, to, apex) {
+  apex = Math.max(apex, from.y + 0.6);
+  const vy = Math.sqrt(2 * BALL_G * (apex - from.y));
+  const tUp = vy / BALL_G;
+  const tDown = Math.sqrt(2 * Math.max(0.02, apex - to.y) / BALL_G);
+  const T = Math.max(0.15, (tUp + tDown) * 0.93); // 0.93 compensa el rozamiento del aire
+  return new THREE.Vector3((to.x - from.x) / T, vy, (to.z - from.z) / T);
+}
+
+// Velocidad de remate en picada: el tiempo de vuelo sale de la distancia y la velocidad
+function smashVelocity(from, to, speed) {
+  const dx = to.x - from.x, dz = to.z - from.z;
+  const d = Math.max(0.7, Math.hypot(dx, dz));
+  const T = clamp(d / speed, 0.2, 0.9);
+  return new THREE.Vector3(dx / T, (to.y - from.y + 0.5 * BALL_G * T * T) / T, dz / T);
+}
+
+// Remate que siempre pasa por encima de la red: si se estrellaría, alarga el tiro hacia el fondo
+function spikeVelocity(from, to, speed, dirSign) {
+  let tz = to.z, vel = null;
+  for (let i = 0; i < 7; i++) {
+    vel = smashVelocity(from, V3(to.x, to.y, tz), speed);
+    if (vel.z * dirSign <= 0) return vel;                       // no cruza la red
+    const tn = Math.abs(from.z / vel.z);
+    const yn = from.y + vel.y * tn - 0.5 * BALL_G * tn * tn;   // altura al cruzar z = 0
+    if (yn > NET_TOP + 0.12) return vel;
+    tz = dirSign * Math.min(8.6, Math.abs(tz) + 1.6);
+  }
+  return solveArc(from, V3(to.x, to.y, tz), Math.max(from.y + 2.4, 4.6));
+}
+
+// ¿Está el balón dentro del alcance del jugador? (cápsula vertical pies-cabeza + radio)
+function inReach(px, pz, py, top, radius, bp) {
+  const cy = clamp(bp.y, py, py + top);
+  const dx = bp.x - px, dy = bp.y - cy, dz = bp.z - pz;
+  const r = radius + BALL_R;
+  return dx * dx + dy * dy + dz * dz <= r * r;
+}
+
+/* ----- 17. Animación del avatar articulado ----- */
+function updateAvatar(p, dt) {
+  const av = p.avatar;
+  av.root.position.set(p.x, p.y, p.z);
+  // Giro suave hacia la dirección en la que mira
+  let dh = p.heading - av.root.rotation.y;
+  dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+  av.root.rotation.y += dh * (1 - Math.exp(-12 * dt));
+
+  const spd = p.grounded ? Math.hypot(p.vx, p.vz) : 0;
+  p.runPhase += dt * (4 + spd * 1.3);
+  const amp = clamp(spd / 5.2, 0, 1);
+
+  // Postura base: correr / estar de pie
+  const sw = Math.sin(p.runPhase);
+  let legL = sw * 0.85 * amp, legR = -legL;
+  let kneeL = Math.max(0, -Math.cos(p.runPhase)) * 1.05 * amp, kneeR = Math.max(0, Math.cos(p.runPhase)) * 1.05 * amp;
+  let armLx = -legR * 0.9, armRx = -legL * 0.9, armLz = 0.14, armRz = -0.14;
+  let armLe = -0.4 - amp * 0.6, armRe = -0.4 - amp * 0.6;
+  let bodyX = amp * 0.13, bodyZ = 0;
+
+  // En el aire: piernas recogidas y brazos arriba
+  if (!p.grounded) {
+    const rising = p.vy > 0;
+    legL = rising ? -0.55 : 0.25; legR = rising ? -0.2 : -0.35;
+    kneeL = rising ? 1.0 : 0.5; kneeR = rising ? 0.7 : 0.85;
+    armLx = rising ? -2.45 : -1.2; armRx = rising ? -2.7 : -1.4;
+    armLz = 0.36; armRz = -0.36; armLe = -0.3; armRe = -0.3;
+  }
+
+  // Acciones con prioridad: remate > voleo > bloqueo > dash
+  if (p.action === 'spike') {
+    const k = 1 - clamp(p.actionT / 0.34, 0, 1);
+    const swing = k < 0.32 ? -2.95 : lerp(-2.95, 1.15, (k - 0.32) / 0.68);
+    armRx = swing; armRz = -0.18; armRe = -0.22;
+    armLx = 0.55; armLz = 0.55; armLe = -0.5;
+    bodyX = -0.28 + k * 0.5;
+    legL = -0.4; legR = 0.32; kneeL = 0.55; kneeR = 0.65;
+  } else if (p.action === 'pass') {
+    const k = 1 - clamp(p.actionT / 0.3, 0, 1);
+    const kk = Math.sin(k * Math.PI);
+    armLx = lerp(-0.5, -1.3, kk); armRx = armLx; armLz = 0.28; armRz = -0.28; armLe = -0.15; armRe = -0.15;
+    legL = -0.28; legR = 0.28; kneeL = 0.55; kneeR = 0.55; bodyX = 0.2;
+  } else if (p.blocking) {
+    armLx = -Math.PI + 0.06; armRx = -Math.PI + 0.06; armLz = 0.2; armRz = -0.2; armLe = 0; armRe = 0;
+    legL = -0.15; legR = 0.15; kneeL = 0.25; kneeR = 0.25; bodyX = -0.05;
+  } else if (p.dashT > 0) {
+    bodyX = 0.58; armLx = 1.0; armRx = 1.0; armLz = 0.42; armRz = -0.42;
+    legL = -0.75; legR = 0.65; kneeL = 0.4; kneeR = 0.85;
+  }
+
+  // Aplicar rotaciones a las articulaciones
+  av.legL.hip.rotation.x = legL; av.legL.knee.rotation.x = kneeL;
+  av.legR.hip.rotation.x = legR; av.legR.knee.rotation.x = kneeR;
+  av.armL.shoulder.rotation.set(armLx, 0, armLz); av.armL.elbow.rotation.x = armLe;
+  av.armR.shoulder.rotation.set(armRx, 0, armRz); av.armR.elbow.rotation.x = armRe;
+  av.body.rotation.x = bodyX; av.body.rotation.z = bodyZ;
+  av.body.position.y = Math.abs(Math.sin(p.runPhase)) * 0.045 * amp; // pequeño rebote al correr
+  av.head.rotation.x = -bodyX * 0.5;
+}
+</script>
+<script>
+/* =========================================================================
+   Parte 5: efectos de impacto, estelas, controles y acciones del Jugador 1
+   ========================================================================= */
+
+/* ----- 18. Sacudida de cámara, avisos y destello ----- */
+function shake(mag, dur) {
+  const actual = shakeDur > 0 ? shakeMag * clamp(shakeT / shakeDur, 0, 1) : 0;
+  shakeMag = Math.max(actual, mag); shakeDur = dur; shakeT = dur;
+}
+function showToast(text, kind, dur) {
+  const t = $('toast');
+  t.textContent = text; t.className = 'show ' + (kind || 'plain');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, (dur || 1.1) * 1000);
+}
+function flashScreen() {
+  const f = $('flash'); f.classList.add('on');
+  clearTimeout(flashTimer); flashTimer = setTimeout(() => f.classList.remove('on'), 80);
+}
+
+/* ----- 19. Estela del balón (partículas según el estilo equipado) ----- */
+function emitTrail() {
+  const bp = ball.pos, sp = ball.vel.length();
+  if (sp < 4.5) return;
+  const n = sp > 15 ? 3 : (sp > 8 ? 2 : 1);            // más partículas a más velocidad
+  const big = sp > 19 ? 1.3 : 1;
+  for (let i = 0; i < n; i++) {
+    const jx = rand(-0.06, 0.06), jy = rand(-0.06, 0.06), jz = rand(-0.06, 0.06);
+    const col = curStyle.trail[randi(0, 2)];
+    if (curStats.fire) {
+      // Cañón: llamas naranjas que suben
+      spawnParticle(bp.x + jx, bp.y + jy, bp.z + jz, rand(-0.5, 0.5), rand(0.5, 1.6), rand(-0.5, 0.5), rand(0.32, 0.52), rand(0.12, 0.22) * big, col, -1.6, 0.8);
+    } else if (curStats.lightning) {
+      // Dios del Aire: chispas de rayo violeta/blanco
+      spawnParticle(bp.x + jx * 1.5, bp.y + jy * 1.5, bp.z + jz * 1.5, rand(-3.5, 3.5), rand(-2.5, 2.5), rand(-3.5, 3.5), rand(0.14, 0.24), rand(0.07, 0.14), col, 0, 4.5);
+    } else if (curStyle.id === 'raro') {
+      // Saltarín: destellos verdes flotantes
+      spawnParticle(bp.x + jx, bp.y + jy, bp.z + jz, rand(-0.4, 0.4), rand(-0.3, 0.7), rand(-0.4, 0.4), rand(0.25, 0.38), rand(0.08, 0.16) * big, col, 0.6, 2.2);
+    } else {
+      // Novato: estela blanca/azul suave
+      spawnParticle(bp.x + jx, bp.y + jy, bp.z + jz, rand(-0.3, 0.3), rand(-0.1, 0.5), rand(-0.3, 0.3), rand(0.22, 0.34), rand(0.07, 0.13) * big, col, 0.4, 2.4);
+    }
+  }
+}
+
+/* ----- 20. Impacto contra la red ----- */
+function onNetHit(pos) {
+  burst(pos.x, pos.y, 0, [0xdfeaff, 0xffffff], 10, 3, { life: 0.3, size: 0.07, grav: 6 });
+  spawnFlash(V3(pos.x, pos.y, 0), 0xbfd8ff, 0.9, 0.2);
+  shake(0.08, 0.15);
+}
+
+/* ----- 21. Efectos al rematar (partículas, estela especial, hitstop) ----- */
+function onSpikeFx(hitter, pos, who) {
+  if (who === 'p1') {
+    if (curStats.fire) {
+      // Cañón: explosión de fuego
+      burst(pos.x, pos.y, pos.z, [0xff5a00, 0xffa21a, 0xffe066], 28, 7, { life: 0.55, size: 0.17, grav: -2.5, drag: 1.2 });
+      burst(pos.x, pos.y, pos.z, 0xffffff, 8, 4.5, { life: 0.3, size: 0.1, grav: 2 });
+      spawnFlash(pos, 0xff7a1a, 2.0, 0.28);
+      showToast('🔥 ¡CAÑÓN! 🔥', 'legend', 0.85);
+    } else if (curStats.lightning) {
+      // Dios del Aire: partículas de rayo + cámara lenta (hitstop)
+      burst(pos.x, pos.y, pos.z, [0xffffff, 0xd9a6ff, 0x8f5bff], 32, 9.5, { life: 0.4, size: 0.12, grav: 0, drag: 3.2 });
+      burst(pos.x, pos.y, pos.z, 0x7ff0ff, 10, 14, { life: 0.22, size: 0.07, grav: 0, drag: 5 });
+      spawnFlash(pos, 0xc79bff, 2.6, 0.3);
+      if (curStats.hitstop) { hitstopT = 0.17; flashScreen(); showToast('⚡ ¡DIOS DEL AIRE! ⚡', 'ultra', 0.95); }
+    } else if (curStyle.id === 'raro') {
+      burst(pos.x, pos.y, pos.z, curStyle.trail, 22, 6.5, { life: 0.45, size: 0.12, grav: 3 });
+      spawnFlash(pos, curStyle.color, 1.5, 0.24);
+    } else {
+      burst(pos.x, pos.y, pos.z, curStyle.trail, 18, 6, { life: 0.4, size: 0.11, grav: 5 });
+      spawnFlash(pos, curStyle.color, 1.4, 0.24);
+    }
+    shake(curStats.hitstop ? 0.6 : 0.45, 0.36);
+    zoomKick = 1;                     // pico de zoom de la cámara
+  } else {
+    burst(pos.x, pos.y, pos.z, [0xff6a4a, 0xffc36b, 0xffffff], 16, 6, { life: 0.4, size: 0.12, grav: 5 });
+    spawnFlash(pos, 0xff6a4a, 1.4, 0.24);
+    shake(0.24, 0.26);
+  }
+}
+
+/* ----- 22. Entradas de acción del Jugador 1 ----- */
+function p1JumpInput() {
+  if (mode !== 'game' || rally.phase !== 'live') return;
+  if (p1.grounded) {
+    // Salto normal
+    p1.vy = curStats.jumpV; p1.grounded = false; p1.y = 0.001;
+    p1.airJumps = curStats.doubleJump ? 1 : 0;
+    burst(p1.x, 0.1, p1.z, curStyle.color, 6, 2.2, { life: 0.3, size: 0.08, grav: 3 });
+  } else if (curStats.doubleJump && p1.airJumps > 0 && !p1.blocking) {
+    // Doble salto (solo Dios del Aire)
+    p1.airJumps--; p1.vy = curStats.jumpV * 0.96;
+    spawnFlash(V3(p1.x, p1.y + 0.9, p1.z), curStyle.color, 1.3, 0.22);
+    burst(p1.x, p1.y + 0.2, p1.z, [curStyle.color, 0xffffff], 18, 4.2, { life: 0.42, size: 0.09, grav: 1.5 });
+    showToast('✦ DOBLE SALTO ✦', 'ultra', 0.5);
+  }
+}
+
+function p1PassInput() {
+  if (mode !== 'game' || rally.phase !== 'live') return;
+  p1.buffer = { type: 'pass', t: 0.34 }; p1.reachT = 0.34;   // ventana de golpeo
+  tryP1Hit('pass');
+}
+
+function p1SpikeInput() {
+  if (mode !== 'game' || rally.phase !== 'live') return;
+  // Si el balón viene alto y cerca estando en el suelo, el jugador salta solo para rematar
+  const hd = Math.hypot(ball.pos.x - p1.x, ball.pos.z - p1.z);
+  if (p1.grounded && ball.pos.y >= 1.85 && ball.pos.y < 4.8 && hd < 2.7 && ball.pos.z > -0.3 && p1.z < 5.6) {
+    p1.vy = curStats.jumpV; p1.grounded = false; p1.y = 0.001; p1.airJumps = 0;
+    burst(p1.x, 0.1, p1.z, curStyle.color, 6, 2.2, { life: 0.3, size: 0.08, grav: 3 });
+  }
+  p1.buffer = { type: 'spike', t: 0.45 }; p1.reachT = 0.45;
+  tryP1Hit('spike');
+}
+
+function p1BlockInput() {
+  if (mode !== 'game' || rally.phase !== 'live') return;
+  if (p1.z < 3.0) {
+    // Cerca de la red: salto de bloqueo con muro de colisión ancho
+    if (p1.grounded) {
+      p1.vy = curStats.jumpV * 0.94; p1.grounded = false; p1.y = 0.001; p1.blocking = true; p1.blockT = 0.9; p1.airJumps = 0;
+    } else if (!p1.blocking) {
+      p1.blocking = true; p1.blockT = 0.75; p1.vy = Math.max(p1.vy, curStats.jumpV * 0.55);
+    }
+    burst(p1.x, 0.1, p1.z, curStyle.color, 10, 3, { life: 0.35, size: 0.1, grav: 3 });
+    shake(0.06, 0.12);
+  } else {
+    p1JumpInput();   // lejos de la red: salto normal
+  }
+  p1.reachT = Math.max(p1.reachT, 0.3);
+}
+
+function p1DashInput() {
+  if (mode !== 'game' || rally.phase !== 'live' || p1.dashCd > 0 || p1.dashT > 0) return;
+  // Dirección: la entrada actual o, si no hay, hacia el balón
+  let dx = p1.inX, dz = p1.inZ, l = Math.hypot(dx, dz);
+  if (l < 0.2) { dx = ball.pos.x - p1.x; dz = ball.pos.z - p1.z; l = Math.hypot(dx, dz) || 1; }
+  dx /= l; dz /= l;
+  p1.dashDirX = dx; p1.dashDirZ = dz; p1.dashT = 0.2; p1.dashCd = DASH_CD; p1.blocking = false;
+  burst(p1.x, 0.15, p1.z, [curStyle.color, 0xffffff], 16, 4, { life: 0.4, size: 0.1, grav: 2 });
+  spawnFlash(V3(p1.x, 0.8, p1.z), curStyle.color, 1.2, 0.22);
+  shake(0.07, 0.14);
+}
+
+// Intenta conectar un golpe ahora mismo; devuelve true si lo consigue
+function tryP1Hit(type) {
+  if (mode !== 'game' || rally.phase !== 'live' || p1.hitCd > 0) return false;
+  if (ball.pos.z < -0.4 || ball.pos.y > 8) return false;   // balón en campo rival o altísimo
+  if (type === 'pass') {
+    if (!inReach(p1.x, p1.z, p1.y, 2.5, 1.0, ball.pos)) return false;
+    doP1Pass(); return true;
+  }
+  if (type === 'spike') {
+    if (p1.grounded || p1.y < 0.12) return false;          // el remate se ejecuta en el aire
+    if (ball.pos.y < 1.8) return false;
+    if (!inReach(p1.x, p1.z, p1.y, 2.75, 1.15, ball.pos)) return false;
+    doP1Spike(); return true;
+  }
+  return false;
+}
+
+/* ----- 23. Golpes del Jugador 1 ----- */
+function doP1Pass() {
+  const from = ball.pos.clone();
+  // Arco alto hacia la red; la dirección lateral sigue el movimiento del jugador
+  const tx = clamp(p1.x * 0.55 + from.x * 0.25 + p1.inX * 2.4, -3.7, 3.7);
+  const tz = clamp(from.z, 0.95, 1.55);
+  const apex = Math.max(from.y + 3.6, 6.15);
+  ball.vel.copy(solveArc(from, V3(tx, 0.3, tz), apex));
+  ball.spin.set(rand(-1.5, 1.5), rand(-2.5, 2.5), rand(-1, 1));
+  p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.2; p1.buffer = null;
+  lastHitter = 'p1'; lastHitKind = 'pass';
+  burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 12, 3.4, { life: 0.35, size: 0.09, grav: 3 });
+  spawnFlash(from, curStyle.color, 1.1, 0.2);
+  shake(0.06, 0.14);
+}
+
+// Objetivo del remate: la mira del ratón en la cancha rival o la dirección de movimiento
+function spikeTargetP1(from) {
+  if (mouseAim.valid) return V3(clamp(mouseAim.x, -4.15, 4.15), 0.16, clamp(mouseAim.z, -8.6, -1.3));
+  let dx = p1.inX, dz = p1.inZ;
+  if (Math.hypot(dx, dz) < 0.3) { dx = (from.x > 0 ? -1 : 1) * 0.8; dz = -1; }
+  const l = Math.hypot(dx, dz); dx /= l; dz /= l;
+  let tx = from.x + dx * 6.0, tz = from.z + dz * 6.0;
+  if (tz > -1.6) tz = -2.2 - Math.abs(dz) * 2.2;
+  return V3(clamp(tx, -4.15, 4.15), 0.16, clamp(tz, -8.6, -1.3));
+}
+
+function doP1Spike() {
+  const from = ball.pos.clone();
+  const target = spikeTargetP1(from);
+  const vel = spikeVelocity(from, target, curStats.spikeSpeed, -1);
+  ball.vel.copy(vel);
+  ball.spin.set(rand(-3, 3), 0, rand(-3, 3));
+  p1.action = 'spike'; p1.actionT = 0.34; p1.hitCd = 0.22; p1.buffer = null;
+  lastHitter = 'p1'; lastHitKind = 'spike';
+  onSpikeFx(p1, from, 'p1');
+}
+
+/* ----- 24. Actualización del Jugador 1 (movimiento, salto, dash, golpes) ----- */
+function updateP1(dt) {
+  // Entrada de movimiento WASD / flechas
+  let ix = 0, iz = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) iz -= 1;
+  if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+  const l = Math.hypot(ix, iz); if (l > 1) { ix /= l; iz /= l; }
+  p1.inX = ix; p1.inZ = iz;
+
+  const spd = BASE_SPEED * (p1.blocking ? 0.25 : 1) * (p1.grounded ? 1 : 0.85);
+  p1.vx = damp(p1.vx, ix * spd, 15, dt);
+  p1.vz = damp(p1.vz, iz * spd, 15, dt);
+
+  // Dash: velocidad fija y estela de partículas
+  if (p1.dashT > 0) {
+    p1.dashT -= dt;
+    p1.vx = p1.dashDirX * 21; p1.vz = p1.dashDirZ * 21;
+    spawnParticle(p1.x + rand(-0.25, 0.25), rand(0.2, 1.7), p1.z + rand(-0.25, 0.25), rand(-0.5, 0.5), rand(0.1, 0.8), rand(-0.5, 0.5), 0.3, rand(0.1, 0.2), curStyle.color, 0, 2);
+    if (p1.dashT <= 0) { p1.vx *= 0.3; p1.vz *= 0.3; }
+  }
+
+  p1.x = clamp(p1.x + p1.vx * dt, p1.limits.minX, p1.limits.maxX);
+  p1.z = clamp(p1.z + p1.vz * dt, p1.limits.minZ, p1.limits.maxZ);
+
+  // Salto y gravedad
+  if (!p1.grounded) {
+    p1.vy -= PLAYER_G * dt; p1.y += p1.vy * dt;
+    if (p1.y <= 0) { p1.y = 0; p1.vy = 0; p1.grounded = true; p1.blocking = false; p1.airJumps = curStats.doubleJump ? 1 : 0; }
+  }
+
+  // Temporizadores
+  if (p1.dashCd > 0) p1.dashCd = Math.max(0, p1.dashCd - dt);
+  if (p1.hitCd > 0) p1.hitCd -= dt;
+  if (p1.blockT > 0) { p1.blockT -= dt; if (p1.blockT <= 0) p1.blocking = false; }
+  if (p1.reachT > 0) p1.reachT -= dt;
+  if (p1.actionT > 0) { p1.actionT -= dt; if (p1.actionT <= 0) p1.action = null; }
+
+  // Buffer: sigue intentando conectar durante la ventana de golpeo
+  if (p1.buffer) {
+    p1.buffer.t -= dt;
+    if (p1.buffer.t <= 0) p1.buffer = null;
+    else tryP1Hit(p1.buffer.type);
+  }
+
+  // Mirada: hacia la red, inclinándose hacia el balón
+  p1.heading = Math.PI - clamp((ball.pos.x - p1.x) * 0.13, -0.6, 0.6);
+}
+
+/* ----- 25. Indicadores 3D de alcance, muro de bloqueo y mira ----- */
+function updateReachFx(dtReal) {
+  // Anillo + esfera semitransparente alrededor de P1 al activar una acción
+  const active = (mode === 'game' && !spinOpen && (p1.buffer || p1.reachT > 0)) ? 1 : 0;
+  reachAlpha = damp(reachAlpha, active, 18, dtReal);
+  const vis = reachAlpha > 0.02;
+  p1Ring.visible = vis; p1Sphere.visible = vis;
+  if (vis) {
+    p1Ring.position.set(p1.x, p1.y + 0.055, p1.z);
+    p1Ring.rotation.y += dtReal * 2.2;
+    p1Ring.scale.setScalar(1 + Math.sin(perfNow * 0.012) * 0.045);
+    p1Ring.material.opacity = reachAlpha * 0.9;
+    p1Sphere.position.set(p1.x, p1.y + 1.15, p1.z);
+    p1Sphere.material.opacity = reachAlpha * 0.13;
+  }
+  // Muros de bloqueo (amarillo/azul para P1, rojo para el bot)
+  p1Wall.visible = p1.blocking;
+  if (p1.blocking) {
+    p1Wall.position.set(p1.x, p1.y + 2.22, 0.03);
+    p1Wall.material.opacity = 0.17 + Math.sin(perfNow * 0.02) * 0.05;
+  }
+  botWall.visible = bot.blocking;
+  if (bot.blocking) {
+    botWall.position.set(bot.x, bot.y + 2.22, -0.03);
+    botWall.material.opacity = 0.17 + Math.sin(perfNow * 0.02 + 1) * 0.05;
+  }
+  // Mira del ratón en la cancha rival
+  const showAim = mode === 'game' && !spinOpen && mouseAim.valid && pointerMoved;
+  aimGroup.visible = showAim;
+  if (showAim) {
+    aimGroup.position.set(mouseAim.rawX, 0.05, mouseAim.rawZ);
+    aimGroup.rotation.y += dtReal * 1.6;
+    aimGroup.scale.setScalar(1 + Math.sin(perfNow * 0.008) * 0.08);
+  }
+}
+
+/* ----- 26. Auras de estilo (anillos giratorios + partículas) ----- */
+function poseAura(group, r1, r2, p, dt, fast, pulsing) {
+  group.position.set(p.x, p.y + 0.06, p.z);
+  r1.rotation.y += dt * (fast ? 4.4 : 2.6);
+  r2.rotation.y -= dt * (fast ? 3.2 : 1.8);
+  const k = 1 + (pulsing ? Math.sin(perfNow * 0.005) * 0.05 : 0.02);
+  r1.scale.setScalar(k); r2.scale.setScalar(2 - k);
+}
+function updateAuras(dt) {
+  poseAura(auraP1, auraP1R1, auraP1R2, p1, dt, curStats.lightning || curStats.fire, true);
+  poseAura(auraBot, auraBotR1, auraBotR2, bot, dt, false, false);
+  // Partículas del aura de P1
+  const rate = curStats.lightning ? 42 : curStats.fire ? 34 : curStyle.id === 'raro' ? 24 : 16;
+  auraAcc += dt * rate;
+  while (auraAcc >= 1) {
+    auraAcc -= 1;
+    const a = Math.random() * Math.PI * 2, r = rand(0.72, 1.05);
+    const x = p1.x + Math.cos(a) * r, z = p1.z + Math.sin(a) * r, y = p1.y + rand(0.05, 0.45);
+    const col = Math.random() < 0.5 ? curStyle.aura : curStyle.aura2;
+    if (curStats.fire) spawnParticle(x, y, z, rand(-0.25, 0.25), rand(1.0, 2.3), rand(-0.25, 0.25), rand(0.4, 0.65), rand(0.08, 0.17), col, -2.2, 0.6);
+    else if (curStats.lightning) spawnParticle(x, y, z, rand(-1.2, 1.2), rand(0.4, 1.8), rand(-1.2, 1.2), rand(0.25, 0.42), rand(0.06, 0.12), col, -0.4, 2.2);
+    else spawnParticle(x, y, z, rand(-0.25, 0.25), rand(0.5, 1.3), rand(-0.25, 0.25), rand(0.4, 0.6), rand(0.06, 0.12), col, -0.8, 1.2);
+  }
+}
+</script>
+<script>
+/* =========================================================================
+   Parte 6: Bot IA, colisiones (bloqueo, red, suelo), puntuación y flujo
+   de la partida (saque automático, fin del set).
+   ========================================================================= */
+
+/* ----- 27. Golpes del Bot ----- */
+// Voleo del bot: balón en arco alto hacia su zona de remate (cerca de la red)
+function doBotPass() {
+  const b = bot, from = ball.pos.clone();
+  const tx = clamp(b.x * 0.55 + from.x * 0.3 + rand(-0.5, 0.5), -3.5, 3.5);
+  const tz = clamp(from.z, -1.65, -0.95);
+  const apex = Math.max(from.y + 3.6, 6.15);
+  ball.vel.copy(solveArc(from, V3(tx, 0.3, tz), apex));
+  ball.spin.set(rand(-1.5, 1.5), rand(-2, 2), rand(-1, 1));
+  b.action = 'pass'; b.actionT = 0.3; b.hitCd = 0.42;
+  lastHitter = 'bot'; lastHitKind = 'pass';
+  burst(from.x, from.y, from.z, [0xffd0b8, 0xff6a4a], 10, 3.2, { life: 0.35, size: 0.09, grav: 3 });
+  spawnFlash(from, 0xff6a4a, 1.0, 0.2);
+  shake(0.06, 0.12);
+}
+
+// Remate del bot: buscando el lado contrario al jugador y el fondo de la pista
+function doBotSpike() {
+  const from = ball.pos.clone();
+  let tx = clamp(-p1.x * 0.55 + rand(-2.6, 2.6) + (p1.x > 0 ? 1.2 : -1.2), -4.1, 4.1);
+  let tz = p1.z < 3.2 ? rand(4.6, 8.2) : rand(3.2, 6.8);
+  const speed = 15.4 + Math.min(score.bot, 8) * 0.3;
+  ball.vel.copy(spikeVelocity(from, V3(tx, 0.16, tz), speed, 1));
+  ball.spin.set(rand(-3, 3), 0, rand(-3, 3));
+  bot.action = 'spike'; bot.actionT = 0.34; bot.hitCd = 0.5;
+  lastHitter = 'bot'; lastHitKind = 'spike';
+  onSpikeFx(bot, from, 'bot');
+}
+
+/* ----- 28. Cerebro del Bot: colocarse bajo la sombra, pasar, saltar y rematar ----- */
+function updateBot(dt) {
+  const b = bot, bp = ball.pos;
+  if (b.hitCd > 0) b.hitCd -= dt;
+  if (b.blockCd > 0) b.blockCd -= dt;
+  if (b.blockRollT > 0) b.blockRollT -= dt;
+  if (b.blockT > 0) { b.blockT -= dt; if (b.blockT <= 0) b.blocking = false; }
+  let tx = 0, tz = -4.2, mul = 0.85;           // posición base si no hay nada que hacer
+  const live = mode === 'game' && rally.phase === 'live';
+
+  if (live) {
+    // Remate en el aire (prioridad máxima)
+    if (b.hitCd <= 0 && !b.grounded && bp.z < 0.35 && bp.z > -6 && bp.y >= 1.8 && inReach(b.x, b.z, b.y, 2.8, 1.2, bp)) {
+      doBotSpike();
+    }
+
+    if (bp.z <= 0.55) {
+      /* ===== Balón en mi campo (o entrando) ===== */
+      const pred = predictBall(bp, ball.vel, ball.spin, 0.45);   // dónde cae bajo la sombra
+      const spikeZone = pred.z > -4.8 && pred.z < -0.3 && Math.abs(pred.x) <= 4.5;
+      if (spikeZone) {
+        // Va a caer cerca de la red: corro allí para saltar y rematar
+        tx = clamp(pred.x, -4.1, 4.1); tz = clamp(pred.z, -4.0, -0.75); mul = 1.2;
+        if (b.hitCd <= 0 && bp.y >= 1.85 && bp.y < 4.6 && bp.z > -5.8 && inReach(b.x, b.z, 0, 2.5, 1.12, bp)) {
+          doBotSpike();
+        } else if (b.hitCd <= 0 && bp.y < 1.85 && inReach(b.x, b.z, 0, 2.45, 1.0, bp)) {
+          doBotPass();
+        } else if (b.grounded && b.hitCd <= 0 && bp.y >= 1.75 && bp.y <= 4.0 && ball.vel.y < 0.8) {
+          if (Math.hypot(bp.x - b.x, bp.z - b.z) < 0.95) {
+            b.vy = 6.95; b.grounded = false; b.y = 0.001;      // salto de remate
+            burst(b.x, 0.1, b.z, 0xff6a4a, 8, 3, { life: 0.3, size: 0.09, grav: 3 });
+          }
+        }
+      } else {
+        // Recepción / defensa: me coloco justo bajo la sombra del balón
+        tx = clamp(pred.x, -5.7, 5.7); tz = clamp(pred.z, -10.3, -0.7); mul = 1.12;
+        if (b.hitCd <= 0 && bp.y < 3.2 && inReach(b.x, b.z, b.y, 2.5, 1.0, bp)) {
+          if (bp.y >= 1.85 && bp.z > -4.6) doBotSpike(); else doBotPass();
+        }
+      }
+    } else {
+      /* ===== Balón en campo rival: anticipar defensa o preparar bloqueo ===== */
+      const pred = predictBall(bp, ball.vel, ball.spin, 0.45);
+      const toMe = pred.z < 0.2 || ball.vel.z < -1.5;
+      if (toMe) {
+        tx = clamp(pred.x, -5.3, 5.3); tz = clamp(Math.min(pred.z, -1.2), -9.6, -1.2); mul = 0.98;
+        // ¿Bloqueo? Si el balón cruzará la red alto y cerca de mí, salto en la red
+        if (b.grounded && b.blockCd <= 0 && ball.vel.z < -3 && bp.z > 0.7 && bp.z < 4.8 && bp.y > 1.5) {
+          const tn = bp.z / (-ball.vel.z);
+          const yn = bp.y + ball.vel.y * tn - 0.5 * BALL_G * tn * tn;
+          const xn = bp.x + ball.vel.x * tn;
+          if (yn > 1.9 && yn < 3.75 && Math.abs(xn) < 4.3 && tn < 0.8) {
+            // Una sola tirada aleatoria por ataque: el bot no bloquea siempre (60%)
+            if (b.blockRollT <= 0) { b.blockRoll = Math.random() < 0.6; b.blockRollT = tn + 0.5; }
+            tx = clamp(xn, -3.6, 3.6); tz = -0.95; mul = 1.3;
+            if (b.blockRoll && Math.abs(b.x - tx) < 0.6 && tn < 0.36) {
+              b.blocking = true; b.blockT = 0.8; b.blockCd = 1.7; b.vy = 6.9; b.grounded = false; b.y = 0.001;
+              burst(b.x, 0.1, b.z, 0xff6a4a, 8, 3, { life: 0.3, size: 0.09, grav: 3 });
+            }
+          }
+        }
+      } else {
+        // El balón no viene: posición de espera
+        tx = clamp(bp.x * 0.3, -2.5, 2.5); tz = -3.4; mul = 0.8;
+      }
+    }
+  }
+
+  // Movimiento hacia el objetivo con frenado al llegar
+  const dx = tx - b.x, dz = tz - b.z, dist = Math.hypot(dx, dz);
+  let mvx = 0, mvz = 0;
+  if (live && dist > 0.05) {
+    const spd = b.speed * mul * clamp(dist / 0.45, 0.25, 1);
+    mvx = dx / dist * spd; mvz = dz / dist * spd;
+  }
+  b.vx = damp(b.vx, mvx, live ? 11 : 6, dt);
+  b.vz = damp(b.vz, mvz, live ? 11 : 6, dt);
+  b.x = clamp(b.x + b.vx * dt, b.limits.minX, b.limits.maxX);
+  b.z = clamp(b.z + b.vz * dt, b.limits.minZ, b.limits.maxZ);
+  if (!b.grounded) {
+    b.vy -= PLAYER_G * dt; b.y += b.vy * dt;
+    if (b.y <= 0) { b.y = 0; b.vy = 0; b.grounded = true; b.blocking = false; }
+  }
+  if (b.actionT > 0) { b.actionT -= dt; if (b.actionT <= 0) b.action = null; }
+  // Mirada hacia el balón
+  const fdx = bp.x - b.x, fdz = bp.z - b.z;
+  if (Math.hypot(fdx, fdz) > 0.4) b.heading = Math.atan2(fdx, fdz);
+}
+
+/* ----- 29. Colisión con los muros de bloqueo (P1 y Bot) ----- */
+function tryBlockCollision() {
+  if (Math.abs(ball.pos.z) > 0.55) return false;
+  for (const p of [p1, bot]) {
+    if (!p.blocking) continue;
+    const side = p === p1 ? 1 : -1;
+    if (ball.vel.z * side <= 0.5) continue;                 // solo frena balones que van hacia su lado
+    if (Math.abs(ball.pos.x - p.x) > 1.45) continue;        // muro ancho de 2.9 m
+    const top = p.y + 3.2, bottom = p.y + 1.25;
+    if (ball.pos.y + BALL_R < bottom || ball.pos.y - BALL_R > top) continue;
+    // ¡Bloqueo! El balón sale despedido de vuelta al campo rival
+    ball.pos.z = -side * 0.45;
+    const sp = Math.max(Math.abs(ball.vel.z) * 0.8, 10.5);
+    ball.vel.z = -side * sp * 0.82;
+    ball.vel.y = Math.min(ball.vel.y * 0.3, 0) - 2.8;
+    ball.vel.x = (ball.pos.x - p.x) * 2.2 + rand(-1.5, 1.5);
+    ball.spin.multiplyScalar(0.3);
+    lastHitter = p === p1 ? 'p1' : 'bot'; lastHitKind = 'block';
+    if (p === p1) {
+      showToast('🧱 ¡BLOQUEO! 🧱', 'p1', 0.7);
+      shake(0.38, 0.3);
+      burst(ball.pos.x, ball.pos.y, ball.pos.z, [curStyle.color, 0xffffff], 24, 7, { life: 0.42, size: 0.12, grav: 4 });
+      spawnFlash(ball.pos.clone(), curStyle.color, 1.7, 0.25);
+    } else {
+      showToast('🧱 ¡EL BOT BLOQUEA! 🧱', 'bot', 0.7);
+      shake(0.24, 0.26);
+      burst(ball.pos.x, ball.pos.y, ball.pos.z, 0xff6a4a, 18, 6, { life: 0.4, size: 0.11, grav: 4 });
+      spawnFlash(ball.pos.clone(), 0xff6a4a, 1.4, 0.25);
+    }
+    return true;
+  }
+  return false;
+}
+
+/* ----- 30. Un paso de física del balón en juego (subpaso de 1/120 s o menos) ----- */
+function stepBallLive(h) {
+  const prevZ = ball.pos.z;
+  stepBallPhysics(ball.pos, ball.vel, ball.spin, h);
+  ball.spin.multiplyScalar(Math.max(0, 1 - 0.5 * h));
+
+  // Límites del gimnasio (paredes y techo) para que el balón nunca escape
+  if (ball.pos.x < ARENA.minX + BALL_R) { ball.pos.x = ARENA.minX + BALL_R; ball.vel.x = Math.abs(ball.vel.x) * 0.4; }
+  else if (ball.pos.x > ARENA.maxX - BALL_R) { ball.pos.x = ARENA.maxX - BALL_R; ball.vel.x = -Math.abs(ball.vel.x) * 0.4; }
+  if (ball.pos.z < ARENA.minZ + BALL_R) { ball.pos.z = ARENA.minZ + BALL_R; ball.vel.z = Math.abs(ball.vel.z) * 0.4; }
+  else if (ball.pos.z > ARENA.maxZ - BALL_R) { ball.pos.z = ARENA.maxZ - BALL_R; ball.vel.z = -Math.abs(ball.vel.z) * 0.4; }
+  if (ball.pos.y > ARENA.maxY - BALL_R) { ball.pos.y = ARENA.maxY - BALL_R; ball.vel.y = -Math.abs(ball.vel.y) * 0.4; }
+
+  // 1) Muros de bloqueo
+  if (tryBlockCollision()) return false;
+
+  // 2) Red: cruza el plano z = 0 por debajo de la cinta superior y dentro de la malla
+  const crossed = (prevZ > 0 && ball.pos.z <= 0) || (prevZ < 0 && ball.pos.z >= 0);
+  if (crossed && Math.abs(ball.pos.x) <= NET_HALF_W && (ball.pos.y - BALL_R) < NET_TOP + 0.03) {
+    const side = prevZ >= 0 ? 1 : -1;
+    ball.pos.z = side * (BALL_R + 0.04);
+    ball.vel.z = -ball.vel.z * 0.22;      // rebote débil hacia atrás
+    ball.vel.x *= 0.5; ball.vel.y *= 0.35;
+    ball.spin.multiplyScalar(0.3);
+    onNetHit(ball.pos);
+    return false;
+  }
+
+  // 3) Suelo: cae el balón -> punto o fuera
+  if (ball.pos.y - BALL_R <= 0 && ball.vel.y < 0) {
+    ball.pos.y = BALL_R;
+    onBallGround(ball.pos.x, ball.pos.z);
+    return true;
+  }
+  return false;
+}
+
+// Actualiza el balón durante la fase 'live': subpasos, giro visual, estela y sombra
+function updateBallLive(dt) {
+  const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+  const h = dt / steps;
+  for (let i = 0; i < steps; i++) { if (stepBallLive(h)) break; }
+  ball.mesh.position.copy(ball.pos);
+  const w = ball.spin.length();
+  if (w > 0.02) {
+    ball.axis.set(ball.spin.x / w, ball.spin.y / w, ball.spin.z / w);
+    ball.mesh.rotateOnWorldAxis(ball.axis, w * dt);    // rotación visual del balón (spin)
+  }
+  emitTrail();
+  updateBallShadow();
+}
+
+/* ----- 31. El balón toca el suelo: decidir punto ----- */
+function onBallGround(x, z) {
+  const inP1 = z > 0 && z <= COURT_HL && Math.abs(x) <= COURT_HW;
+  const inBot = z < 0 && z >= -COURT_HL && Math.abs(x) <= COURT_HW;
+  burst(x, 0.15, z, [0xfff0c0, 0xffffff, 0xcfe0ff], 18, 4.5, { life: 0.4, size: 0.09, grav: 9 });
+  spawnFlash(V3(x, 0.2, z), 0xffffff, 1.2, 0.22);
+  shake(0.14, 0.2);
+  if (inBot) scorePoint('p1', lastHitKind === 'serve' ? 'ace' : 'in');
+  else if (inP1) scorePoint('bot', 'in');
+  else if (lastHitter === 'p1') scorePoint('bot', 'out');
+  else if (lastHitter === 'bot') scorePoint('p1', 'out');
+  else { showToast('¡BALÓN FUERA! SE REPITE EL SAQUE', 'plain', 1.1); setupServe(rally.server); }
+}
+
+/* ----- 32. Puntuación ----- */
+function scorePoint(who, why) {
+  if (rally.phase !== 'live') return;
+  rally.phase = 'dead'; rally.timer = 1.8; rally.nextServer = who;   // el que anota, saca
+  score[who]++;
+  if (who === 'p1') {
+    save.tickets = (save.tickets || 0) + 1; persist();                // 1 boleto de ruleta por punto
+    showToast(why === 'ace' ? '¡ACE! PUNTO PARA TI' : why === 'out' ? '¡EL BOT LA MANDÓ FUERA!' : '¡PUNTO PARA TI!', 'p1', 1.5);
+  } else {
+    showToast(why === 'out' ? '¡TU GOLPE FUE FUERA!' : 'PUNTO DEL BOT', 'bot', 1.5);
+  }
+  // Confeti en el campo que encajó el punto
+  const cz = who === 'p1' ? -4.5 : 4.5;
+  for (let i = 0; i < 26; i++) {
+    spawnParticle(rand(-4, 4), rand(2.5, 6), cz + rand(-3, 3), rand(-2, 2), rand(0.5, 3), rand(-2, 2), rand(0.6, 1.1), rand(0.09, 0.18),
+      [0xffd23d, 0xff4d6d, 0x35d0ff, 0x35d0a5, 0xffffff, 0xb46bff][randi(0, 5)], 5, 1.2);
+  }
+  updateScoreUI();
+}
+
+/* ----- 33. Saque automático ----- */
+function setupServe(server) {
+  rally = { phase: 'serve', timer: 1.25, server: server, nextServer: server };
+  lastHitter = null; lastHitKind = null;
+  // Jugador 1
+  p1.x = 0; p1.z = 6.9; p1.y = 0; p1.vx = p1.vz = p1.vy = 0; p1.grounded = true; p1.blocking = false; p1.blockT = 0;
+  p1.action = null; p1.actionT = 0; p1.buffer = null; p1.hitCd = 0; p1.reachT = 0; p1.dashT = 0; p1.dashCd = 0;
+  p1.airJumps = curStats.doubleJump ? 1 : 0; p1.heading = Math.PI;
+  // Bot
+  bot.x = 0; bot.z = -6.9; bot.y = 0; bot.vx = bot.vz = bot.vy = 0; bot.grounded = true; bot.blocking = false; bot.blockT = 0; bot.blockCd = 0;
+  bot.action = null; bot.actionT = 0; bot.hitCd = 0; bot.heading = 0;
+  // Balón flotando sobre el sacador
+  const sx = server === 'p1' ? p1.x : bot.x, sz = server === 'p1' ? p1.z : bot.z;
+  ball.pos.set(sx, 2.62, sz); ball.vel.set(0, 0, 0); ball.spin.set(0, 1, 0);
+  ball.mesh.position.copy(ball.pos); updateBallShadow();
+  updateServeDot();
+}
+
+function launchServe() {
+  const server = rally.server;
+  const from = ball.pos.clone();
+  let target;
+  if (server === 'p1') target = V3(clamp(-bot.x * 0.5 + rand(-2.6, 2.6), -3.9, 3.9), 0.25, rand(-8.2, -3.4));
+  else target = V3(clamp(-p1.x * 0.5 + rand(-2.2, 2.2), -3.9, 3.9), 0.25, rand(3.6, 8.0));
+  ball.vel.copy(solveArc(from, target, 5.9));
+  ball.spin.set(rand(-2, 2), rand(-3, 3), rand(-2, 2));
+  lastHitter = server; lastHitKind = 'serve';
+  rally.phase = 'live'; rally.timer = 0;
+  // Pequeña pausa para que el sacador no toque su propio saque al salir
+  p1.hitCd = Math.max(p1.hitCd, 0.6);
+  bot.hitCd = Math.max(bot.hitCd, 0.75);
+  const srv = server === 'p1' ? p1 : bot;
+  srv.action = 'pass'; srv.actionT = 0.3;
+  burst(from.x, from.y, from.z, server === 'p1' ? curStyle.trail : [0xff6a4a, 0xffc36b], 14, 3.5, { life: 0.4, size: 0.1, grav: 4 });
+  spawnFlash(from, server === 'p1' ? curStyle.color : 0xff6a4a, 1.3, 0.22);
+  shake(0.08, 0.18);
+  showToast(server === 'p1' ? '¡SAQUE!' : 'SAQUE DEL BOT', server === 'p1' ? 'p1' : 'bot', 0.6);
+  updateServeDot();
+}
+
+/* ----- 34. Física pasiva (saque / punto): frenar y caer al suelo ----- */
+function settlePlayer(p, dt) {
+  p.vx = damp(p.vx, 0, 10, dt); p.vz = damp(p.vz, 0, 10, dt);
+  p.x = clamp(p.x + p.vx * dt, p.limits.minX, p.limits.maxX);
+  p.z = clamp(p.z + p.vz * dt, p.limits.minZ, p.limits.maxZ);
+  if (!p.grounded) {
+    p.vy -= PLAYER_G * dt; p.y += p.vy * dt;
+    if (p.y <= 0) { p.y = 0; p.vy = 0; p.grounded = true; p.blocking = false; }
+  }
+  if (p.actionT > 0) { p.actionT -= dt; if (p.actionT <= 0) p.action = null; }
+  if (p.hitCd > 0) p.hitCd -= dt;
+  if (p.reachT > 0) p.reachT -= dt;
+  if (p.buffer) { p.buffer.t -= dt; if (p.buffer.t <= 0) p.buffer = null; }
+  if (p === bot) { if (p.blockT > 0) { p.blockT -= dt; if (p.blockT <= 0) p.blocking = false; } if (p.blockCd > 0) p.blockCd -= dt; }
+}
+
+/* ----- 35. Inicio, fin y menú ----- */
+function resetForMenu() {
+  p1.x = 0; p1.z = 4.9; p1.y = 0; p1.vx = p1.vz = p1.vy = 0; p1.grounded = true; p1.blocking = false;
+  p1.action = null; p1.actionT = 0; p1.buffer = null; p1.reachT = 0; p1.dashT = 0; p1.dashCd = 0; p1.heading = Math.PI; p1.runPhase = 0;
+  bot.x = 0; bot.z = -4.9; bot.y = 0; bot.vx = bot.vz = bot.vy = 0; bot.grounded = true; bot.blocking = false; bot.action = null; bot.actionT = 0; bot.heading = 0;
+  ball.pos.set(0, 3.1, 0); ball.vel.set(0, 0, 0); ball.spin.set(0, 1.2, 0); ball.mesh.position.copy(ball.pos); updateBallShadow();
+  hitstopT = 0; shakeT = 0; zoomKick = 0;
+}
+
+function startGame() {
+  loadSave();
+  applyStyle();
+  score = { p1: 0, bot: 0 };
+  spinOpen = false; mode = 'game';
+  $('menu').classList.add('hidden');
+  $('gameover').classList.add('hidden');
+  $('spinOverlay').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  hitstopT = 0; shakeT = 0; zoomKick = 0; reachAlpha = 0;
+  setupServe('p1');
+  updateScoreUI(); updateHudStyle(); updateHudTickets();
+  showToast('¡PRIMERO A 10 PUNTOS!', 'plain', 1.3);
+}
+
+function endMatch() {
+  mode = 'over';
+  const win = score.p1 > score.bot;
+  if (win) { save.wins = (save.wins || 0) + 1; save.tickets = (save.tickets || 0) + 3; persist(); }
+  $('over-title').textContent = win ? '¡GANASTE EL SET!' : 'EL BOT GANA EL SET';
+  $('over-title').className = win ? 'win' : 'lose';
+  $('over-p1').textContent = score.p1; $('over-bot').textContent = score.bot;
+  $('over-sub').textContent = win
+    ? 'Puntuación ' + score.p1 + ' - ' + score.bot + '. Ganas 3 boletos extra para la ruleta. ¡Prueba tus estilos!'
+    : 'Puntuación ' + score.p1 + ' - ' + score.bot + '. Gira la ruleta, consigue un estilo más fuerte y toma la revancha.';
+  $('gameover').classList.remove('hidden');
+  updateScoreUI(); updateHudTickets();
+}
+
+function goMenu() {
+  mode = 'menu'; spinOpen = false;
+  $('gameover').classList.add('hidden'); $('spinOverlay').classList.add('hidden'); $('hud').classList.add('hidden');
+  $('menu').classList.remove('hidden');
+  resetForMenu(); updateMenuEquipped(); updateStyleCards(); updateHudTickets();
+}
+</script>
+<script>
+/* =========================================================================
+   Parte 7: interfaz (marcador, estilo equipado, boletos, Pity), tarjetas
+   de estilos y ruleta (giro, probabilidades, Pity y Giros Gratis).
+   ========================================================================= */
+
+/* ----- 36. HUD ----- */
+function updateScoreUI() {
+  $('score-p1').textContent = score.p1;
+  $('score-bot').textContent = score.bot;
+  updateServeDot();
+}
+function updateServeDot() {
+  const serving = mode === 'game' && rally.phase === 'serve';
+  $('srv-p1').classList.toggle('on', serving && rally.server === 'p1');
+  $('srv-bot').classList.toggle('on', serving && rally.server === 'bot');
+}
+function updateHudStyle() {
+  $('hud-style-dot').style.color = curStyle.css;
+  $('hud-style-name').textContent = curStyle.icon + ' ' + curStyle.name;
+  const r = $('hud-style-rarity');
+  r.textContent = curStyle.rarity; r.style.color = curStyle.css; r.style.borderColor = curStyle.css;
+}
+function updateHudTickets() {
+  $('hud-tickets').textContent = save.tickets || 0;
+  $('hud-spins').textContent = save.spins || 0;
+  $('hud-pity').textContent = save.pity || 0;
+  $('spin-pity').textContent = (save.pity || 0) + '/' + PITY_MAX;
+  $('spin-tickets').textContent = save.tickets || 0;
+  $('spin-count').textContent = save.spins || 0;
+}
+
+/* ----- 37. Menú: estilo equipado y tarjetas de la colección ----- */
+function updateMenuEquipped() {
+  const st = STYLES[save.equipped] || STYLES.comun;
+  $('menu-equipped').innerHTML =
+    '<span class="badge" style="color:' + st.css + ';border:1px solid ' + st.css + '">' + st.rarity.toUpperCase() + '</span>' +
+    '<span style="font-size:20px">' + st.icon + '</span>' +
+    '<b style="color:' + st.css + '">' + st.name + '</b>' +
+    '<span style="color:#b9c8ea;font-weight:600;font-size:12px">· ' + st.desc + '</span>';
+}
+function updateStyleCards() {
+  const wrap = $('style-cards');
+  wrap.innerHTML = '';
+  for (const id of STYLE_IDS) {
+    const st = STYLES[id], owned = !!save.owned[id], eq = save.equipped === id;
+    const card = document.createElement('div');
+    card.className = 'style-card r-' + id + (owned ? ' owned' : ' locked') + (eq ? ' equipped' : '');
+    card.innerHTML =
+      '<div class="sc-state">' + (eq ? 'EQUIPADO' : owned ? 'EQUIPAR' : '🔒 BLOQUEADO') + '</div>' +
+      '<div class="sc-top"><span>' + (owned ? st.icon : '❔') + '</span><span>' + (owned ? st.name : '???') + '</span></div>' +
+      '<div class="sc-rar">' + st.rarity + '</div>' +
+      '<div class="sc-desc">' + (owned ? st.desc : 'Consíguelo en la Ruleta / Spins.') + '</div>';
+    if (owned) card.addEventListener('click', () => equipStyle(id));
+    wrap.appendChild(card);
+  }
+}
+function equipStyle(id) {
+  if (!save.owned[id]) return;
+  save.equipped = id; persist(); applyStyle();   // applyStyle refresca HUD, tarjetas y colores 3D
+}
+
+/* ----- 38. Ruleta de estilos ----- */
+const REEL_STEP = 108;     // altura de cada casilla (100 px) + separación (8 px)
+let spinning = false;
+
+function weightedRandomStyle() {
+  const total = STYLE_IDS.reduce((s, id) => s + STYLES[id].weight, 0);
+  let r = Math.random() * total;
+  for (const id of STYLE_IDS) { r -= STYLES[id].weight; if (r <= 0) return id; }
+  return 'comun';
+}
+
+// Decide el resultado: Común 55%, Raro 28%, Legendario 13%, Ultra Secreto 4%; garantía en el giro 15
+function rollStyle() {
+  save.pity = (save.pity || 0) + 1;
+  let res;
+  if (save.pity >= PITY_MAX) {
+    res = 'ultrasecreto';                       // Pity: Ultra Secreto garantizado
+  } else {
+    const r = Math.random() * 100;
+    res = r < 55 ? 'comun' : r < 83 ? 'raro' : r < 96 ? 'legendario' : 'ultrasecreto';
+  }
+  const isNew = !save.owned[res];
+  if (res === 'ultrasecreto') save.pity = 0;   // el contador se reinicia al conseguir el Ultra Secreto
+  save.owned[res] = true;
+  save.spins = (save.spins || 0) + 1;
+  return { res: res, isNew: isNew };
+}
+
+function setSpinButtons(enabled) {
+  $('btn-spin').disabled = !enabled;
+  $('btn-spin-free').disabled = !enabled;
+  $('btn-spin-close').disabled = !enabled;
+}
+
+function doSpin(free) {
+  if (spinning || mode === 'game') return;
+  // Giros normales: cuestan 1 boleto. Giros Gratis: no cuestan nada.
+  if (!free && (save.tickets || 0) <= 0) {
+    showToast('Sin boletos: usa GIRO GRATIS o anota puntos', 'plain', 1.6);
+    return;
+  }
+  if (!free) save.tickets = (save.tickets || 0) - 1;
+  spinning = true;
+  const roll = rollStyle();
+  persist();
+
+  // Construir el carrete: 28 casillas aleatorias y el resultado real al final
+  const items = [];
+  for (let i = 0; i < 28; i++) items.push(weightedRandomStyle());
+  items.push(roll.res);
+  const reel = $('reel');
+  reel.innerHTML = items.map(id => {
+    const s = STYLES[id];
+    return '<div class="reel-item r-' + id + '"><span class="reel-ico">' + s.icon + '</span><span>' + s.name + '</span><small>' + s.rarity + '</small></div>';
+  }).join('');
+  reel.style.transition = 'none';
+  reel.style.transform = 'translateY(0px)';
+  void reel.offsetHeight;                         // forzar reflow para reiniciar la animación
+  const resEl = $('spin-result');
+  resEl.className = 'hidden'; resEl.innerHTML = '';
+  setSpinButtons(false);
+  updateHudTickets();
+  // Animación: deslizar hasta la casilla ganadora
+  requestAnimationFrame(() => {
+    reel.style.transition = 'transform 2.8s cubic-bezier(.12,.72,.08,1)';
+    reel.style.transform = 'translateY(' + (-(items.length - 1) * REEL_STEP) + 'px)';
+  });
+  // Mostrar resultado, equipar automáticamente y reactivar botones
+  setTimeout(() => {
+    spinning = false;
+    const st = STYLES[roll.res];
+    resEl.className = 'r-' + roll.res;
+    resEl.innerHTML =
+      '<div class="sr-rarity">' + st.rarity + (roll.isNew ? ' · ¡NUEVO!' : '') + '</div>' +
+      '<div class="sr-name">' + st.icon + ' ' + st.name + '</div>' +
+      '<div class="sr-desc">' + st.desc + '</div>';
+    equipStyle(roll.res);
+    setSpinButtons(true);
+    updateHudTickets();
+  }, 2900);
+}
+
+function openSpins() {
+  if (mode === 'game') return;
+  spinOpen = true;
+  $('spinOverlay').classList.remove('hidden');
+  updateHudTickets();
+  setSpinButtons(!spinning);
+  const resEl = $('spin-result');
+  if (resEl) { resEl.className = 'hidden'; resEl.innerHTML = ''; }
+  const reel = $('reel');
+  if (!spinning) {
+    reel.style.transition = 'none'; reel.style.transform = 'translateY(0px)';
+    reel.innerHTML = '<div class="reel-item r-comun"><span class="reel-ico">🎰</span><span>¡GIRA!</span><small>Ruleta</small></div>';
+  }
+}
+
+function closeSpins() {
+  if (spinning) return;
+  spinOpen = false;
+  $('spinOverlay').classList.add('hidden');
+  updateMenuEquipped(); updateStyleCards(); updateHudTickets();
+}
+</script>
+<script>
+/* =========================================================================
+   Parte 8: cámara en tercera persona, mira del ratón, bucle principal,
+   entradas de teclado/ratón, botones de la interfaz y redimensionado.
+   ========================================================================= */
+
+/* ----- 39. Cámara ----- */
+const camPos = new THREE.Vector3(0, 6.4, 14.5);
+const camLook = new THREE.Vector3(0, 1.8, 2);
+const _shakeOff = new THREE.Vector3();
+let menuAngle = 0.7;
+
+function updateCamera(realDt) {
+  if (mode !== 'game') {
+    // Cámara cinematográfica orbitando la cancha (menú, ruleta y fin del set)
+    menuAngle += realDt * 0.17;
+    const r = 15.5;
+    camPos.set(Math.sin(menuAngle) * r, 6.4 + Math.sin(menuAngle * 0.8) * 1.6, Math.cos(menuAngle) * r - 1.0);
+    camLook.set(0, 1.9, 0);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    const f = damp(camera.fov, 55, 3, realDt);
+    if (Math.abs(f - camera.fov) > 0.001) { camera.fov = f; camera.updateProjectionMatrix(); }
+    return;
+  }
+
+  // --- Tercera persona detrás del Jugador 1, con ángulo elevado dinámico ---
+  const bp = ball.pos;
+  const tx = p1.x * 0.72 + bp.x * 0.2;                              // sigue lateralmente a P1 y al balón
+  const ty = 6.3 + p1.y * 0.35 + clamp((bp.y - 2.2) * 0.1, 0, 0.8); // sube cuando P1 salta o el balón está alto
+  const tz = Math.min(p1.z + 8.8, 18.6);                           // siempre detrás de P1 (lado +Z)
+  const lx = p1.x * 0.62 + bp.x * 0.26;                             // punto al que mira la cámara
+  const ly = 1.7 + clamp(bp.y * 0.18, 0, 1.5) + p1.y * 0.3;
+  const lz = p1.z - 5.0 + clamp((bp.z - p1.z) * 0.16, -1.6, 1.6);
+
+  const k = 1 - Math.exp(-5.5 * realDt);
+  camPos.x += (tx - camPos.x) * k; camPos.y += (ty - camPos.y) * k; camPos.z += (tz - camPos.z) * k;
+  const kl = 1 - Math.exp(-8 * realDt);
+  camLook.x += (lx - camLook.x) * kl; camLook.y += (ly - camLook.y) * kl; camLook.z += (lz - camLook.z) * kl;
+
+  // Zoom dinámico: se acerca en remates / alcance / bloqueo y se aleja algo en el saque
+  zoomKick = Math.max(0, zoomKick - realDt * 2.2);
+  let fovTarget = 52 - zoomKick * 6;
+  if (p1.action === 'spike' || (!p1.grounded && p1.reachT > 0)) fovTarget = 45;
+  else if (p1.blocking) fovTarget = 49;
+  else if (rally.phase === 'serve') fovTarget = 54;
+
+  // Sacudida de cámara (decae de forma cuadrática)
+  _shakeOff.set(0, 0, 0);
+  if (shakeT > 0) {
+    shakeT = Math.max(0, shakeT - realDt);
+    const kk = shakeT / shakeDur, m = shakeMag * kk * kk;
+    _shakeOff.set(rand(-1, 1) * m, rand(-1, 1) * m * 0.8, rand(-0.5, 0.5) * m);
+  }
+  camera.position.set(camPos.x + _shakeOff.x, camPos.y + _shakeOff.y, camPos.z + _shakeOff.z);
+  camera.lookAt(camLook);
+  camera.rotation.z += _shakeOff.x * 0.05;
+
+  const f = damp(camera.fov, fovTarget, 6, realDt);
+  if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
+}
+
+/* ----- 40. Mira: rayo desde la cámara hasta el suelo de la cancha rival ----- */
+function updateAim() {
+  if (!pointerMoved) { mouseAim.valid = false; return; }
+  raycaster.setFromCamera(pointerNdc, camera);
+  const o = raycaster.ray.origin, d = raycaster.ray.direction;
+  if (Math.abs(d.y) < 1e-4) { mouseAim.valid = false; return; }
+  const t = (0.16 - o.y) / d.y;
+  if (t <= 0) { mouseAim.valid = false; return; }
+  const ax = o.x + d.x * t, az = o.z + d.z * t;
+  mouseAim.valid = az < -0.6 && az > -10 && Math.abs(ax) < 5.8;   // válida solo dentro de la cancha rival
+  mouseAim.x = clamp(ax, -4.15, 4.15);
+  mouseAim.z = clamp(az, -8.6, -1.3);
+  mouseAim.rawX = clamp(ax, -4.7, 4.7);
+  mouseAim.rawZ = clamp(az, -9.2, -0.4);
+}
+
+/* ----- 41. Barra de recarga del Dash ----- */
+function updateHudDash() {
+  const pct = p1.dashCd > 0 ? 1 - p1.dashCd / DASH_CD : 1;
+  const fill = $('dash-fill');
+  fill.style.width = (clamp(pct, 0, 1) * 100).toFixed(1) + '%';
+  fill.classList.toggle('cooling', pct < 1);
+}
+
+/* ----- 42. Actualización de la partida ----- */
+function updateGame(dt, realDt) {
+  if (hitstopT > 0) hitstopT = Math.max(0, hitstopT - realDt);   // el hitstop se mide en tiempo real
+
+  if (rally.phase === 'live') {
+    updateP1(dt);
+    updateBot(dt);
+    updateBallLive(dt);
+  } else {
+    settlePlayer(p1, dt); settlePlayer(bot, dt);
+    if (rally.phase === 'serve') {
+      // El balón flota sobre el sacador y luego sale solo (saque automático)
+      rally.timer -= dt;
+      const server = rally.server === 'p1' ? p1 : bot;
+      ball.pos.set(server.x, 2.62 + Math.sin(rally.timer * 9) * 0.07, server.z);
+      ball.mesh.position.copy(ball.pos);
+      ball.mesh.rotateY(dt * 5);
+      updateBallShadow();
+      if (Math.random() < dt * 30) {
+        spawnParticle(ball.pos.x + rand(-0.25, 0.25), ball.pos.y + rand(-0.2, 0.2), ball.pos.z + rand(-0.25, 0.25),
+          rand(-0.3, 0.3), rand(0.3, 0.9), rand(-0.3, 0.3), 0.4, 0.08, curStyle.trail[randi(0, 2)], -0.6, 1.2);
+      }
+      if (rally.timer <= 0) launchServe();
+    } else if (rally.phase === 'dead') {
+      rally.timer -= dt;
+      ball.mesh.position.copy(ball.pos);
+      ball.mesh.rotateY(dt * 2.5);
+      updateBallShadow();
+      if (rally.timer <= 0) {
+        if (score.p1 >= WIN_SCORE || score.bot >= WIN_SCORE) endMatch();
+        else setupServe(rally.nextServer);
+      }
+    }
+  }
+  updateAvatar(p1, dt);
+  updateAvatar(bot, dt);
+  updateReachFx(realDt);
+  updateAuras(dt);
+  updateHudDash();
+}
+
+/* ----- 43. Escena animada del menú (cámara orbitando + balón flotante) ----- */
+function updateIdle(dt) {
+  menuT += dt;
+  // Balón flotando y girando sobre la red
+  ball.pos.set(0, 3.1 + Math.sin(menuT * 1.5) * 0.35, 0);
+  ball.mesh.position.copy(ball.pos);
+  ball.vel.set(Math.sin(menuT) * 2, 0, 8);       // velocidad simulada solo para generar la estela
+  ball.spin.set(0.5, 2.2, 0.3);
+  ball.axis.set(0.22, 0.95, 0.13).normalize();
+  ball.mesh.rotateOnWorldAxis(ball.axis, ball.spin.length() * dt);
+  updateBallShadow();
+  if (Math.random() < dt * 50) emitTrail();
+  // Auras y avatares en pose de espera
+  poseAura(auraP1, auraP1R1, auraP1R2, p1, dt, curStats.lightning || curStats.fire, true);
+  poseAura(auraBot, auraBotR1, auraBotR2, bot, dt, false, false);
+  auraAcc += dt * 14;
+  while (auraAcc >= 1) {
+    auraAcc -= 1;
+    const a = Math.random() * Math.PI * 2, r = rand(0.72, 1.05);
+    spawnParticle(p1.x + Math.cos(a) * r, p1.y + rand(0.05, 0.45), p1.z + Math.sin(a) * r,
+      rand(-0.25, 0.25), rand(0.5, 1.3), rand(-0.25, 0.25), rand(0.4, 0.6), rand(0.06, 0.12),
+      Math.random() < 0.5 ? curStyle.aura : curStyle.aura2, -0.8, 1.2);
+  }
+  p1.vx = 0; p1.vz = 0; bot.vx = 0; bot.vz = 0;
+  updateAvatar(p1, dt); updateAvatar(bot, dt);
+}
+
+/* ----- 44. Bucle principal ----- */
+let lastT = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  perfNow = now;
+  const realDt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+  lastT = now;
+
+  if (mode === 'game' && !spinOpen) {
+    const slow = hitstopT > 0;
+    const dt = realDt * (slow ? 0.12 : 1);          // cámara lenta (hitstop) del Ultra Secreto
+    updateGame(dt, realDt);
+    updateParticles(slow ? realDt * 0.25 : realDt);
+    updateFlashes(slow ? realDt * 0.25 : realDt);
+  } else {
+    updateIdle(realDt);
+    updateParticles(realDt);
+    updateFlashes(realDt);
+    updateReachFx(realDt);
+  }
+  updateAim();
+  updateCamera(realDt);
+  renderer.render(scene, camera);
+}
+
+/* ----- 45. Entradas: teclado ----- */
+window.addEventListener('keydown', (e) => {
+  const code = e.code;
+  if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight' || code === 'Space') e.preventDefault();
+  if (keys[code]) return;                       // ignorar la repetición automática de la tecla
+  keys[code] = true;
+  if (spinOpen) { if (code === 'Escape') closeSpins(); return; }
+  if (mode !== 'game') return;
+  switch (code) {
+    case 'Space': p1JumpInput(); break;
+    case 'KeyJ': p1PassInput(); break;
+    case 'KeyK': p1SpikeInput(); break;
+    case 'KeyL': case 'KeyE': p1BlockInput(); break;
+    case 'ShiftLeft': case 'ShiftRight': p1DashInput(); break;
+  }
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+/* ----- 46. Entradas: ratón sobre el lienzo ----- */
+// Bloquea el menú contextual del clic derecho en el lienzo
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+canvas.addEventListener('mousedown', (e) => {
+  e.preventDefault();
+  if (mode !== 'game' || spinOpen) return;
+  if (e.button === 0) p1PassInput();          // clic izquierdo: recepción / voleo
+  else if (e.button === 2) p1SpikeInput();    // clic derecho: remate
+});
+window.addEventListener('mousemove', (e) => {
+  pointerNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointerNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  pointerMoved = true;
+});
+
+/* ----- 47. Botones de la interfaz ----- */
+$('btn-play').addEventListener('click', startGame);
+$('btn-spins').addEventListener('click', openSpins);
+$('btn-free').addEventListener('click', () => { openSpins(); requestAnimationFrame(() => doSpin(true)); });
+$('btn-spin').addEventListener('click', () => doSpin(false));
+$('btn-spin-free').addEventListener('click', () => doSpin(true));
+$('btn-spin-close').addEventListener('click', closeSpins);
+$('btn-again').addEventListener('click', startGame);
+$('btn-menu').addEventListener('click', goMenu);
+
+/* ----- 48. Ajuste automático al redimensionar la ventana ----- */
+function onResize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
+
+/* ----- 49. Arranque ----- */
+loadSave();
+applyStyle();
+resetForMenu();
+onResize();
+updateScoreUI();
+updateHudTickets();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

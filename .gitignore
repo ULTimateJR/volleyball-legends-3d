@@ -1,0 +1,6 @@
+# Freebuff: estado local del proyecto (no se publica)
+.freebuff/
+site.json
+
+# Sistema
+.DS_Store
