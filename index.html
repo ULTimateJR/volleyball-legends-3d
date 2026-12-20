@@ -72,6 +72,11 @@
   #round-label{position:absolute;top:96px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:3px;color:#9fb6e6;font-weight:800}
 
   /* ====== TOAST / FLASH ====== */
+  #serve-ui{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);width:min(500px,92vw);padding:10px 16px 11px;text-align:center;pointer-events:none}
+  #serve-title{font-size:15px;font-weight:900;letter-spacing:2px;color:#ffe27a;margin-bottom:6px;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+  #serve-bar{height:16px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);margin-bottom:6px}
+  #serve-fill{height:100%;width:100%;clip-path:inset(0 100% 0 0);background:linear-gradient(90deg,#2ee08a 0%,#ffe27a 45%,#ff7a2b 72%,#b46bff 100%);box-shadow:0 0 14px rgba(180,107,255,.7)}
+  #serve-hint{font-size:12px;color:#d5e2fb;line-height:1.35}
   #toast{position:absolute;top:24%;left:50%;max-width:96vw;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
     font-size:clamp(26px,5vw,58px);font-weight:900;font-style:italic;letter-spacing:2px;text-align:center;white-space:nowrap;
     transition:opacity .18s ease,transform .18s cubic-bezier(.2,1.6,.4,1);z-index:8;
@@ -195,7 +200,7 @@
       </div>
       <div class="sb-mid">
         <div class="sb-set">SET ÚNICO</div>
-        <div class="sb-goal">PRIMERO A 10</div>
+        <div class="sb-goal">PRIMERO A 25</div>
       </div>
       <div class="sb-side sb-bot">
         <div class="sb-tag"><span class="serve-dot" id="srv-bot"></span> BOT</div>
@@ -206,6 +211,7 @@
       <div class="lbl">ESTILO EQUIPADO</div>
       <div class="style-chip"><span id="hud-style-dot"></span><b id="hud-style-name">Novato</b><em id="hud-style-rarity">Común</em></div>
       <div class="pity-line">Pity Ultra Secreto: <b id="hud-pity">0</b>/15</div>
+      <div class="pity-line">Toques: <b id="touch-pips">○○○</b></div>
     </div>
     <div id="hud-right" class="glass">
       <div class="lbl">BOLETOS DE RULETA</div>
@@ -213,12 +219,17 @@
       <div class="pity-line">Giros totales: <b id="hud-spins">0</b></div>
     </div>
     <div id="dash-box" class="glass">
-      <div class="dash-head"><span>DASH</span><span class="key">SHIFT</span></div>
+      <div class="dash-head"><span>PALOMITA</span><span class="key">CTRL</span></div>
       <div class="dash-bar"><div id="dash-fill"></div></div>
     </div>
+    <div id="serve-ui" class="glass hidden">
+      <div id="serve-title">TU SAQUE</div>
+      <div id="serve-bar"><div id="serve-fill"></div></div>
+      <div id="serve-hint">Clic izquierdo para iniciar el saque</div>
+    </div>
     <div id="hints" class="glass">
-      <span><b>WASD</b> mover</span><span><b>ESPACIO</b> saltar</span><span><b>J / Clic izq</b> voleo</span>
-      <span><b>K / Clic der</b> remate</span><span><b>L / E</b> bloqueo</span><span><b>SHIFT</b> dash</span>
+      <span><b>WASD</b> mover</span><span><b>ESPACIO</b> saltar</span><span><b>CLIC IZQ</b> voleo (suelo) · remate (aire)</span>
+      <span><b>Q</b> colocación (suelo) · bloqueo (aire)</span><span><b>CTRL</b> palomita</span>
     </div>
   </div>
 
@@ -231,7 +242,7 @@
     <div class="menu-inner">
       <div class="kicker">Arcade 3D · Inspirado en Volleyball Legends</div>
       <h1>VOLLEYBALL <span>LEGENDS</span></h1>
-      <p class="sub">Primero en llegar a <b>10 puntos</b> gana el set. Gira la ruleta, consigue estilos con rarezas y domina la red contra el bot.</p>
+      <p class="sub">Primero en llegar a <b>25 puntos</b> (con 2 de ventaja) gana el set. Sacas tú: clic para lanzar, clic para la potencia y ¡a jugar! Gira la ruleta y domina la red contra el bot.</p>
       <div class="equipped-banner" id="menu-equipped"></div>
       <div class="menu-buttons">
         <button id="btn-play" class="btn btn-play">▶ Jugar</button>
@@ -241,8 +252,10 @@
       <div class="cards-title">TUS ESTILOS <small>(clic en uno desbloqueado para equiparlo)</small></div>
       <div id="style-cards"></div>
       <div class="menu-help">
-        <span><b>WASD / Flechas</b> mover</span><span><b>Espacio</b> saltar</span><span><b>J / Clic izq</b> recepción y voleo</span>
-        <span><b>K / Clic der</b> remate</span><span><b>L / E</b> bloqueo</span><span><b>Shift</b> dash</span>
+        <span><b>WASD / Flechas</b> mover</span><span><b>Espacio</b> saltar</span>
+        <span><b>Clic izq. / J / K</b> voleo en el suelo · remate en el aire</span>
+        <span><b>Q</b> colocación en el suelo · bloqueo en el aire</span>
+        <span><b>Ctrl / Shift</b> palomita (dive)</span><span><b>L / E</b> salto de bloqueo</span>
       </div>
     </div>
   </div>
@@ -316,11 +329,12 @@ const BALL_G = 19.0;             // gravedad del balón (arcade)
 const BALL_DRAG = 0.10;          // rozamiento del aire
 const MAGNUS = 0.0022;           // coeficiente del efecto (spin)
 const PLAYER_G = 19.0;           // gravedad de jugadores
-const WIN_SCORE = 10;            // puntos para ganar el set
+const WIN_SCORE = 25;            // puntos para ganar el set (como Volleyball Legends)
+const WIN_LEAD = 2;              // ventaja mínima para ganar (empate 24-24: a 2 puntos)
 const BASE_SPEED = 7.2;          // velocidad de P1
 const BASE_JUMP_V = 7.05;        // impulso de salto base
 const BASE_SPIKE_SPEED = 17.5;   // velocidad base de remate
-const DASH_CD = 2.4;             // recarga del dash (s)
+const DASH_CD = 1.8;             // recarga de la palomita / dive (s)
 const P1_LIMITS = { minX: -6.2, maxX: 6.2, minZ: 0.5, maxZ: 10.6 };   // campo de P1 (z > 0)
 const BOT_LIMITS = { minX: -6.2, maxX: 6.2, minZ: -10.6, maxZ: -0.5 }; // campo del bot (z < 0)
 const ARENA = { minX: -21, maxX: 21, minZ: -23, maxZ: 19, maxY: 15.5 }; // límites del gimnasio
@@ -568,7 +582,7 @@ function makeBigScreenTexture() {
   g.font = 'italic 900 108px "Trebuchet MS", Arial, sans-serif';
   g.fillStyle = '#ffb43d'; g.fillText('LEGENDS', 512, 232);
   g.font = '800 28px "Trebuchet MS", Arial, sans-serif'; g.fillStyle = '#9fb6e6';
-  g.fillText('★  ARENA ARCADE 3D  ·  PRIMERO A 10  ★', 512, 318);
+  g.fillText('★  ARENA ARCADE 3D  ·  PRIMERO A 25  ★', 512, 318);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
   return t;
 }
@@ -1052,7 +1066,9 @@ let mode = 'menu';                 // 'menu' | 'game' | 'over'
 let spinOpen = false;              // true mientras la ruleta está abierta
 let curStyle = STYLES.comun;       // estilo equipado
 let curStats = computeStats(curStyle);
-let rally = { phase: 'serve', timer: 1.2, server: 'p1', nextServer: 'p1' }; // 'serve' | 'live' | 'dead'
+let rally = { phase: 'serve', serveState: 'wait', timer: 0, server: 'p1', nextServer: 'p1', power: 0, powerDir: 1 };
+// phase: 'serve' | 'live' | 'dead'.  En 'serve', serveState: 'wait' (esperando 1er clic) | 'power' (barra de potencia) | 'toss' (balón lanzado al aire)
+const possession = { p1: 0, bot: 0 };   // toques de cada equipo en la posesión actual (máximo 3, como Volleyball Legends)
 let score = { p1: 0, bot: 0 };
 let lastHitter = null;             // 'p1' | 'bot' | null
 let lastHitKind = null;            // 'serve' | 'pass' | 'spike' | 'block'
@@ -1147,8 +1163,8 @@ function spikeVelocity(from, to, speed, dirSign) {
     vel = smashVelocity(from, V3(to.x, to.y, tz), speed);
     if (vel.z * dirSign <= 0) return vel;                       // no cruza la red
     const tn = Math.abs(from.z / vel.z);
-    const yn = from.y + vel.y * tn - 0.5 * BALL_G * tn * tn;   // altura al cruzar z = 0
-    if (yn > NET_TOP + 0.12) return vel;
+    const yn = from.y + vel.y * tn - 0.5 * BALL_G * tn * tn;   // altura del centro al cruzar z = 0
+    if (yn > NET_TOP + BALL_R + 0.06) return vel;               // holgura suficiente para que el balón pase la cinta
     tz = dirSign * Math.min(8.6, Math.abs(tz) + 1.6);
   }
   return solveArc(from, V3(to.x, to.y, tz), Math.max(from.y + 2.4, 4.6));
@@ -1209,8 +1225,9 @@ function updateAvatar(p, dt) {
     armLx = -Math.PI + 0.06; armRx = -Math.PI + 0.06; armLz = 0.2; armRz = -0.2; armLe = 0; armRe = 0;
     legL = -0.15; legR = 0.15; kneeL = 0.25; kneeR = 0.25; bodyX = -0.05;
   } else if (p.dashT > 0) {
-    bodyX = 0.58; armLx = 1.0; armRx = 1.0; armLz = 0.42; armRz = -0.42;
-    legL = -0.75; legR = 0.65; kneeL = 0.4; kneeR = 0.85;
+    // Palomita (dive): cuerpo inclinado hacia delante, brazos estirados y piernas atrás
+    bodyX = 1.18; armLx = -2.75; armRx = -2.75; armLz = 0.18; armRz = -0.18; armLe = -0.1; armRe = -0.1;
+    legL = 0.55; legR = 0.3; kneeL = 0.15; kneeR = 0.3;
   }
 
   // Aplicar rotaciones a las articulaciones
@@ -1219,7 +1236,7 @@ function updateAvatar(p, dt) {
   av.armL.shoulder.rotation.set(armLx, 0, armLz); av.armL.elbow.rotation.x = armLe;
   av.armR.shoulder.rotation.set(armRx, 0, armRz); av.armR.elbow.rotation.x = armRe;
   av.body.rotation.x = bodyX; av.body.rotation.z = bodyZ;
-  av.body.position.y = Math.abs(Math.sin(p.runPhase)) * 0.045 * amp; // pequeño rebote al correr
+  av.body.position.y = Math.abs(Math.sin(p.runPhase)) * 0.045 * amp - (p.dashT > 0 ? 0.42 : 0); // rebote al correr / palomita baja el cuerpo
   av.head.rotation.x = -bodyX * 0.5;
 }
 </script>
@@ -1307,9 +1324,12 @@ function onSpikeFx(hitter, pos, who) {
   }
 }
 
-/* ----- 22. Entradas de acción del Jugador 1 ----- */
+/* ----- 22. Entradas de acción del Jugador 1 (esquema de Volleyball Legends) ----- */
+// ESPACIO: saltar. En el saque propio también se puede saltar durante el lanzamiento.
 function p1JumpInput() {
-  if (mode !== 'game' || rally.phase !== 'live') return;
+  if (mode !== 'game' || p1.dashT > 0) return;
+  const serving = rally.phase === 'serve' && rally.serveState === 'toss' && rally.server === 'p1';
+  if (rally.phase !== 'live' && !serving) return;
   if (p1.grounded) {
     // Salto normal
     p1.vy = curStats.jumpV; p1.grounded = false; p1.y = 0.001;
@@ -1324,26 +1344,50 @@ function p1JumpInput() {
   }
 }
 
-function p1PassInput() {
-  if (mode !== 'game' || rally.phase !== 'live') return;
-  p1.buffer = { type: 'pass', t: 0.34 }; p1.reachT = 0.34;   // ventana de golpeo
-  tryP1Hit('pass');
-}
-
-function p1SpikeInput() {
-  if (mode !== 'game' || rally.phase !== 'live') return;
-  // Si el balón viene alto y cerca estando en el suelo, el jugador salta solo para rematar
+// CLIC IZQUIERDO / J / K (botón principal, como en Volleyball Legends):
+//  - En tu saque: 1er clic inicia el saque, 2º clic fija la potencia y el siguiente golpea la pelota.
+//  - En juego: en el SUELO hace voleo (bump) y en el AIRE hace remate (spike).
+function p1PrimaryInput() {
+  if (mode !== 'game' || spinOpen) return;
+  if (rally.phase === 'serve') {
+    if (rally.server !== 'p1') return;
+    if (rally.serveState === 'wait') { startServePower(); return; }        // 1er clic: iniciar saque
+    if (rally.serveState === 'power') { lockServePower(); return; }        // 2º clic: fijar potencia y lanzar
+    if (rally.serveState === 'toss') {                                     // 3er clic: golpear la pelota
+      p1.buffer = { type: 'serve', t: 0.5 }; p1.reachT = 0.5;
+      tryP1Hit('serve');
+    }
+    return;
+  }
+  if (rally.phase !== 'live') return;
+  // Ayuda de remate: si el balón viene alto y cerca estando en el suelo, el jugador salta solo para rematar
   const hd = Math.hypot(ball.pos.x - p1.x, ball.pos.z - p1.z);
-  if (p1.grounded && ball.pos.y >= 1.85 && ball.pos.y < 4.8 && hd < 2.7 && ball.pos.z > -0.3 && p1.z < 5.6) {
+  if (p1.grounded && possession.p1 < 3 && ball.pos.y >= 1.85 && ball.pos.y < 4.8 && hd < 2.5 && ball.pos.z > -0.3 && p1.z < 5.6) {
     p1.vy = curStats.jumpV; p1.grounded = false; p1.y = 0.001; p1.airJumps = 0;
     burst(p1.x, 0.1, p1.z, curStyle.color, 6, 2.2, { life: 0.3, size: 0.08, grav: 3 });
   }
-  p1.buffer = { type: 'spike', t: 0.45 }; p1.reachT = 0.45;
-  tryP1Hit('spike');
+  p1.buffer = { type: 'primary', t: 0.45 }; p1.reachT = 0.45;
+  tryP1Hit('primary');
 }
 
+// Q: en el SUELO hace una colocación (set); en el AIRE hace un bloqueo, como en Volleyball Legends.
+function p1QInput() {
+  if (mode !== 'game' || spinOpen || rally.phase !== 'live') return;
+  if (!p1.grounded && p1.y > 0.1) {
+    // Bloqueo en el aire
+    p1.blocking = true; p1.blockT = 0.8; p1.reachT = Math.max(p1.reachT, 0.3);
+    if (p1.z < 3.0) p1.vy = Math.max(p1.vy, curStats.jumpV * 0.42);       // impulso extra cerca de la red
+    burst(p1.x, p1.y + 1.0, p1.z, curStyle.color, 8, 2.6, { life: 0.3, size: 0.09, grav: 2 });
+    return;
+  }
+  // Colocación en el suelo
+  p1.buffer = { type: 'set', t: 0.36 }; p1.reachT = 0.36;
+  tryP1Hit('set');
+}
+
+// L / E: salto de bloqueo rápido (salta y bloquea de una vez si estás cerca de la red)
 function p1BlockInput() {
-  if (mode !== 'game' || rally.phase !== 'live') return;
+  if (mode !== 'game' || rally.phase !== 'live' || p1.dashT > 0) return;
   if (p1.z < 3.0) {
     // Cerca de la red: salto de bloqueo con muro de colisión ancho
     if (p1.grounded) {
@@ -1359,13 +1403,17 @@ function p1BlockInput() {
   p1.reachT = Math.max(p1.reachT, 0.3);
 }
 
+// CTRL / SHIFT: palomita (dive): deslizamiento rápido para salvar balones lejanos.
 function p1DashInput() {
   if (mode !== 'game' || rally.phase !== 'live' || p1.dashCd > 0 || p1.dashT > 0) return;
-  // Dirección: la entrada actual o, si no hay, hacia el balón
+  // Dirección: la entrada actual o, si no hay, hacia donde caerá el balón
   let dx = p1.inX, dz = p1.inZ, l = Math.hypot(dx, dz);
-  if (l < 0.2) { dx = ball.pos.x - p1.x; dz = ball.pos.z - p1.z; l = Math.hypot(dx, dz) || 1; }
+  if (l < 0.2) {
+    const pred = predictBall(ball.pos, ball.vel, ball.spin, BALL_R);
+    dx = clamp(pred.x, -5.8, 5.8) - p1.x; dz = clamp(pred.z, 0.6, 10.2) - p1.z; l = Math.hypot(dx, dz) || 1;
+  }
   dx /= l; dz /= l;
-  p1.dashDirX = dx; p1.dashDirZ = dz; p1.dashT = 0.2; p1.dashCd = DASH_CD; p1.blocking = false;
+  p1.dashDirX = dx; p1.dashDirZ = dz; p1.dashT = 0.3; p1.dashCd = DASH_CD; p1.blocking = false;
   burst(p1.x, 0.15, p1.z, [curStyle.color, 0xffffff], 16, 4, { life: 0.4, size: 0.1, grav: 2 });
   spawnFlash(V3(p1.x, 0.8, p1.z), curStyle.color, 1.2, 0.22);
   shake(0.07, 0.14);
@@ -1373,57 +1421,166 @@ function p1DashInput() {
 
 // Intenta conectar un golpe ahora mismo; devuelve true si lo consigue
 function tryP1Hit(type) {
-  if (mode !== 'game' || rally.phase !== 'live' || p1.hitCd > 0) return false;
-  if (ball.pos.z < -0.4 || ball.pos.y > 8) return false;   // balón en campo rival o altísimo
-  if (type === 'pass') {
+  if (mode !== 'game') return false;
+  if (rally.phase === 'serve') {
+    // Golpear la pelota del saque (solo el sacador, durante el lanzamiento)
+    if (rally.serveState !== 'toss' || rally.server !== 'p1' || type !== 'serve' || p1.hitCd > 0) return false;
+    if (ball.pos.z < -0.4) return false;
+    if (!p1.grounded && p1.y > 0.1) {
+      if (ball.pos.y < 1.8 || !inReach(p1.x, p1.z, p1.y, 2.75, 1.15, ball.pos)) return false;
+      doP1ServeSpike(); return true;
+    }
+    if (ball.pos.y > 2.1 || !inReach(p1.x, p1.z, p1.y, 2.5, 1.0, ball.pos)) return false;
+    doP1ServeBump(); return true;
+  }
+  if (rally.phase !== 'live' || p1.hitCd > 0) return false;
+  if (ball.pos.z < -0.1 || ball.pos.y > 8) return false;   // balón en campo rival o altísimo (no se puede golpear al otro lado de la red)
+  if (type === 'primary') type = (!p1.grounded && p1.y > 0.12) ? 'spike' : 'bump';   // suelo = voleo, aire = remate
+  if (type === 'bump') {
     if (!inReach(p1.x, p1.z, p1.y, 2.5, 1.0, ball.pos)) return false;
-    doP1Pass(); return true;
+    if (possession.p1 >= 3) { touchFault('p1'); return false; }
+    doP1Bump(false); return true;
+  }
+  if (type === 'set') {
+    if (!inReach(p1.x, p1.z, p1.y, 2.6, 1.05, ball.pos)) return false;
+    if (possession.p1 >= 3) { touchFault('p1'); return false; }
+    doP1Set(); return true;
   }
   if (type === 'spike') {
     if (p1.grounded || p1.y < 0.12) return false;          // el remate se ejecuta en el aire
     if (ball.pos.y < 1.8) return false;
     if (!inReach(p1.x, p1.z, p1.y, 2.75, 1.15, ball.pos)) return false;
+    if (possession.p1 >= 3) { touchFault('p1'); return false; }
     doP1Spike(); return true;
   }
   return false;
 }
 
-/* ----- 23. Golpes del Jugador 1 ----- */
-function doP1Pass() {
-  const from = ball.pos.clone();
-  // Arco alto hacia la red; la dirección lateral sigue el movimiento del jugador
-  const tx = clamp(p1.x * 0.55 + from.x * 0.25 + p1.inX * 2.4, -3.7, 3.7);
-  const tz = clamp(from.z, 0.95, 1.55);
-  const apex = Math.max(from.y + 3.6, 6.15);
-  ball.vel.copy(solveArc(from, V3(tx, 0.3, tz), apex));
-  ball.spin.set(rand(-1.5, 1.5), rand(-2.5, 2.5), rand(-1, 1));
-  p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.2; p1.buffer = null;
-  lastHitter = 'p1'; lastHitKind = 'pass';
-  burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 12, 3.4, { life: 0.35, size: 0.09, grav: 3 });
-  spawnFlash(from, curStyle.color, 1.1, 0.2);
-  shake(0.06, 0.14);
+// Falta por 4º toque: el equipo contrario anota el punto
+function touchFault(who) {
+  p1.buffer = null; p1.hitCd = 0.6;
+  if (who === 'p1') scorePoint('bot', 'fourth'); else scorePoint('p1', 'fourth');
 }
 
-// Objetivo del remate: la mira del ratón en la cancha rival o la dirección de movimiento
-function spikeTargetP1(from) {
-  if (mouseAim.valid) return V3(clamp(mouseAim.x, -4.15, 4.15), 0.16, clamp(mouseAim.z, -8.6, -1.3));
+/* ----- 23. Golpes del Jugador 1 ----- */
+// Objetivo en la cancha rival: la mira del ratón si está dentro; si no, hacia donde te mueves
+function attackTargetP1(from, minZ, maxZ) {
+  if (mouseAim.valid) return V3(clamp(mouseAim.x, -4.15, 4.15), 0.16, clamp(mouseAim.z, minZ, maxZ));
   let dx = p1.inX, dz = p1.inZ;
   if (Math.hypot(dx, dz) < 0.3) { dx = (from.x > 0 ? -1 : 1) * 0.8; dz = -1; }
   const l = Math.hypot(dx, dz); dx /= l; dz /= l;
   let tx = from.x + dx * 6.0, tz = from.z + dz * 6.0;
   if (tz > -1.6) tz = -2.2 - Math.abs(dz) * 2.2;
-  return V3(clamp(tx, -4.15, 4.15), 0.16, clamp(tz, -8.6, -1.3));
+  return V3(clamp(tx, -4.15, 4.15), 0.16, clamp(tz, minZ, maxZ));
 }
 
+// VOLEO / RECEPCIÓN (clic izquierdo en el suelo). Con 2 toques ya usados sale un balón de envío por encima de la red.
+function doP1Bump(isDive) {
+  if (possession.p1 >= 2) { doP1FreeBall(); return; }
+  const from = ball.pos.clone();
+  // Arco alto y controlado hacia la zona de la red; la dirección lateral sigue tu movimiento (W/A/S/D)
+  const tx = clamp(p1.x * 0.55 + from.x * 0.25 + p1.inX * 2.4, -3.7, 3.7);
+  const tz = clamp(from.z, 0.95, 1.55);
+  const apex = Math.max(from.y + 3.6, 6.15) + (isDive ? 0.35 : 0);
+  ball.vel.copy(solveArc(from, V3(tx, 0.3, tz), apex));
+  ball.spin.set(rand(-1.5, 1.5), rand(-2.5, 2.5), rand(-1, 1));
+  p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.2; p1.buffer = null;
+  possession.p1++;
+  lastHitter = 'p1'; lastHitKind = 'bump';
+  burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 12, 3.4, { life: 0.35, size: 0.09, grav: 3 });
+  spawnFlash(from, curStyle.color, 1.1, 0.2);
+  shake(0.06, 0.14);
+}
+
+// COLOCACIÓN (Q en el suelo): arco muy alto cerca de la red para preparar tu remate.
+// Se puede dirigir manteniendo W/A/S/D (colocación direccional, como en Volleyball Legends).
+function doP1Set() {
+  if (possession.p1 >= 2) { doP1FreeBall(); return; }
+  const from = ball.pos.clone();
+  const tx = clamp(p1.x * 0.5 + from.x * 0.25 + p1.inX * 2.6, -3.6, 3.6);
+  const tz = clamp(1.2 + p1.inZ * 0.55 + (from.z - 1.2) * 0.2, 0.85, 2.3);
+  const apex = Math.max(from.y + 4.2, 7.0);
+  ball.vel.copy(solveArc(from, V3(tx, 0.3, tz), apex));
+  ball.spin.set(rand(-1, 1), rand(-1.5, 1.5), rand(-0.5, 0.5));
+  p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.22; p1.buffer = null;
+  possession.p1++;
+  lastHitter = 'p1'; lastHitKind = 'set';
+  burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 12, 3.2, { life: 0.35, size: 0.09, grav: 3 });
+  spawnFlash(from, curStyle.color, 1.15, 0.2);
+  shake(0.06, 0.12);
+  showToast('¡COLOCACIÓN!', 'p1', 0.45);
+}
+
+// TERCER TOQUE en el suelo: balón alto y seguro por encima de la red (no puede quedarse en tu campo)
+function doP1FreeBall() {
+  const from = ball.pos.clone();
+  const t = attackTargetP1(from, -8.4, -1.4);
+  const target = V3(clamp(t.x, -4.1, 4.1), 0.3, clamp(t.z, -8.4, -1.4));
+  const apex = Math.max(from.y + 3.2, 5.7);
+  ball.vel.copy(solveArc(from, target, apex));
+  ball.spin.set(rand(-1, 1), rand(-2, 2), rand(-1, 1));
+  p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.25; p1.buffer = null;
+  possession.p1++;
+  lastHitter = 'p1'; lastHitKind = 'over';
+  burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 12, 3.4, { life: 0.35, size: 0.09, grav: 3 });
+  spawnFlash(from, curStyle.color, 1.2, 0.2);
+  showToast('3er TOQUE: ¡BALÓN DE ENVÍO!', 'p1', 0.5);
+}
+
+// REMATE (clic izquierdo en el aire)
 function doP1Spike() {
   const from = ball.pos.clone();
-  const target = spikeTargetP1(from);
+  const target = attackTargetP1(from, -8.6, -1.3);
   const vel = spikeVelocity(from, target, curStats.spikeSpeed, -1);
   ball.vel.copy(vel);
   ball.spin.set(rand(-3, 3), 0, rand(-3, 3));
   p1.action = 'spike'; p1.actionT = 0.34; p1.hitCd = 0.22; p1.buffer = null;
+  possession.p1++;
   lastHitter = 'p1'; lastHitKind = 'spike';
   onSpikeFx(p1, from, 'p1');
+}
+
+/* ----- 23.b Saque del Jugador 1 (dos clics + golpeo, como Volleyball Legends) ----- */
+// Objetivo del saque: la mira del ratón si está en la cancha rival; si no, lejos del bot
+function serveTargetP1(far) {
+  if (mouseAim.valid) return V3(clamp(mouseAim.x, -4.1, 4.1), 0.16, clamp(mouseAim.z, -8.4, -1.6));
+  return V3(clamp(-bot.x * 0.6 + (bot.x > 0 ? -1.6 : 1.6), -4.0, 4.0), 0.16, rand(-8.2, far ? -5.0 : -3.6));
+}
+
+// Saque con remate (saltas y golpeas el balón lanzado): velocidad según la potencia fijada
+function doP1ServeSpike() {
+  const from = ball.pos.clone();
+  const target = serveTargetP1(true);
+  const speed = 12.5 + 10.5 * rally.power;               // 12.5 m/s (potencia 0) .. 23 m/s (potencia máxima)
+  ball.vel.copy(spikeVelocity(from, V3(target.x, 0.16, target.z), speed, -1));
+  ball.spin.set(rand(-3, 3), 0, rand(-3, 3));
+  p1.action = 'spike'; p1.actionT = 0.34; p1.hitCd = 0.25; p1.buffer = null;
+  lastHitter = 'p1'; lastHitKind = 'serve';
+  possession.p1 = 1; possession.bot = 0;
+  rally.phase = 'live'; rally.serveState = 'done'; rally.timer = 0;
+  burst(from.x, from.y, from.z, curStyle.trail, 16, 5.5, { life: 0.4, size: 0.12, grav: 4 });
+  spawnFlash(from, curStyle.color, 1.5, 0.24);
+  shake(0.3, 0.28); zoomKick = 0.8;
+  showToast('¡SAQUE!', 'p1', 0.55);
+  updateServeDot();
+}
+
+// Saque con voleo (dejas caer el balón y lo golpeas en el suelo): arco seguro que siempre entra
+function doP1ServeBump() {
+  const from = ball.pos.clone();
+  const target = serveTargetP1(false);
+  const apex = Math.max(from.y + 1.2, 3.9 + 2.3 * rally.power);   // potencia 0: arco suave · potencia 1: arco alto y profundo
+  ball.vel.copy(solveArc(from, V3(target.x, 0.3, clamp(target.z, -8.2, -3.6)), apex));
+  ball.spin.set(rand(-1.5, 1.5), rand(-2, 2), rand(-1, 1));
+  p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.25; p1.buffer = null;
+  lastHitter = 'p1'; lastHitKind = 'serve';
+  possession.p1 = 1; possession.bot = 0;
+  rally.phase = 'live'; rally.serveState = 'done'; rally.timer = 0;
+  burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 14, 3.8, { life: 0.4, size: 0.1, grav: 4 });
+  spawnFlash(from, curStyle.color, 1.3, 0.22);
+  shake(0.12, 0.2);
+  showToast('¡SAQUE SUAVE!', 'p1', 0.55);
+  updateServeDot();
 }
 
 /* ----- 24. Actualización del Jugador 1 (movimiento, salto, dash, golpes) ----- */
@@ -1441,12 +1598,17 @@ function updateP1(dt) {
   p1.vx = damp(p1.vx, ix * spd, 15, dt);
   p1.vz = damp(p1.vz, iz * spd, 15, dt);
 
-  // Dash: velocidad fija y estela de partículas
+  // Palomita (dive): velocidad fija, estela de partículas y voleo automático si el balón pasa cerca
   if (p1.dashT > 0) {
     p1.dashT -= dt;
-    p1.vx = p1.dashDirX * 21; p1.vz = p1.dashDirZ * 21;
-    spawnParticle(p1.x + rand(-0.25, 0.25), rand(0.2, 1.7), p1.z + rand(-0.25, 0.25), rand(-0.5, 0.5), rand(0.1, 0.8), rand(-0.5, 0.5), 0.3, rand(0.1, 0.2), curStyle.color, 0, 2);
+    p1.vx = p1.dashDirX * 17; p1.vz = p1.dashDirZ * 17;
+    spawnParticle(p1.x + rand(-0.25, 0.25), rand(0.2, 1.4), p1.z + rand(-0.25, 0.25), rand(-0.5, 0.5), rand(0.1, 0.8), rand(-0.5, 0.5), 0.3, rand(0.1, 0.2), curStyle.color, 0, 2);
     if (p1.dashT <= 0) { p1.vx *= 0.3; p1.vz *= 0.3; }
+    // Golpe de emergencia durante la palomita (alcance ampliado, solo balones bajos)
+    if (rally.phase === 'live' && p1.hitCd <= 0 && ball.pos.z > 0.1 && ball.pos.y > 0.25 && ball.pos.y < 2.7 && inReach(p1.x, p1.z, Math.max(0, p1.y - 0.2), 2.0, 1.5, ball.pos)) {
+      if (possession.p1 >= 3) { touchFault('p1'); }
+      else { showToast('¡PALOMITA!', 'p1', 0.5); doP1Bump(true); }
+    }
   }
 
   p1.x = clamp(p1.x + p1.vx * dt, p1.limits.minX, p1.limits.maxX);
@@ -1543,24 +1705,60 @@ function updateAuras(dt) {
    de la partida (saque automático, fin del set).
    ========================================================================= */
 
-/* ----- 27. Golpes del Bot ----- */
-// Voleo del bot: balón en arco alto hacia su zona de remate (cerca de la red)
+/* ----- 27. Golpes del Bot (máx. 3 toques, como Volleyball Legends: recepción → colocación → remate) ----- */
+// 1er toque: recepción / voleo, arco alto hacia su zona de colocación
 function doBotPass() {
+  if (possession.bot >= 3) return;                            // nunca un 4º toque
   const b = bot, from = ball.pos.clone();
-  const tx = clamp(b.x * 0.55 + from.x * 0.3 + rand(-0.5, 0.5), -3.5, 3.5);
-  const tz = clamp(from.z, -1.65, -0.95);
+  const tx = clamp(b.x * 0.55 + from.x * 0.3 + rand(-0.5, 0.5), -3.3, 3.3);
+  const tz = clamp(from.z, -2.5, -1.5);
   const apex = Math.max(from.y + 3.6, 6.15);
   ball.vel.copy(solveArc(from, V3(tx, 0.3, tz), apex));
   ball.spin.set(rand(-1.5, 1.5), rand(-2, 2), rand(-1, 1));
   b.action = 'pass'; b.actionT = 0.3; b.hitCd = 0.42;
-  lastHitter = 'bot'; lastHitKind = 'pass';
+  possession.bot++;
+  lastHitter = 'bot'; lastHitKind = 'bump';
   burst(from.x, from.y, from.z, [0xffd0b8, 0xff6a4a], 10, 3.2, { life: 0.35, size: 0.09, grav: 3 });
   spawnFlash(from, 0xff6a4a, 1.0, 0.2);
   shake(0.06, 0.12);
 }
 
-// Remate del bot: buscando el lado contrario al jugador y el fondo de la pista
+// 2º toque: colocación, arco muy alto junto a la red para preparar su remate
+function doBotSet() {
+  if (possession.bot >= 3) return;                            // nunca un 4º toque
+  const b = bot, from = ball.pos.clone();
+  const tx = clamp(b.x * 0.5 + from.x * 0.3 + rand(-0.4, 0.4), -3.1, 3.1);
+  const tz = -1.15;
+  const apex = Math.max(from.y + 4.0, 6.9);
+  ball.vel.copy(solveArc(from, V3(tx, 0.3, tz), apex));
+  ball.spin.set(rand(-1, 1), rand(-1.5, 1.5), rand(-0.5, 0.5));
+  b.action = 'pass'; b.actionT = 0.3; b.hitCd = 0.45;
+  possession.bot++;
+  lastHitter = 'bot'; lastHitKind = 'set';
+  burst(from.x, from.y, from.z, [0xffd0b8, 0xff6a4a], 10, 3.2, { life: 0.35, size: 0.09, grav: 3 });
+  spawnFlash(from, 0xff6a4a, 1.1, 0.2);
+  shake(0.06, 0.12);
+}
+
+// 3er toque sin remate: balón de envío alto y seguro por encima de la red
+function doBotFreeBall() {
+  if (possession.bot >= 3) return;                            // nunca un 4º toque
+  const b = bot, from = ball.pos.clone();
+  const tx = clamp(p1.x * 0.5 + rand(-2.6, 2.6), -3.9, 3.9);
+  const tz = p1.z < 3.6 ? rand(4.8, 8.0) : rand(3.2, 6.4);
+  ball.vel.copy(solveArc(from, V3(tx, 0.3, tz), Math.max(from.y + 3.2, 5.8)));
+  ball.spin.set(rand(-1.5, 1.5), rand(-2, 2), rand(-1, 1));
+  b.action = 'pass'; b.actionT = 0.3; b.hitCd = 0.45;
+  possession.bot++;
+  lastHitter = 'bot'; lastHitKind = 'over';
+  burst(from.x, from.y, from.z, [0xffd0b8, 0xff6a4a], 10, 3.2, { life: 0.35, size: 0.09, grav: 3 });
+  spawnFlash(from, 0xff6a4a, 1.0, 0.2);
+  shake(0.06, 0.12);
+}
+
+// Remate del bot (normalmente el 3er toque): buscando el lado contrario al jugador y el fondo de la pista
 function doBotSpike() {
+  if (possession.bot >= 3) return;                            // nunca un 4º toque
   const from = ball.pos.clone();
   let tx = clamp(-p1.x * 0.55 + rand(-2.6, 2.6) + (p1.x > 0 ? 1.2 : -1.2), -4.1, 4.1);
   let tz = p1.z < 3.2 ? rand(4.6, 8.2) : rand(3.2, 6.8);
@@ -1568,11 +1766,12 @@ function doBotSpike() {
   ball.vel.copy(spikeVelocity(from, V3(tx, 0.16, tz), speed, 1));
   ball.spin.set(rand(-3, 3), 0, rand(-3, 3));
   bot.action = 'spike'; bot.actionT = 0.34; bot.hitCd = 0.5;
+  possession.bot++;
   lastHitter = 'bot'; lastHitKind = 'spike';
   onSpikeFx(bot, from, 'bot');
 }
 
-/* ----- 28. Cerebro del Bot: colocarse bajo la sombra, pasar, saltar y rematar ----- */
+/* ----- 28. Cerebro del Bot: recepcionar, colocar y rematar (sin pasar de 3 toques) ----- */
 function updateBot(dt) {
   const b = bot, bp = ball.pos;
   if (b.hitCd > 0) b.hitCd -= dt;
@@ -1583,33 +1782,49 @@ function updateBot(dt) {
   const live = mode === 'game' && rally.phase === 'live';
 
   if (live) {
-    // Remate en el aire (prioridad máxima)
-    if (b.hitCd <= 0 && !b.grounded && bp.z < 0.35 && bp.z > -6 && bp.y >= 1.8 && inReach(b.x, b.z, b.y, 2.8, 1.2, bp)) {
+    const touches = possession.bot;                              // toques ya usados en esta posesión (máx. 3)
+    const canTouch = b.hitCd <= 0 && touches < 3;
+    // Remate en el aire: con el 3er toque, o ataque rápido directo de 1er toque
+    let spiked = false;
+    if (canTouch && (touches === 2 || touches === 0) && !b.grounded && bp.z < 0.1 && bp.z > -6 && bp.y >= 1.8 && inReach(b.x, b.z, b.y, 2.8, 1.2, bp)) {
       doBotSpike();
+      spiked = true;                                             // ya golpeó en este fotograma: no puede volver a tocar
     }
 
-    if (bp.z <= 0.55) {
+    if (bp.z <= -0.1 && !spiked) {
       /* ===== Balón en mi campo (o entrando) ===== */
       const pred = predictBall(bp, ball.vel, ball.spin, 0.45);   // dónde cae bajo la sombra
-      const spikeZone = pred.z > -4.8 && pred.z < -0.3 && Math.abs(pred.x) <= 4.5;
-      if (spikeZone) {
-        // Va a caer cerca de la red: corro allí para saltar y rematar
+      if (touches >= 3) {
+        // Ya gastó sus 3 toques: no puede tocar más (sería falta de 4 toques). Se aparta y espera.
+        tx = clamp(bp.x + (b.x >= bp.x ? 1.8 : -1.8), -4.6, 4.6); tz = -2.2; mul = 0.8;
+      } else if (touches === 0 && bp.y >= 1.85 && pred.z > -4.8 && pred.z < -0.3 && Math.abs(pred.x) <= 4.5) {
+        // Ataque rápido: balón alto que cae cerca de la red → salta y remata de primer toque
         tx = clamp(pred.x, -4.1, 4.1); tz = clamp(pred.z, -4.0, -0.75); mul = 1.2;
-        if (b.hitCd <= 0 && bp.y >= 1.85 && bp.y < 4.6 && bp.z > -5.8 && inReach(b.x, b.z, 0, 2.5, 1.12, bp)) {
+        if (canTouch && bp.y < 4.6 && bp.z > -5.8 && inReach(b.x, b.z, 0, 2.5, 1.12, bp)) {
           doBotSpike();
-        } else if (b.hitCd <= 0 && bp.y < 1.85 && inReach(b.x, b.z, 0, 2.45, 1.0, bp)) {
-          doBotPass();
-        } else if (b.grounded && b.hitCd <= 0 && bp.y >= 1.75 && bp.y <= 4.0 && ball.vel.y < 0.8) {
-          if (Math.hypot(bp.x - b.x, bp.z - b.z) < 0.95) {
-            b.vy = 6.95; b.grounded = false; b.y = 0.001;      // salto de remate
-            burst(b.x, 0.1, b.z, 0xff6a4a, 8, 3, { life: 0.3, size: 0.09, grav: 3 });
-          }
+        } else if (canTouch && b.grounded && bp.y >= 1.75 && bp.y <= 4.0 && ball.vel.y < 0.8 && Math.hypot(bp.x - b.x, bp.z - b.z) < 0.95) {
+          b.vy = 6.95; b.grounded = false; b.y = 0.001;          // salto de remate
+          burst(b.x, 0.1, b.z, 0xff6a4a, 8, 3, { life: 0.3, size: 0.09, grav: 3 });
         }
+      } else if (touches === 0) {
+        // 1er toque (recepción): me coloco justo bajo la sombra del balón y hago un voleo alto
+        tx = clamp(pred.x, -5.7, 5.7); tz = clamp(pred.z, -10.3, -0.8); mul = 1.12;
+        if (canTouch && bp.y < 3.2 && inReach(b.x, b.z, b.y, 2.5, 1.0, bp)) doBotPass();
       } else {
-        // Recepción / defensa: me coloco justo bajo la sombra del balón
-        tx = clamp(pred.x, -5.7, 5.7); tz = clamp(pred.z, -10.3, -0.7); mul = 1.12;
-        if (b.hitCd <= 0 && bp.y < 3.2 && inReach(b.x, b.z, b.y, 2.5, 1.0, bp)) {
-          if (bp.y >= 1.85 && bp.z > -4.6) doBotSpike(); else doBotPass();
+        // 2º y 3er toque: voy al punto donde el balón bajará a ~2.7 m (zona de golpeo)
+        const hitPt = predictBall(bp, ball.vel, ball.spin, 2.7);
+        tx = clamp(hitPt.x, -4.2, 4.2); tz = clamp(hitPt.z, -4.4, -0.75); mul = 1.25;
+        if (touches === 1) {
+          // 2º toque: colocación alta junto a la red
+          if (canTouch && bp.y < 3.4 && bp.z > -5.2 && inReach(b.x, b.z, b.y, 2.55, 1.05, bp)) doBotSet();
+        } else {
+          // 3er toque: salta y remata; si no llega, balón de envío seguro por encima de la red
+          if (canTouch && b.grounded && bp.y >= 1.75 && bp.y <= 3.7 && ball.vel.y < 0.8 && Math.hypot(bp.x - b.x, bp.z - b.z) < 0.95) {
+            b.vy = 6.95; b.grounded = false; b.y = 0.001;
+            burst(b.x, 0.1, b.z, 0xff6a4a, 8, 3, { life: 0.3, size: 0.09, grav: 3 });
+          } else if (canTouch && bp.y < 3.6 && inReach(b.x, b.z, b.y, 2.6, 1.1, bp)) {
+            doBotFreeBall();
+          }
         }
       }
     } else {
@@ -1679,6 +1894,8 @@ function tryBlockCollision() {
     ball.vel.x = (ball.pos.x - p.x) * 2.2 + rand(-1.5, 1.5);
     ball.spin.multiplyScalar(0.3);
     lastHitter = p === p1 ? 'p1' : 'bot'; lastHitKind = 'block';
+    // El bloqueo cuenta como un toque del que bloquea; el rival que recibe empieza con 3 toques nuevos
+    if (p === p1) { possession.p1 = 1; possession.bot = 0; } else { possession.bot = 1; possession.p1 = 0; }
     if (p === p1) {
       showToast('🧱 ¡BLOQUEO! 🧱', 'p1', 0.7);
       shake(0.38, 0.3);
@@ -1722,6 +1939,8 @@ function stepBallLive(h) {
     onNetHit(ball.pos);
     return false;
   }
+  // El balón pasó limpio al otro campo: nueva posesión, el equipo que lo recibe tiene 3 toques
+  if (crossed) { possession.p1 = 0; possession.bot = 0; }
 
   // 3) Suelo: cae el balón -> punto o fuera
   if (ball.pos.y - BALL_R <= 0 && ball.vel.y < 0) {
@@ -1766,11 +1985,20 @@ function scorePoint(who, why) {
   if (rally.phase !== 'live') return;
   rally.phase = 'dead'; rally.timer = 1.8; rally.nextServer = who;   // el que anota, saca
   score[who]++;
+  // Mensajes [cuando anota P1, cuando anota el bot]
+  const MSG = {
+    ace: ['¡ACE! PUNTO PARA TI', '¡EL BOT HIZO UN ACE!'],
+    out: ['¡EL BOT LA MANDÓ FUERA!', '¡TU GOLPE FUE FUERA!'],
+    fourth: ['¡4 TOQUES DEL BOT! PUNTO PARA TI', '¡4 TOQUES! PUNTO DEL BOT'],
+    fault: ['¡FALTA DE SAQUE DEL BOT! PUNTO PARA TI', '¡SE TE CAYÓ EL SAQUE! PUNTO DEL BOT'],
+    in: ['¡PUNTO PARA TI!', 'PUNTO DEL BOT']
+  };
+  const m = MSG[why] || MSG.in;
   if (who === 'p1') {
     save.tickets = (save.tickets || 0) + 1; persist();                // 1 boleto de ruleta por punto
-    showToast(why === 'ace' ? '¡ACE! PUNTO PARA TI' : why === 'out' ? '¡EL BOT LA MANDÓ FUERA!' : '¡PUNTO PARA TI!', 'p1', 1.5);
+    showToast(m[0], 'p1', 1.5);
   } else {
-    showToast(why === 'out' ? '¡TU GOLPE FUE FUERA!' : 'PUNTO DEL BOT', 'bot', 1.5);
+    showToast(m[1], 'bot', 1.5);
   }
   // Confeti en el campo que encajó el punto
   const cz = who === 'p1' ? -4.5 : 4.5;
@@ -1778,12 +2006,13 @@ function scorePoint(who, why) {
     spawnParticle(rand(-4, 4), rand(2.5, 6), cz + rand(-3, 3), rand(-2, 2), rand(0.5, 3), rand(-2, 2), rand(0.6, 1.1), rand(0.09, 0.18),
       [0xffd23d, 0xff4d6d, 0x35d0ff, 0x35d0a5, 0xffffff, 0xb46bff][randi(0, 5)], 5, 1.2);
   }
-  updateScoreUI();
+  updateScoreUI(); updateServeUI();
 }
 
-/* ----- 33. Saque automático ----- */
+/* ----- 33. Saque (como Volleyball Legends): esperar → barra de potencia → lanzamiento y golpeo ----- */
 function setupServe(server) {
-  rally = { phase: 'serve', timer: 1.25, server: server, nextServer: server };
+  rally = { phase: 'serve', serveState: 'wait', timer: 0, server: server, nextServer: server, power: 0, powerDir: 1 };
+  possession.p1 = 0; possession.bot = 0;
   lastHitter = null; lastHitKind = null;
   // Jugador 1
   p1.x = 0; p1.z = 6.9; p1.y = 0; p1.vx = p1.vz = p1.vy = 0; p1.grounded = true; p1.blocking = false; p1.blockT = 0;
@@ -1791,34 +2020,87 @@ function setupServe(server) {
   p1.airJumps = curStats.doubleJump ? 1 : 0; p1.heading = Math.PI;
   // Bot
   bot.x = 0; bot.z = -6.9; bot.y = 0; bot.vx = bot.vz = bot.vy = 0; bot.grounded = true; bot.blocking = false; bot.blockT = 0; bot.blockCd = 0;
-  bot.action = null; bot.actionT = 0; bot.hitCd = 0; bot.heading = 0;
-  // Balón flotando sobre el sacador
+  bot.action = null; bot.actionT = 0; bot.hitCd = 0; bot.heading = 0; bot.serveHitT = 0;
+  // Balón en la mano del sacador
   const sx = server === 'p1' ? p1.x : bot.x, sz = server === 'p1' ? p1.z : bot.z;
-  ball.pos.set(sx, 2.62, sz); ball.vel.set(0, 0, 0); ball.spin.set(0, 1, 0);
+  ball.pos.set(sx + (server === 'p1' ? 0.42 : -0.42), 1.58, sz); ball.vel.set(0, 0, 0); ball.spin.set(0, 1, 0);
   ball.mesh.position.copy(ball.pos); updateBallShadow();
-  updateServeDot();
+  updateServeDot(); updateServeUI(); updateTouchUI();
 }
 
-function launchServe() {
-  const server = rally.server;
+// 1er clic del saque: aparece la barra de potencia que sube y baja
+function startServePower() {
+  if (rally.phase !== 'serve' || rally.serveState !== 'wait' || rally.server !== 'p1') return;
+  rally.serveState = 'power'; rally.power = 0; rally.powerDir = 1;
+  burst(ball.pos.x, ball.pos.y, ball.pos.z, curStyle.color, 6, 2.2, { life: 0.3, size: 0.08, grav: 2 });
+  updateServeUI();
+}
+
+// 2º clic: fija la potencia y lanza el balón al aire (toss). Luego: salta + clic para rematar, o deja caer + clic para volear.
+function lockServePower() {
+  if (rally.phase !== 'serve' || rally.serveState !== 'power' || rally.server !== 'p1') return;
+  rally.serveState = 'toss'; rally.timer = 0;
+  ball.pos.set(p1.x + 0.3, 1.7, p1.z - 0.1);
+  ball.vel.set(rand(-0.1, 0.1), 5.8 + 1.4 * rally.power, -0.45 - 0.25 * rally.power);   // lanzamiento suave hacia delante y arriba
+  ball.spin.set(rand(-1.5, 1.5), rand(-1.5, 1.5), rand(-1, 1));
+  p1.action = 'pass'; p1.actionT = 0.25;
+  burst(ball.pos.x, ball.pos.y, ball.pos.z, [curStyle.color, 0xffffff], 10, 2.6, { life: 0.35, size: 0.09, grav: 2 });
+  shake(0.05, 0.1);
+  updateServeUI();
+}
+
+// El bot inicia su saque: fija una potencia aleatoria y lanza el balón
+function botStartServe() {
+  if (rally.phase !== 'serve' || rally.server !== 'bot' || rally.serveState !== 'wait') return;
+  rally.power = rand(0.35, 0.75);
+  rally.serveState = 'toss'; rally.timer = 0;
+  bot.serveHitT = 0.7 + rand(0, 0.14);            // cuándo saltará a golpear
+  ball.pos.set(bot.x - 0.3, 1.7, bot.z + 0.1);
+  ball.vel.set(rand(-0.1, 0.1), 5.8 + 1.4 * rally.power, 0.45 + 0.25 * rally.power);
+  ball.spin.set(rand(-1.5, 1.5), rand(-1.5, 1.5), rand(-1, 1));
+  bot.action = 'pass'; bot.actionT = 0.25;
+  burst(ball.pos.x, ball.pos.y, ball.pos.z, [0xff6a4a, 0xffc36b], 10, 2.6, { life: 0.35, size: 0.09, grav: 2 });
+  updateServeUI();
+}
+
+// Salto y remate del saque del bot (potencia aleatoria fijada en botStartServe)
+function botServeSpike() {
   const from = ball.pos.clone();
-  let target;
-  if (server === 'p1') target = V3(clamp(-bot.x * 0.5 + rand(-2.6, 2.6), -3.9, 3.9), 0.25, rand(-8.2, -3.4));
-  else target = V3(clamp(-p1.x * 0.5 + rand(-2.2, 2.2), -3.9, 3.9), 0.25, rand(3.6, 8.0));
-  ball.vel.copy(solveArc(from, target, 5.9));
-  ball.spin.set(rand(-2, 2), rand(-3, 3), rand(-2, 2));
-  lastHitter = server; lastHitKind = 'serve';
-  rally.phase = 'live'; rally.timer = 0;
-  // Pequeña pausa para que el sacador no toque su propio saque al salir
-  p1.hitCd = Math.max(p1.hitCd, 0.6);
-  bot.hitCd = Math.max(bot.hitCd, 0.75);
-  const srv = server === 'p1' ? p1 : bot;
-  srv.action = 'pass'; srv.actionT = 0.3;
-  burst(from.x, from.y, from.z, server === 'p1' ? curStyle.trail : [0xff6a4a, 0xffc36b], 14, 3.5, { life: 0.4, size: 0.1, grav: 4 });
-  spawnFlash(from, server === 'p1' ? curStyle.color : 0xff6a4a, 1.3, 0.22);
-  shake(0.08, 0.18);
-  showToast(server === 'p1' ? '¡SAQUE!' : 'SAQUE DEL BOT', server === 'p1' ? 'p1' : 'bot', 0.6);
-  updateServeDot();
+  const target = V3(clamp(-p1.x * 0.5 + rand(-2.8, 2.8), -3.9, 3.9), 0.16, p1.z < 3.2 ? rand(6.0, 8.4) : rand(3.4, 7.4));
+  const speed = 11.5 + 8.5 * rally.power;
+  ball.vel.copy(spikeVelocity(from, V3(target.x, 0.16, target.z), speed, 1));
+  ball.spin.set(rand(-3, 3), 0, rand(-3, 3));
+  bot.action = 'spike'; bot.actionT = 0.34; bot.hitCd = 0.5;
+  lastHitter = 'bot'; lastHitKind = 'serve';
+  possession.bot = 1; possession.p1 = 0;
+  rally.phase = 'live'; rally.serveState = 'done'; rally.timer = 0;
+  onSpikeFx(bot, from, 'bot');
+  updateServeDot(); updateServeUI();
+}
+
+// Física del balón lanzado en el saque: si toca el suelo sin ser golpeado, es falta de saque
+function stepTossBall(dt) {
+  const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+  const h = dt / steps;
+  rally.timer += dt;
+  for (let i = 0; i < steps; i++) {
+    stepBallPhysics(ball.pos, ball.vel, ball.spin, h);
+    ball.vel.y += 0.5 * BALL_G * h;                 // gravedad reducida: el lanzamiento sube más y da tiempo a golpearlo
+    ball.pos.x = clamp(ball.pos.x, ARENA.minX + BALL_R, ARENA.maxX - BALL_R);
+    if (ball.pos.y - BALL_R <= 0) {                 // cayó sin golpear
+      ball.pos.y = BALL_R; ball.vel.set(0, 0, 0); serveFailed(); return;
+    }
+  }
+  if (rally.serveState === 'toss' && rally.timer > 5) serveFailed();   // seguridad: nunca se queda colgado
+}
+
+// El saque no se golpeó: falta y punto para el equipo rival
+function serveFailed() {
+  if (rally.phase !== 'serve' || rally.serveState !== 'toss') return;
+  rally.serveState = 'done'; rally.phase = 'live';
+  lastHitter = rally.server; lastHitKind = 'fault';
+  ball.vel.set(0, 0, 0);
+  if (rally.server === 'p1') scorePoint('bot', 'fault'); else scorePoint('p1', 'fault');
 }
 
 /* ----- 34. Física pasiva (saque / punto): frenar y caer al suelo ----- */
@@ -1858,14 +2140,16 @@ function startGame() {
   hitstopT = 0; shakeT = 0; zoomKick = 0; reachAlpha = 0;
   setupServe('p1');
   updateScoreUI(); updateHudStyle(); updateHudTickets();
-  showToast('¡PRIMERO A 10 PUNTOS!', 'plain', 1.3);
+  // Quitar el foco del botón: si no, ESPACIO o ENTER vuelven a pulsar "JUGAR"
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  showToast('¡PRIMERO A 25 PUNTOS!', 'plain', 1.3);
 }
 
 function endMatch() {
   mode = 'over';
   const win = score.p1 > score.bot;
   if (win) { save.wins = (save.wins || 0) + 1; save.tickets = (save.tickets || 0) + 3; persist(); }
-  $('over-title').textContent = win ? '¡GANASTE EL SET!' : 'EL BOT GANA EL SET';
+  $('over-title').textContent = win ? '¡GANASTE EL PARTIDO!' : 'EL BOT GANA EL PARTIDO';
   $('over-title').className = win ? 'win' : 'lose';
   $('over-p1').textContent = score.p1; $('over-bot').textContent = score.bot;
   $('over-sub').textContent = win
@@ -1879,7 +2163,7 @@ function goMenu() {
   mode = 'menu'; spinOpen = false;
   $('gameover').classList.add('hidden'); $('spinOverlay').classList.add('hidden'); $('hud').classList.add('hidden');
   $('menu').classList.remove('hidden');
-  resetForMenu(); updateMenuEquipped(); updateStyleCards(); updateHudTickets();
+  resetForMenu(); updateMenuEquipped(); updateStyleCards(); updateHudTickets(); updateServeUI();
 }
 </script>
 <script>
@@ -1898,6 +2182,43 @@ function updateServeDot() {
   const serving = mode === 'game' && rally.phase === 'serve';
   $('srv-p1').classList.toggle('on', serving && rally.server === 'p1');
   $('srv-bot').classList.toggle('on', serving && rally.server === 'bot');
+}
+// Panel de saque: título, barra de potencia (verde → amarillo → naranja → morado) y ayuda
+function updateServeUI() {
+  const ui = $('serve-ui'); if (!ui) return;
+  const show = mode === 'game' && !spinOpen && rally.phase === 'serve';
+  ui.classList.toggle('hidden', !show);
+  if (!show) return;
+  const fill = $('serve-fill'), title = $('serve-title'), hint = $('serve-hint');
+  if (rally.server === 'p1') {
+    const pct = Math.round(rally.power * 100);
+    if (rally.serveState === 'wait') {
+      title.textContent = 'TU SAQUE';
+      hint.textContent = 'Clic izquierdo para iniciar el saque';
+      fill.style.clipPath = 'inset(0 100% 0 0)';
+    } else if (rally.serveState === 'power') {
+      title.textContent = 'POTENCIA: ' + pct + '%';
+      hint.textContent = 'Clic izquierdo para fijar la potencia y lanzar el balón';
+      fill.style.clipPath = 'inset(0 ' + ((1 - rally.power) * 100).toFixed(1) + '% 0 0)';
+    } else {
+      title.textContent = '¡GOLPEA!  (' + pct + '%)';
+      hint.textContent = 'Salta (ESPACIO) y clic izquierdo en el aire para rematar · o deja caer y clic en el suelo para volear';
+      fill.style.clipPath = 'inset(0 ' + ((1 - rally.power) * 100).toFixed(1) + '% 0 0)';
+    }
+  } else {
+    title.textContent = rally.serveState === 'wait' ? 'SAQUE DEL BOT' : '¡SAQUE DEL BOT!';
+    hint.textContent = 'Colócate y prepárate para recibir';
+    fill.style.clipPath = 'inset(0 100% 0 0)';
+  }
+}
+// Pips de toques del jugador en la posesión actual (máximo 3)
+function updateTouchUI() {
+  const el = $('touch-pips'); if (!el) return;
+  const n = Math.min(3, possession.p1);
+  const txt = '●●●'.slice(0, n) + '○○○'.slice(0, 3 - n);
+  if (el.textContent !== txt) el.textContent = txt;
+  const col = n >= 3 ? '#ff6a6a' : n === 2 ? '#ffe27a' : '#7dffb2';
+  if (el.style.color !== col) el.style.color = col;
 }
 function updateHudStyle() {
   $('hud-style-dot').style.color = curStyle.css;
@@ -2143,27 +2464,53 @@ function updateGame(dt, realDt) {
     updateBot(dt);
     updateBallLive(dt);
   } else {
-    settlePlayer(p1, dt); settlePlayer(bot, dt);
+    // En el lanzamiento del saque propio el jugador sí puede moverse con WASD, saltar y golpear
+    if (rally.phase === 'serve' && rally.serveState === 'toss' && rally.server === 'p1') updateP1(dt); else settlePlayer(p1, dt);
+    settlePlayer(bot, dt);
     if (rally.phase === 'serve') {
-      // El balón flota sobre el sacador y luego sale solo (saque automático)
-      rally.timer -= dt;
+      // Saque: balón en la mano → barra de potencia → lanzamiento al aire
       const server = rally.server === 'p1' ? p1 : bot;
-      ball.pos.set(server.x, 2.62 + Math.sin(rally.timer * 9) * 0.07, server.z);
-      ball.mesh.position.copy(ball.pos);
-      ball.mesh.rotateY(dt * 5);
-      updateBallShadow();
-      if (Math.random() < dt * 30) {
-        spawnParticle(ball.pos.x + rand(-0.25, 0.25), ball.pos.y + rand(-0.2, 0.2), ball.pos.z + rand(-0.25, 0.25),
+      const bx = server.x + (server === p1 ? 0.42 : -0.42);
+      if (rally.serveState === 'wait') {
+        ball.pos.set(bx, 1.58 + Math.sin(perfNow * 0.006) * 0.04, server.z);
+        ball.mesh.position.copy(ball.pos); ball.mesh.rotateY(dt * 2); updateBallShadow();
+        if (rally.server === 'bot') {
+          rally.timer += dt;
+          if (rally.timer > 1.1) botStartServe();           // el bot saca solo
+        }
+      } else if (rally.serveState === 'power') {
+        // Barra de potencia que sube y baja (0 → 1 → 0)
+        rally.power += rally.powerDir * dt * 1.15;
+        if (rally.power >= 1) { rally.power = 1; rally.powerDir = -1; }
+        if (rally.power <= 0) { rally.power = 0; rally.powerDir = 1; }
+        ball.pos.set(bx, 1.62 + Math.sin(perfNow * 0.01) * 0.05, server.z);
+        ball.mesh.position.copy(ball.pos); ball.mesh.rotateY(dt * 3); updateBallShadow();
+      } else if (rally.serveState === 'toss') {
+        // Balón lanzado al aire: física real hasta que el sacador lo golpea o cae al suelo
+        stepTossBall(dt);
+        ball.mesh.position.copy(ball.pos); ball.spin.y += dt * 3; ball.mesh.rotateY(dt * 4);
+        updateBallShadow();
+        if (rally.serveState === 'toss' && rally.server === 'bot') {
+          // El bot salta a golpear su propio lanzamiento
+          bot.serveHitT -= dt;
+          if (bot.serveHitT <= 0 && bot.grounded && ball.pos.y >= 1.75) {
+            bot.vy = 6.95; bot.grounded = false; bot.y = 0.001;   // salto de saque
+            burst(bot.x, 0.1, bot.z, 0xff6a4a, 8, 3, { life: 0.3, size: 0.09, grav: 3 });
+          }
+          if (!bot.grounded && bot.hitCd <= 0 && ball.pos.y >= 1.8 && inReach(bot.x, bot.z, bot.y, 2.75, 1.15, ball.pos)) botServeSpike();
+        }
+      }
+      if (Math.random() < dt * 22 && rally.serveState !== 'toss') {
+        spawnParticle(ball.pos.x + rand(-0.2, 0.2), ball.pos.y + rand(-0.18, 0.18), ball.pos.z + rand(-0.2, 0.2),
           rand(-0.3, 0.3), rand(0.3, 0.9), rand(-0.3, 0.3), 0.4, 0.08, curStyle.trail[randi(0, 2)], -0.6, 1.2);
       }
-      if (rally.timer <= 0) launchServe();
     } else if (rally.phase === 'dead') {
       rally.timer -= dt;
       ball.mesh.position.copy(ball.pos);
       ball.mesh.rotateY(dt * 2.5);
       updateBallShadow();
       if (rally.timer <= 0) {
-        if (score.p1 >= WIN_SCORE || score.bot >= WIN_SCORE) endMatch();
+        if (matchWon()) endMatch();
         else setupServe(rally.nextServer);
       }
     }
@@ -2174,6 +2521,13 @@ function updateGame(dt, realDt) {
   updateAuras(dt);
   updateLandingMarker(dt);
   updateHudDash();
+  updateServeUI();
+  updateTouchUI();
+}
+
+// ¿Partido decidido? Primero a 25 puntos y con 2 de ventaja (24-24 se juega hasta sacar 2)
+function matchWon() {
+  return (score.p1 >= WIN_SCORE || score.bot >= WIN_SCORE) && Math.abs(score.p1 - score.bot) >= WIN_LEAD;
 }
 
 /* ----- 43. Escena animada del menú (cámara orbitando + balón flotante) ----- */
@@ -2230,8 +2584,22 @@ function frame(now) {
 }
 
 /* ----- 45. Entradas: teclado ----- */
+// Código de tecla: usa e.code y, si el navegador no lo da, lo deduce de e.key
+function keyCodeOf(e) {
+  if (e.code) return e.code;
+  const k = e.key || '';
+  if (k === ' ' || k === 'Spacebar') return 'Space';
+  if (k.length === 1) {
+    const c = k.toUpperCase();
+    if (c >= 'A' && c <= 'Z') return 'Key' + c;
+    if (c >= '0' && c <= '9') return 'Digit' + c;
+  }
+  return k;
+}
 window.addEventListener('keydown', (e) => {
-  const code = e.code;
+  // Si el foco está en un botón, quitarlo: así ESPACIO o ENTER no vuelven a pulsar el botón
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  const code = keyCodeOf(e);
   if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight' || code === 'Space') e.preventDefault();
   if (keys[code]) return;                       // ignorar la repetición automática de la tecla
   keys[code] = true;
@@ -2239,13 +2607,13 @@ window.addEventListener('keydown', (e) => {
   if (mode !== 'game') return;
   switch (code) {
     case 'Space': p1JumpInput(); break;
-    case 'KeyJ': p1PassInput(); break;
-    case 'KeyK': p1SpikeInput(); break;
-    case 'KeyL': case 'KeyE': p1BlockInput(); break;
-    case 'ShiftLeft': case 'ShiftRight': p1DashInput(); break;
+    case 'KeyJ': case 'KeyK': p1PrimaryInput(); break;          // voleo (suelo) / remate (aire)
+    case 'KeyQ': p1QInput(); break;                             // colocación (suelo) / bloqueo (aire)
+    case 'KeyL': case 'KeyE': p1BlockInput(); break;            // salto de bloqueo rápido
+    case 'ControlLeft': case 'ControlRight': case 'ShiftLeft': case 'ShiftRight': p1DashInput(); break;   // palomita (dive)
   }
 });
-window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+window.addEventListener('keyup', (e) => { keys[keyCodeOf(e)] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
 /* ----- 46. Entradas: ratón sobre el lienzo ----- */
@@ -2254,8 +2622,8 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('mousedown', (e) => {
   e.preventDefault();
   if (mode !== 'game' || spinOpen) return;
-  if (e.button === 0) p1PassInput();          // clic izquierdo: recepción / voleo
-  else if (e.button === 2) p1SpikeInput();    // clic derecho: remate
+  if (e.button === 0) p1PrimaryInput();        // clic izquierdo: saque / voleo en el suelo / remate en el aire
+  else if (e.button === 2) p1BlockInput();     // clic derecho (extra): salto de bloqueo / salto
 });
 window.addEventListener('mousemove', (e) => {
   pointerNdc.x = (e.clientX / window.innerWidth) * 2 - 1;

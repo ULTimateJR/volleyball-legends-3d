@@ -12,21 +12,24 @@ python3 -m http.server 8765
 # abre http://127.0.0.1:8765/index.html
 ```
 
-## 🎮 Controles
+## 🎮 Controles (como Volleyball Legends)
 
-| Tecla | Acción |
-| --- | --- |
-| `W A S D` / Flechas | Mover por la cancha |
-| `Espacio` | Saltar (doble salto con el estilo Ultra Secreto) |
-| `J` / Clic izquierdo | Recepción / Voleo: eleva el balón en arco alto hacia la red |
-| `K` / Clic derecho | Remate / Spike: en el aire golpea en picada hacia la cancha rival |
-| `L` / `E` | Bloqueo: salto defensivo en la red con muro de colisión ancho |
-| `Shift` | Dash / deslizamiento rápido con estela (tiene recarga) |
+| Tecla / botón | En el suelo | En el aire / saque |
+| --- | --- | --- |
+| `W A S D` / Flechas | Mover por la cancha | Mover (también durante el lanzamiento del saque) |
+| `Espacio` | Saltar (doble salto con el estilo Ultra Secreto) | — |
+| **Clic izquierdo** / `J` / `K` | Voleo (bump) en arco alto hacia la red · con 3er toque: balón de envío por encima de la red | **Remate** (spike) en picada · en el saque: golpea la pelota |
+| `Q` | Colocación (set): arco muy alto junto a la red | **Bloqueo** (arms up) |
+| `Ctrl` / `Shift` | Palomita (dive): deslizamiento rápido con voleo automático si el balón pasa cerca | — |
+| `L` / `E` / clic derecho | Salto de bloqueo rápido (salta y bloquea de una vez) | — |
 
-- La **dirección del remate** es hacia el cursor del ratón cuando está dentro de la cancha rival (mira 3D en el suelo); si no, hacia donde te mueves.
+- **Saque en dos clics** (igual que Volleyball Legends): 1er clic inicia la barra de potencia (verde → amarillo → naranja → morado), 2º clic fija la potencia y lanza el balón al aire. Después **salta (Espacio) y haz clic** para rematar el saque, o deja caer el balón y haz clic en el suelo para volear. Si el balón cae sin golpear, es **falta de saque**. El bot saca solo.
+- **Máximo 3 toques por equipo**: el 4º toque es falta y el rival anota. Los pips de `Toques` del HUD muestran los toques usados (○○○ → ●●●).
+- El bloqueo cuenta como un toque y reinicia la posesión del equipo que recibe.
+- La **dirección del remate y del saque** es hacia el cursor del ratón cuando está dentro de la cancha rival (mira 3D en el suelo); si no, hacia donde te mueves.
 - **Círculo de caída del balón** (como el *Ball Drop Indicator* de Volleyball Legends): marca en el suelo el punto donde caerá el balón; **verde** si cae dentro de la cancha y **rojo** si cae fuera.
 - El clic derecho sobre el lienzo no abre el menú contextual.
-- Primer jugador en llegar a **10 puntos** gana el set. El saque es automático tras cada punto.
+- Partido **a 25 puntos con 2 de ventaja** (24-24 se juega hasta sacar 2 de diferencia). El que anota, saca.
 
 ## ✨ Estilos y ruleta (Spins)
 
@@ -38,7 +41,7 @@ python3 -m http.server 8765
 | Ultra Secreto (4%) | Dios del Aire | Doble salto + remate ultrarrápido con rayos y cámara lenta (hitstop) |
 
 - **Pity**: el Ultra Secreto está garantizado en el giro 15 sin conseguirlo. El contador se reinicia al obtenerlo.
-- Cada punto anotado da 1 boleto de ruleta; ganar el set da 3 boletos extra. El botón **Giro Gratis** no gasta boletos.
+- Cada punto anotado da 1 boleto de ruleta; ganar el partido da 3 boletos extra. El botón **Giro Gratis** no gasta boletos.
 - La colección, el estilo equipado, los boletos y el Pity se guardan en `localStorage`.
 
 ## 🧱 Estructura
