@@ -24,6 +24,7 @@ python3 -m http.server 8765
 | `Shift` | Dash / deslizamiento rápido con estela (tiene recarga) |
 
 - La **dirección del remate** es hacia el cursor del ratón cuando está dentro de la cancha rival (mira 3D en el suelo); si no, hacia donde te mueves.
+- **Círculo de caída del balón** (como el *Ball Drop Indicator* de Volleyball Legends): marca en el suelo el punto donde caerá el balón; **verde** si cae dentro de la cancha y **rojo** si cae fuera.
 - El clic derecho sobre el lienzo no abre el menú contextual.
 - Primer jugador en llegar a **10 puntos** gana el set. El saque es automático tras cada punto.
 

@@ -311,7 +311,7 @@ const COURT_HW = 4.5;            // media anchura de la cancha (eje X)
 const COURT_HL = 9.0;            // media longitud de la cancha (eje Z)
 const NET_TOP = 2.43;            // altura de la red
 const NET_HALF_W = 4.8;          // media anchura de la malla de la red
-const BALL_R = 0.17;             // radio del balón
+const BALL_R = 0.26;             // radio del balón (grande, estilo arcade como Volleyball Legends)
 const BALL_G = 19.0;             // gravedad del balón (arcade)
 const BALL_DRAG = 0.10;          // rozamiento del aire
 const MAGNUS = 0.0022;           // coeficiente del efecto (spin)
@@ -728,10 +728,11 @@ const ballShadow = new THREE.Mesh(
 ballShadow.rotation.x = -Math.PI / 2; ballShadow.position.y = 0.03; ballShadow.renderOrder = 3; scene.add(ballShadow);
 function updateBallShadow() {
   const h = Math.max(0, ball.pos.y - BALL_R);
-  const s = clamp(0.24 + h * 0.05, 0.24, 1.15);
+  const base = BALL_R * 1.3;                        // la sombra parte del tamaño del balón
+  const s = clamp(base + h * 0.05, base, 1.35);
   ballShadow.position.set(ball.pos.x, 0.032, ball.pos.z);
   ballShadow.scale.set(s, s, s);
-  ballShadow.material.opacity = clamp(0.62 - h * 0.04, 0.16, 0.62);
+  ballShadow.material.opacity = clamp(0.66 - h * 0.035, 0.2, 0.66);
 }
 
 /* ----- 8. Sistema de partículas 3D (InstancedMesh) ----- */
@@ -933,6 +934,87 @@ const aimGroup = new THREE.Group();
   aimGroup.add(r1, r2, dot);
 }
 aimGroup.visible = false; aimGroup.renderOrder = 4; scene.add(aimGroup);
+
+/* ----- 12.b Círculo de caída del balón ("Ball Drop Indicator" estilo Volleyball Legends) -----
+   Muestra en el suelo el punto exacto donde caerá el balón: VERDE si cae dentro de la cancha
+   y ROJO si cae fuera. Tiene relleno suave, aro principal, onda expansiva, punto central y marcas. */
+function makeLandingDiscTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.4)');
+  gr.addColorStop(0.8, 'rgba(255,255,255,0.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const LAND_IN = { disc: 0x12ff74, ring: 0x3dff95, outer: 0x2bff8a };    // cae dentro: verde
+const LAND_OUT = { disc: 0xff1c36, ring: 0xff4258, outer: 0xff2f4a };   // cae fuera: rojo
+const landingGroup = new THREE.Group();
+landingGroup.visible = false; scene.add(landingGroup);
+const landingFill = new THREE.Mesh(
+  new THREE.CircleGeometry(1.0, 48).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ map: makeLandingDiscTexture(), color: LAND_IN.disc, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+);
+const landingRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.64, 0.76, 64).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: LAND_IN.ring, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+);
+landingRing.position.y = 0.012;
+const landingOuter = new THREE.Mesh(
+  new THREE.RingGeometry(0.88, 0.93, 64).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: LAND_IN.outer, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+);
+landingOuter.position.y = 0.014;
+const landingDot = new THREE.Mesh(
+  new THREE.CircleGeometry(0.085, 20).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: LAND_IN.ring, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+);
+landingDot.position.y = 0.016;
+// Cuatro marcas en cruz alrededor del aro (giran despacio)
+const landingTicks = new THREE.Group();
+const landingTickMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+for (let i = 0; i < 4; i++) {
+  const a = i * Math.PI / 2;
+  const tk = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.2).rotateX(-Math.PI / 2), landingTickMat);
+  tk.position.set(Math.sin(a) * 1.04, 0.016, Math.cos(a) * 1.04);
+  tk.rotation.y = a;
+  landingTicks.add(tk);
+}
+landingFill.renderOrder = landingRing.renderOrder = landingOuter.renderOrder = landingDot.renderOrder = 5;
+landingGroup.add(landingFill, landingRing, landingOuter, landingDot, landingTicks);
+landingGroup.position.y = 0.038;                     // justo encima del tapiz de la cancha
+let landingPulse = 0;
+
+function updateLandingMarker(dt) {
+  // Solo se muestra mientras el balón está en juego
+  if (rally.phase !== 'live') { landingGroup.visible = false; return; }
+  // Predice el punto donde el balón tocará el suelo (misma física: gravedad, efecto y aire)
+  const pred = predictBall(ball.pos, ball.vel, ball.spin, BALL_R);
+  // Si la trayectoria se estrellará contra la red, aún no hay un punto de caída fiable
+  if (pred.cross && Math.abs(pred.cross.x) <= NET_HALF_W && (pred.cross.y - BALL_R) < NET_TOP + 0.03) { landingGroup.visible = false; return; }
+  // Si se va muy lejos (fuera del gimnasio) tampoco se muestra
+  if (Math.abs(pred.x) > 9.5 || Math.abs(pred.z) > 12.5) { landingGroup.visible = false; return; }
+  landingGroup.visible = true;
+  landingGroup.position.set(pred.x, 0.038, pred.z);
+  landingPulse += dt;
+  const inside = Math.abs(pred.x) <= COURT_HW && Math.abs(pred.z) <= COURT_HL;   // dentro o fuera de la cancha
+  const col = inside ? LAND_IN : LAND_OUT;
+  // Aro principal y relleno con latido
+  const beat = 1 + Math.sin(landingPulse * 9) * 0.035;
+  landingRing.material.color.set(col.ring);
+  landingRing.scale.setScalar(beat);
+  landingDot.material.color.set(col.ring);
+  landingTickMat.color.set(col.ring);
+  landingFill.material.color.set(col.disc);
+  landingFill.material.opacity = 0.52 + Math.sin(landingPulse * 9) * 0.12;
+  landingFill.scale.setScalar(beat);
+  // Onda expansiva: el aro exterior crece y se desvanece en bucle (cada ~0.8 s)
+  const k = (landingPulse * 1.25) % 1;
+  landingOuter.material.color.set(col.outer);
+  landingOuter.scale.setScalar(0.9 + k * 0.5);
+  landingOuter.material.opacity = (1 - k) * 0.8;
+  landingTicks.rotation.y += dt * 0.9;
+}
 
 /* ----- 13. Jugadores (P1 azul y Bot rojo) ----- */
 const P1_PALETTE = { primary: 0x1f6bff, secondary: 0x9fe3ff, dark: 0x14224a, skin: 0xffd9bf, hair: 0x1b2f8a, glow: 0x9fe8ff };
@@ -2090,12 +2172,14 @@ function updateGame(dt, realDt) {
   updateAvatar(bot, dt);
   updateReachFx(realDt);
   updateAuras(dt);
+  updateLandingMarker(dt);
   updateHudDash();
 }
 
 /* ----- 43. Escena animada del menú (cámara orbitando + balón flotante) ----- */
 function updateIdle(dt) {
   menuT += dt;
+  landingGroup.visible = false;                  // sin círculo de caída fuera de la partida
   // Balón flotando y girando sobre la red
   ball.pos.set(0, 3.1 + Math.sin(menuT * 1.5) * 0.35, 0);
   ball.mesh.position.copy(ball.pos);
