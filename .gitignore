@@ -4,3 +4,6 @@ site.json
 
 # Sistema
 .DS_Store
+
+# Salida de publicacion
+/dist/
