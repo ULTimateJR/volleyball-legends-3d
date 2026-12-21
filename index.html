@@ -327,12 +327,56 @@
     #minimap{width:112px;height:65px}
     #hud-left{top:50px;left:6px}#hud-right{top:50px;right:6px}
   }
+  /* ============================================================
+     PASADA DE PULIDO VISUAL: viñeta, brillos, UI de saque,
+     botones del lobby y paneles con más profundidad.
+     ============================================================ */
+  #vignette{position:absolute;inset:0;pointer-events:none;z-index:4;
+    background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 50%,rgba(0,0,0,.44) 100%)}
+  /* Degradado del lobby: los botones de abajo se leen mejor */
+  #menu::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(8,4,8,.32) 0,rgba(0,0,0,0) 16%,rgba(0,0,0,0) 58%,rgba(4,2,6,.66) 100%),
+      radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 46%,rgba(10,4,10,.4) 100%)}
+  /* Botones del lobby con brillo tipo caramelo */
+  #lobby-dock .dock-btn{background:radial-gradient(circle at 50% 24%,#454545,#0b0b0b 78%);
+    box-shadow:0 5px 0 rgba(0,0,0,.45),0 10px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.28),inset 0 -9px 14px rgba(0,0,0,.55)}
+  #lobby-dock .d-play{background:radial-gradient(circle at 50% 24%,#43a11b,#082003 78%)}
+  #lobby-dock .d-magenta{background:radial-gradient(circle at 50% 24%,#5a1f56,#140616 78%)}
+  #lobby-dock .d-orange{background:radial-gradient(circle at 50% 24%,#5a3a12,#160d04 78%)}
+  #lobby-dock .d-green{background:radial-gradient(circle at 50% 24%,#1f5a2c,#06160a 78%)}
+  #lobby-dock .d-blue{background:radial-gradient(circle at 50% 24%,#164a6a,#04121c 78%)}
+  #lobby-dock .dock-btn:hover{box-shadow:0 8px 0 rgba(0,0,0,.4),0 12px 26px rgba(0,0,0,.55),0 0 24px rgba(255,220,140,.35),inset 0 2px 0 rgba(255,255,255,.4)}
+  #lobby-dock .d-play:hover{box-shadow:0 8px 0 rgba(0,0,0,.4),0 0 30px rgba(140,255,80,.7),inset 0 2px 0 rgba(255,255,255,.4)}
+  /* UI de saque al estilo Volleyball Legends */
+  #serve-ui{left:50%;top:88px;bottom:auto;width:min(400px,90vw);padding:8px 14px 10px;text-align:center;border-radius:14px;
+    background:linear-gradient(180deg,rgba(36,14,8,.93),rgba(8,4,4,.94));border:2px solid #ff8a3a;
+    box-shadow:0 0 22px rgba(255,110,40,.42),0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #serve-title{font-size:17px;font-weight:900;font-style:italic;letter-spacing:3px;color:#fff;margin-bottom:7px;
+    text-shadow:0 0 12px rgba(255,150,60,.85),0 2px 0 rgba(0,0,0,.6)}
+  #serve-bar{height:18px;border-radius:10px;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(255,255,255,.08));
+    border:2px solid rgba(255,190,120,.6);box-shadow:inset 0 2px 6px rgba(0,0,0,.7);margin-bottom:7px}
+  #serve-fill{background:linear-gradient(90deg,#2ee08a 0%,#ffe27a 45%,#ff7a2b 72%,#b46bff 100%);box-shadow:0 0 16px rgba(255,160,80,.85)}
+  #serve-hint{font-size:12px;font-weight:700;color:#ffe2c8;line-height:1.35;text-shadow:0 1px 0 rgba(0,0,0,.7)}
+  /* Paneles con más profundidad y brillo */
+  .lp-panel{background:linear-gradient(170deg,rgba(38,26,68,.97),rgba(10,8,22,.98));border:2px solid rgba(255,190,80,.65);
+    box-shadow:0 28px 80px rgba(0,0,0,.75),0 0 60px rgba(255,140,40,.22),inset 0 1px 0 rgba(255,255,255,.14)}
+  .lp-panel::-webkit-scrollbar{width:8px}
+  .lp-panel::-webkit-scrollbar-thumb{background:rgba(255,180,80,.5);border-radius:8px}
+  #lp-close{transition:transform .15s ease,background .15s ease}
+  #lp-close:hover{background:rgba(255,90,60,.35);border-color:#ff9a6a;transform:rotate(90deg)}
+  .style-card{box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
+  .spin-panel{box-shadow:0 28px 80px rgba(0,0,0,.7),0 0 70px rgba(140,70,255,.32),inset 0 1px 0 rgba(255,255,255,.14)}
+  .over-panel{box-shadow:0 28px 80px rgba(0,0,0,.7),0 0 60px rgba(70,140,255,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+  #scoreboard2{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,120,80,.22))}
 </style>
 </head>
 <body>
 <div id="app">
   <!-- Lienzo donde se renderiza el juego 3D -->
   <canvas id="game"></canvas>
+  <!-- Viñeta suave para dar profundidad a la imagen -->
+  <div id="vignette"></div>
 
   <!-- Barra de iconos superior izquierda (decorativa, como en Volleyball Legends) -->
   <div id="topbar"><span>☰</span><span>💬</span><span>👥</span><span>⚡</span><span>🎵</span></div>
@@ -566,6 +610,7 @@ renderer.setPixelRatio(renderPR);
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.shadowMap.enabled = true;                 // sombras en tiempo real
 renderer.shadowMap.type = THREE.PCFShadowMap;      // sombra más barata que PCFSoft (menos lag)
+renderer.shadowMap.autoUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
@@ -586,7 +631,7 @@ const sun = new THREE.DirectionalLight(0xfff3dd, 2.4);
 sun.position.set(9, 20, 11);
 sun.target.position.set(0, 0, -1);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left = -17; sun.shadow.camera.right = 17;
 sun.shadow.camera.top = 17; sun.shadow.camera.bottom = -17;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
@@ -1358,6 +1403,198 @@ function buildLobby() {
 
 buildArena();
 buildLobby();
+
+/* =========================================================================
+   Parte 2c: atmósfera visual — resplandores, nieve, luces, público y polvo.
+   Todo procedural (CanvasTexture y sprites aditivos), sin archivos extra.
+   ========================================================================= */
+const atm = {
+  t: 0, snowPts: null, snowArr: null, snowSpd: null, dustPts: null, dustArr: null, dustPh: null,
+  twinkles: [], crowdBody: null, crowdHead: null, crowdData: []
+};
+const _am = new THREE.Object3D();
+const _amCol = new THREE.Color();
+
+// Textura radial blanca (resplandor, copo de nieve y charco de luz)
+function makeGlowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,0.95)');
+  gr.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+  gr.addColorStop(0.6, 'rgba(255,255,255,0.14)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = makeGlowTexture();
+
+// Añade un sprite de resplandor. Si twinkle > 0, parpadea con esa velocidad.
+function addGlow(parent, x, y, z, color, size, opacity, twinkle) {
+  const mat = new THREE.SpriteMaterial({ map: glowTex, color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+  const s = new THREE.Sprite(mat); s.position.set(x, y, z); s.scale.set(size, size, 1); s.renderOrder = 5;
+  parent.add(s);
+  if (twinkle) atm.twinkles.push({ mat: mat, base: opacity, speed: twinkle, phase: Math.random() * Math.PI * 2 });
+  return s;
+}
+// Charco de luz en el suelo (plano aditivo)
+function addLightPool(parent, x, z, w, d, color, opacity) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: glowTex, color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.035, z); m.renderOrder = 2; parent.add(m);
+  return m;
+}
+
+function buildAtmosphere() {
+  /* ---------- LOBBY NAVIDEÑO ---------- */
+  // Nieve cayendo (Points con textura redonda)
+  const SNOW_N = 520;
+  const sp = new Float32Array(SNOW_N * 3), sv = new Float32Array(SNOW_N * 2);
+  for (let i = 0; i < SNOW_N; i++) {
+    sp[i * 3] = rand(-23, 23); sp[i * 3 + 1] = rand(0, 17); sp[i * 3 + 2] = rand(-24, 12);
+    sv[i * 2] = rand(1.0, 2.5); sv[i * 2 + 1] = Math.random() * 6.28;
+  }
+  const snowGeo = new THREE.BufferGeometry();
+  snowGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  atm.snowPts = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: glowTex, color: 0xffffff, size: 0.22, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+  atm.snowPts.frustumCulled = false; lobbyG.add(atm.snowPts);
+  atm.snowArr = sp; atm.snowSpd = sv;
+
+  // Halos de neón de las puertas, estrellas de los árboles y lámparas del techo
+  addGlow(lobbyG, 0, 8.95, -23.5, 0xc46bff, 8.6, 0.42, 2.1);
+  addGlow(lobbyG, -11.4, 8.55, -23.5, 0x4fb4ff, 7.4, 0.42, 1.7);
+  addGlow(lobbyG, 11.4, 8.55, -23.5, 0xff4a4a, 7.4, 0.42, 2.5);
+  addGlow(lobbyG, 6.9, 6.2, -20.6, 0xffd23d, 2.6, 0.9, 3.0);
+  addGlow(lobbyG, -16.6, 5.1, -19.8, 0xffd23d, 2.2, 0.85, 3.4);
+  addGlow(lobbyG, 17.4, 4.3, -19.6, 0xffd23d, 1.9, 0.85, 2.8);
+  for (const lx of [-12, 0, 12]) addGlow(lobbyG, lx, 16.6, -13, 0xffd9a8, 11, 0.28, 1.2);
+
+  // Guirnaldas de bombillas de colores sobre cada puerta
+  const bulbCols = [0xff4a4a, 0x4dff88, 0x4db8ff, 0xffd23d, 0xff5fd0, 0xffffff];
+  for (const gt of [[0, 8.6, 10.5], [-11.4, 7.4, 10.0], [11.4, 7.4, 10.0]]) {
+    for (let i = 0; i <= 14; i++) {
+      const u = i / 14, x = gt[0] - gt[1] / 2 - 0.7 + u * (gt[1] + 1.4);
+      const y = gt[2] - Math.sin(u * Math.PI) * 0.85;
+      addGlow(lobbyG, x, y, -23.2, bulbCols[i % bulbCols.length], 0.62, 0.95, 4.0 + (i % 3));
+    }
+  }
+
+  // Charcos de luz de colores frente a las puertas y foco suave sobre el jugador
+  addLightPool(lobbyG, 0, -21.2, 11, 7.5, 0xa45cff, 0.30);
+  addLightPool(lobbyG, -11.4, -21.4, 8.5, 6.5, 0x3d9bff, 0.26);
+  addLightPool(lobbyG, 11.4, -21.4, 8.5, 6.5, 0xff3d3d, 0.26);
+  addLightPool(lobbyG, 0, 4.5, 13, 9, 0xffe6c0, 0.13);
+
+  /* ---------- PABELLÓN DE PARTIDA ---------- */
+  // Focos del techo con parpadeo suave
+  for (const lx of [-9, 9]) for (const lz of [-17, -7, 3, 13]) addGlow(arenaG, lx, 16.9, lz, 0xfff2d8, 9, 0.36, 1.4);
+  for (const lz of [-12, 8]) addGlow(arenaG, 0, 16.9, lz, 0xfff6e6, 11, 0.34, 1.1);
+  // Haces de luz volumétricos desde el techo
+  const shc = document.createElement('canvas'); shc.width = 16; shc.height = 128;
+  const shg = shc.getContext('2d');
+  const shgr = shg.createLinearGradient(0, 0, 0, 128);
+  shgr.addColorStop(0, 'rgba(255,255,255,0.9)'); shgr.addColorStop(0.5, 'rgba(255,255,255,0.3)'); shgr.addColorStop(1, 'rgba(255,255,255,0)');
+  shg.fillStyle = shgr; shg.fillRect(0, 0, 16, 128);
+  const shaftTex = new THREE.CanvasTexture(shc); shaftTex.colorSpace = THREE.SRGBColorSpace;
+  const shaftMat = new THREE.MeshBasicMaterial({ map: shaftTex, color: 0xfff3dc, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  for (const sx of [-1, 1]) {
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 6.0, 15.6, 22, 1, true), shaftMat);
+    shaft.position.set(sx * 5.6, 9.6, -5.5); shaft.rotation.z = sx * 0.16; shaft.renderOrder = 2; arenaG.add(shaft);
+  }
+  // Brillo suave del parqué
+  addLightPool(arenaG, 0, -2, 30, 36, 0xfff2dc, 0.09);
+
+  // Público en la galería (InstancedMesh: cuerpos y cabezas con colores variados)
+  const crowd = [];
+  const bodyCols = [0xff4d4d, 0x2f9bff, 0x35c05a, 0xffd23d, 0xff8a2a, 0xc46bff, 0xffffff, 0x39d0d8, 0xff5fa8, 0x24407a];
+  const skinCols = [0xffd7b5, 0xf0b98f, 0xd49a6a, 0xb5764a, 0x8a5a3a, 0x6b4226];
+  const addFan = (x, z, ry) => {
+    crowd.push({
+      bx: x, by: 5.925 + 0.43, bz: z, ry: ry, sc: rand(0.9, 1.08), ph: Math.random() * 6.28,
+      sp: rand(2.4, 4.2), amp: rand(0.06, 0.16), col: bodyCols[randi(0, bodyCols.length - 1)], skin: skinCols[randi(0, skinCols.length - 1)]
+    });
+  };
+  for (const sx of [-1, 1]) {
+    const ry = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+    for (let z = -21.5; z <= 17.5; z += 1.25) {
+      if (Math.random() < 0.8) addFan(sx * 19.0, z + rand(-0.18, 0.18), ry);
+      if (Math.random() < 0.62) addFan(sx * 20.1, z + rand(-0.18, 0.18), ry);
+    }
+  }
+  if (crowd.length) {
+    const bodyMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.46, 0.86, 0.36), new THREE.MeshLambertMaterial({ color: 0xffffff }), crowd.length);
+    const headMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), new THREE.MeshLambertMaterial({ color: 0xffffff }), crowd.length);
+    for (let i = 0; i < crowd.length; i++) {
+      bodyMesh.setColorAt(i, _amCol.set(crowd[i].col));
+      headMesh.setColorAt(i, _amCol.set(crowd[i].skin));
+    }
+    if (bodyMesh.instanceColor) bodyMesh.instanceColor.needsUpdate = true;
+    if (headMesh.instanceColor) headMesh.instanceColor.needsUpdate = true;
+    bodyMesh.frustumCulled = false; headMesh.frustumCulled = false;
+    arenaG.add(bodyMesh, headMesh);
+    atm.crowdBody = bodyMesh; atm.crowdHead = headMesh; atm.crowdData = crowd;
+  }
+
+  // Polvo flotante dentro de los haces de luz
+  const DUST_N = 240;
+  const dp = new Float32Array(DUST_N * 3), dph = new Float32Array(DUST_N);
+  for (let i = 0; i < DUST_N; i++) {
+    dp[i * 3] = rand(-11, 11); dp[i * 3 + 1] = rand(0.6, 13); dp[i * 3 + 2] = rand(-15, 13);
+    dph[i] = Math.random() * 6.28;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  atm.dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: glowTex, color: 0xfff0d0, size: 0.11, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+  atm.dustPts.frustumCulled = false; arenaG.add(atm.dustPts);
+  atm.dustArr = dp; atm.dustPh = dph;
+}
+buildAtmosphere();
+
+// Animación de la atmósfera (se llama cada fotograma desde el bucle principal)
+function updateAtmosphere(dt) {
+  atm.t += dt;
+  const t = atm.t;
+  // Resplandores que parpadean (neón, bombillas, estrellas, focos)
+  for (let i = 0; i < atm.twinkles.length; i++) {
+    const w = atm.twinkles[i];
+    w.mat.opacity = w.base * (0.78 + 0.22 * Math.sin(t * w.speed + w.phase));
+  }
+  if (lobbyG.visible) {
+    // Nieve cayendo con viento lateral suave
+    const p = atm.snowArr, sv = atm.snowSpd;
+    for (let i = 0, n = p.length / 3; i < n; i++) {
+      const k = i * 3, j = i * 2;
+      p[k] -= sv[j] * 0.42 * dt;
+      p[k + 1] -= sv[j] * dt;
+      if (p[k + 1] < -0.2) { p[k] = rand(-23, 23); p[k + 1] = rand(15, 17.5); p[k + 2] = rand(-24, 12); }
+      if (p[k] < -24) p[k] = 24;
+    }
+    atm.snowPts.geometry.attributes.position.needsUpdate = true;
+  }
+  if (arenaG.visible) {
+    // Polvo flotante en los haces de luz
+    const d = atm.dustArr, ph = atm.dustPh;
+    for (let i = 0, n = d.length / 3; i < n; i++) {
+      const k = i * 3;
+      d[k] += Math.cos(t * 0.35 + ph[i]) * 0.18 * dt;
+      d[k + 1] += Math.sin(t * 0.55 + ph[i] * 1.7) * 0.12 * dt;
+      d[k + 2] += Math.sin(t * 0.3 + ph[i] * 0.6) * 0.18 * dt;
+    }
+    atm.dustPts.geometry.attributes.position.needsUpdate = true;
+    // Público animado en la galería (salta más durante el partido)
+    if (atm.crowdBody) {
+      const boost = mode === 'game' ? 1 : 0.4;
+      for (let i = 0; i < atm.crowdData.length; i++) {
+        const c = atm.crowdData[i];
+        const yy = c.by + Math.abs(Math.sin(t * c.sp + c.ph)) * c.amp * boost;
+        _am.position.set(c.bx, yy, c.bz); _am.rotation.set(0, c.ry, 0); _am.scale.setScalar(c.sc);
+        _am.updateMatrix(); atm.crowdBody.setMatrixAt(i, _am.matrix);
+        _am.position.y = yy + 0.56 * c.sc; _am.updateMatrix(); atm.crowdHead.setMatrixAt(i, _am.matrix);
+      }
+      atm.crowdBody.instanceMatrix.needsUpdate = true;
+      atm.crowdHead.instanceMatrix.needsUpdate = true;
+    }
+  }
+}
 </script>
 <script>
 /* =========================================================================
@@ -1375,6 +1612,8 @@ ball.mesh = new THREE.Mesh(
   new THREE.MeshStandardMaterial({ map: makeBallTexture(), roughness: 0.45, metalness: 0.05, emissive: 0x223355, emissiveIntensity: 0.15 })
 );
 ball.mesh.castShadow = true; scene.add(ball.mesh);
+// Halo suave alrededor del balón para verlo mejor contra el fondo
+addGlow(ball.mesh, 0, 0, 0, 0xfff2d0, 1.3, 0.24);
 
 // Sombra circular oscura proyectada siempre bajo el balón (clave para leer la caída)
 const ballShadow = new THREE.Mesh(
@@ -1513,18 +1752,19 @@ function createAvatar(c) {
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.1, 0.36), matS); stripe.position.y = 1.5; body.add(stripe);
   const number = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.02), matGlow); number.position.set(0, 1.34, 0.175); body.add(number);
 
-  // Cabeza y pelo anime con pinchos
+  // Cabeza y pelo estilo Roblox (bloques rectos: tupé, flequillo, nuca y patillas)
   const head = new THREE.Group(); head.position.y = 1.86; body.add(head);
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), matSkin); head.add(skull);
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.228, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), matHair);
-  hairCap.position.y = 0.025; head.add(hairCap);
-  for (let i = 0; i < 7; i++) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.3, 5), matHair);
-    const a = (i / 7) * Math.PI * 2;
-    cone.position.set(Math.cos(a) * 0.12, 0.2 + (i % 2) * 0.04, Math.sin(a) * 0.12 - 0.02);
-    cone.rotation.set(Math.sin(a) * 0.75 + (i % 2 ? 0.2 : -0.1), 0, -Math.cos(a) * 0.75);
-    head.add(cone);
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.46), matHair);
+  hairCap.position.y = 0.02; head.add(hairCap);
+  const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.13, 0.44), matHair); hairTop.position.y = 0.17; head.add(hairTop);
+  const hairFront = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.07), matHair); hairFront.position.set(0.02, 0.11, 0.2); hairFront.rotation.z = -0.06; head.add(hairFront);
+  const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.08), matHair); hairBack.position.set(0, 0.02, -0.2); head.add(hairBack);
+  for (const sx of [-1, 1]) {
+    const sb = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.17, 0.3), matHair); sb.position.set(sx * 0.2, 0.05, -0.03); head.add(sb);
   }
+  // Sonrisa
+  const smile = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.022, 0.02), matD); smile.position.set(0, -0.085, 0.205); head.add(smile);
   // Ojos
   for (const sx of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, 0.02), matD); eye.position.set(sx * 0.08, 0.02, 0.195); head.add(eye);
@@ -3175,7 +3415,7 @@ function applySceneForMode(m) {
     p1.avatar.root.visible = true; bot.avatar.root.visible = true;
     ball.mesh.visible = true; ballShadow.visible = true;
   }
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = lobby ? 1.22 : 1.16;
 }
 
 function updateCamera(realDt) {
@@ -3482,6 +3722,7 @@ function frame(now) {
   }
   updateAim();
   updateCamera(realDt);
+  updateAtmosphere(realDt);
   drawMinimap(now);
   renderer.render(scene, camera);
 }
