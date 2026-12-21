@@ -13,25 +13,28 @@
   #app{position:fixed;inset:0}
   #game{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
   .hidden{display:none !important}
-  .glass{background:linear-gradient(160deg,rgba(18,28,62,.84),rgba(8,12,30,.8));
-    border:1px solid rgba(120,170,255,.28);border-radius:14px;
+  /* Shift Lock: el cursor del ratón no se ve, solo la mirilla */
+  body.sl-on, body.sl-on *{cursor:none !important}
+  .glass{background:linear-gradient(160deg,rgba(18,28,62,.88),rgba(8,12,30,.86));
+    border:2px solid rgba(110,160,255,.4);border-radius:16px;
     box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .kicker{font-size:12px;letter-spacing:3px;font-weight:700;color:#7fb3ff;text-transform:uppercase}
+  .kicker{font-size:12px;letter-spacing:3px;font-weight:800;color:#ffd23d;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.6)}
   .key{display:inline-block;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.12);
     border:1px solid rgba(255,255,255,.28);font-size:11px;font-weight:700;letter-spacing:1px}
 
   /* ====== BOTONES ====== */
-  .btn{cursor:pointer;border:none;border-radius:14px;padding:13px 24px;font-weight:900;
+  .btn{cursor:pointer;border:3px solid #0a0e1f;border-radius:16px;padding:13px 24px;font-weight:900;
     font-size:16px;letter-spacing:1.2px;color:#fff;text-transform:uppercase;
     font-family:inherit;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;
     box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.4)}
   .btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
   .btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
   .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-  .btn-play{background:linear-gradient(180deg,#31c7ff,#1668ff);text-shadow:0 2px 0 rgba(0,0,0,.3)}
-  .btn-spin{background:linear-gradient(180deg,#c46bff,#7a2bff);text-shadow:0 2px 0 rgba(0,0,0,.3)}
-  .btn-free{background:linear-gradient(180deg,#3ee08f,#12a05c);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  /* Colores estilo Volleyball Legends: Jugar verde, Ruleta morada, Giros gratis dorado */
+  .btn-play{background:linear-gradient(180deg,#63f2a8,#14b565);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+  .btn-spin{background:linear-gradient(180deg,#c46bff,#7a2bff);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+  .btn-free{background:linear-gradient(180deg,#ffd84a,#ff8f1f);color:#3a1c00;text-shadow:0 2px 0 rgba(255,255,255,.35)}
   .btn-ghost{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
     border:1px solid rgba(255,255,255,.25)}
 
@@ -110,10 +113,10 @@
     background:radial-gradient(ellipse at 50% 35%,rgba(12,20,52,.42),rgba(3,5,16,.9) 78%)}
   .menu-inner{width:min(980px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto}
   #menu h1{margin:0;font-size:clamp(38px,7vw,86px);font-weight:900;font-style:italic;letter-spacing:2px;line-height:.95;
-    background:linear-gradient(180deg,#ffffff 10%,#8fd0ff 45%,#2b7bff 78%,#1538a8 100%);
+    background:linear-gradient(180deg,#ffffff 8%,#ffe27a 42%,#ffb01f 76%,#ff6a1f 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 6px 0 rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(60,140,255,.55))}
-  #menu h1 span{background:linear-gradient(180deg,#fff6c9 5%,#ffc23d 45%,#ff5a1f 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    filter:drop-shadow(0 6px 0 rgba(60,20,0,.75)) drop-shadow(0 0 30px rgba(255,150,40,.55))}
+  #menu h1 span{background:linear-gradient(180deg,#fff6c9 5%,#ff9a1f 50%,#ff4a12 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{max-width:640px;margin:0;color:#c7d6f5;font-size:15px;line-height:1.45}
   .equipped-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:9px 18px;border-radius:18px;background:rgba(8,14,36,.8);
     border:1px solid rgba(140,180,255,.35);font-weight:800;font-size:15px;max-width:720px;text-align:center}
@@ -603,6 +606,39 @@ function makeBannerTexture(text, c1, c2, accent) {
   return t;
 }
 
+// 5.5b Cartel grande naranja estilo Volleyball Legends (fondo naranja, marco blanco, letras blancas)
+function makeVLBannerTexture(text) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 200;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 200); gr.addColorStop(0, '#ffc04a'); gr.addColorStop(0.55, '#ff8f1f'); gr.addColorStop(1, '#e85a12');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 200);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.strokeRect(10, 10, 1004, 180);
+  g.strokeStyle = 'rgba(110,35,0,.55)'; g.lineWidth = 4; g.strokeRect(22, 22, 980, 156);
+  g.font = 'italic 900 98px "Trebuchet MS", Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 16; g.strokeStyle = '#7a2a00'; g.strokeText(text, 512, 104);
+  g.fillStyle = '#ffffff'; g.fillText(text, 512, 104);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// 5.5c Neón de pared (texto brillante sobre panel oscuro), como los carteles de Volleyball Legends
+function makeNeonSignTexture(text, color, sub) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0a0e1e'; g.fillRect(0, 0, 512, 160);
+  g.fillStyle = '#101733'; g.fillRect(14, 14, 484, 132);
+  g.shadowColor = color; g.shadowBlur = 28;
+  g.font = '900 82px "Trebuchet MS", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = color; g.fillText(text, 256, 72);
+  g.shadowBlur = 8; g.font = '900 68px "Trebuchet MS", Arial, sans-serif'; g.fillStyle = '#ffffff'; g.fillText(text, 256, 72);
+  g.shadowBlur = 0;
+  g.strokeStyle = color; g.lineWidth = 6; g.strokeRect(8, 8, 496, 144);
+  if (sub) { g.fillStyle = '#cfe0ff'; g.font = '800 21px "Trebuchet MS", Arial, sans-serif'; g.fillText(sub, 256, 136); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
+  return t;
+}
+
 // 5.6 Marcador gigante del fondo del gimnasio
 function makeBigScreenTexture() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 360;
@@ -720,27 +756,43 @@ function buildArena() {
     addBox(0.1, 0.1, 27, sx * 9.25, 1.05, -2.5, sx < 0 ? neonA : neonB);
   }
 
-  /* ----- 6.6 Carteles y pantalla gigante del fondo ----- */
+  /* ----- 6.6 Carteles y pantalla gigante del fondo (decoración estilo Volleyball Legends) ----- */
   const banners = [
-    { tex: makeBannerTexture('VOLLEYBALL', '#0f2a6b', '#1a4fd0', '#ffd23d'), x: -12.5, y: 7.4, ry: 0 },
-    { tex: makeBannerTexture('LEGENDS', '#5a1408', '#c23a12', '#ffe27a'), x: 12.5, y: 7.4, ry: 0 },
-    { tex: makeBannerTexture('ARENA 3D', '#0c3a2c', '#128a5e', '#b8ffd9'), x: 0, y: 5.2, ry: 0 }
+    { tex: makeVLBannerTexture('VOLLEYBALL LEGENDS'), x: -13.2, y: 8.6, w: 13.5, h: 2.64 },
+    { tex: makeNeonSignTexture('SPINS', '#ffd23d', 'RULETA DE ESTILOS'), x: -13.2, y: 5.3, w: 8.2, h: 2.56 },
+    { tex: makeNeonSignTexture('TRAINING', '#7dffcf', 'ENTRENA TUS REMATES'), x: 13.2, y: 8.6, w: 8.8, h: 2.75 },
+    { tex: makeNeonSignTexture('SHOP', '#35d0ff', 'NUEVOS ESTILOS PRONTO'), x: 13.2, y: 5.3, w: 8.2, h: 2.56 },
+    { tex: makeNeonSignTexture('ARENA 3D', '#ff7ab8', 'PRIMERO A 25'), x: 0, y: 5.0, w: 7.4, h: 2.31 }
   ];
+  const bannerFrameMat = new THREE.MeshStandardMaterial({ color: 0x0b1022, roughness: 0.8 });
   for (const b of banners) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 2.12), new THREE.MeshBasicMaterial({ map: b.tex }));
-    m.position.set(b.x, b.y, -23.9); m.rotation.y = b.ry; scene.add(m);
+    addBox(b.w + 0.3, b.h + 0.3, 0.12, b.x, b.y, -24.02, bannerFrameMat);   // marco oscuro del cartel
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.h), new THREE.MeshBasicMaterial({ map: b.tex }));
+    m.position.set(b.x, b.y, -23.9); scene.add(m);
   }
   // Pantalla gigante
   addBox(13.6, 4.9, 0.5, 0, 12.4, -24.1, new THREE.MeshStandardMaterial({ color: 0x05070f, roughness: 0.6 }));
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(13, 4.55), new THREE.MeshBasicMaterial({ map: makeBigScreenTexture() }));
   screen.position.set(0, 12.4, -23.82); scene.add(screen);
 
-  // Carteles laterales (en las paredes de los lados)
-  const sideBannerTex = makeBannerTexture('VOLLEYBALL LEGENDS', '#241048', '#6a24c8', '#ffd23d');
+  // Carteles laterales (en las paredes de los lados): banner naranja de VL + neones
+  const sideVLTex = makeVLBannerTexture('VOLLEYBALL LEGENDS');
+  const sideTexA = makeNeonSignTexture('STYLES', '#ff4da6', 'COLECCIÓN Y RULETA');
+  const sideTexB = makeNeonSignTexture('LOCKER', '#7dffcf', 'EQUIPA TU ESTILO');
   for (const sx of [-1, 1]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.5), new THREE.MeshBasicMaterial({ map: sideBannerTex }));
-    m.position.set(sx * 21.9, 8.2, -6); m.rotation.y = sx * -Math.PI / 2; scene.add(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 2.15), new THREE.MeshBasicMaterial({ map: sideVLTex }));
+    m.position.set(sx * 21.9, 8.6, -6); m.rotation.y = sx * -Math.PI / 2; scene.add(m);
+    const a = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 2.7), new THREE.MeshBasicMaterial({ map: sideTexA }));
+    a.position.set(sx * 21.9, 8.6, 4.6); a.rotation.y = sx * -Math.PI / 2; scene.add(a);
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 2.7), new THREE.MeshBasicMaterial({ map: sideTexB }));
+    c.position.set(sx * 21.9, 8.6, -16.4); c.rotation.y = sx * -Math.PI / 2; scene.add(c);
   }
+  // Balones sueltos junto a las gradas (decoración del gimnasio)
+  const spareGeo = new THREE.SphereGeometry(BALL_R, 20, 14);
+  const spareMat = new THREE.MeshStandardMaterial({ map: makeBallTexture(), roughness: 0.5, metalness: 0.05 });
+  [[-9.1, 6.2, 0.3], [9.2, -8.6, 1.4], [-9.2, -14.2, 2.2], [9.1, 9.8, 0.9]].forEach(([x, z, r]) => {
+    const m = new THREE.Mesh(spareGeo, spareMat); m.position.set(x, BALL_R, z); m.rotation.set(r, r * 2, r * 0.6); m.castShadow = true; scene.add(m);
+  });
 
   /* ----- 6.7 Focos del techo (cuerpos emisivos) ----- */
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff6dd });
@@ -1710,9 +1762,19 @@ function updateP1(dt) {
     else tryP1Hit(p1.buffer.type);
   }
 
-  // Mirada: hacia la red, inclinándose hacia el balón. Con Shift Lock, hacia donde apunta la cámara.
-  if (camCtl.shiftLock) p1.heading = Math.atan2(-Math.sin(camCtl.yaw), -Math.cos(camCtl.yaw));
-  else p1.heading = Math.PI - clamp((ball.pos.x - p1.x) * 0.13, -0.6, 0.6);
+  // Mirada (el personaje se voltea para direccionar):
+  //  - con Shift Lock: mira hacia donde mira la cámara; si retrocede (S), se da la vuelta como en Roblox
+  //  - con la mira del ratón sobre la cancha rival: se voltea hacia ese punto para dirigir el remate/saque
+  //  - si no: hacia la red, inclinándose hacia el balón
+  if (camCtl.shiftLock) {
+    let h = Math.atan2(-Math.sin(camCtl.yaw), -Math.cos(camCtl.yaw));
+    if (rz > 0.1 && Math.abs(rz) >= Math.abs(rx)) h += Math.PI;      // retroceder = darse la vuelta y correr hacia la cámara
+    p1.heading = h;
+  } else if (mouseAim.valid && pointerMoved) {
+    p1.heading = Math.atan2(mouseAim.x - p1.x, mouseAim.z - p1.z);
+  } else {
+    p1.heading = Math.PI - clamp((ball.pos.x - p1.x) * 0.13, -0.6, 0.6);
+  }
 }
 
 /* ----- 25. Indicadores 3D de alcance, muro de bloqueo y mira ----- */
@@ -2468,23 +2530,25 @@ let menuAngle = 0.7;
 // la rueda hace zoom, P1 mira hacia donde apunta la cámara y WASD se mueve relativo a ella.
 const camCtl = { shiftLock: false, yaw: 0, pitch: 0.15, dist: 10.5, steerX: 0, steerY: 0, wasLocked: false };
 const _slFocus = new THREE.Vector3(), _slPos = new THREE.Vector3(), _slLook = new THREE.Vector3();
+// Pide al navegador bloquear el cursor en el centro (como Roblox). Si lo niega, el ratón sigue girando la cámara en modo relativo.
+function lockPointer() {
+  if (document.pointerLockElement === canvas) return;
+  try {
+    if (canvas.requestPointerLock) { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) { /* nada */ }
+}
 function setShiftLock(on, silent) {
   if (on === camCtl.shiftLock) return;
   camCtl.shiftLock = on; camCtl.wasLocked = false;
   camCtl.steerX = 0; camCtl.steerY = 0;
   if (on) {
     camCtl.yaw = 0; camCtl.pitch = 0.15; camCtl.dist = 10.5;   // como Roblox: detrás y sobre el hombro derecho
-    // Intentar bloquear el puntero para que el ratón gire la cámara sin salir de la ventana
-    try {
-      if (canvas.requestPointerLock) {
-        const r = canvas.requestPointerLock();
-        if (r && r.catch) r.catch(() => {});
-      }
-    } catch (e) { /* si falla, se gira con el ratón en los bordes de la pantalla */ }
+    lockPointer();                                             // cursor bloqueado en el centro (como Roblox)
   } else {
     if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
     p1.avatar.root.visible = true;                             // volver a mostrar al jugador si estaba en 1ª persona
   }
+  document.body.classList.toggle('sl-on', on);                 // oculta el cursor del ratón: solo queda la mirilla
   $('crosshair').classList.toggle('hidden', !on);
   $('shiftlock-chip').classList.toggle('hidden', !on);
   $('btn-shiftlock').classList.toggle('on', on);
@@ -2523,8 +2587,7 @@ function updateCamera(realDt) {
     //  - la cámara va detrás y un poco por encima del hombro derecho del personaje
     //  - el personaje siempre mira hacia donde mira la cámara y se mueve con WASD relativo a ella
     //  - la rueda del ratón acerca/aleja; al acercar del todo pasa a primera persona (como Roblox)
-    const locked = document.pointerLockElement === canvas;
-    if (!locked) { camCtl.yaw -= camCtl.steerX * 2.4 * realDt; camCtl.pitch += camCtl.steerY * 1.7 * realDt; }
+    // El giro llega solo del movimiento relativo del ratón (ver mousemove); aquí solo se limita la inclinación
     camCtl.pitch = clamp(camCtl.pitch, -0.85, 1.25);
     const cp = Math.cos(camCtl.pitch), sp = Math.sin(camCtl.pitch);
     const dirX = -Math.sin(camCtl.yaw) * cp, dirY = -sp, dirZ = -Math.cos(camCtl.yaw) * cp;   // hacia dónde mira la cámara
@@ -2817,23 +2880,17 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('mousedown', (e) => {
   e.preventDefault();
   if (mode !== 'game' || spinOpen) return;
+  if (camCtl.shiftLock) lockPointer();         // con Shift Lock, cada clic reintenta bloquear el cursor en el centro
   if (e.button === 0) p1PrimaryInput();        // clic izquierdo: saque / voleo en el suelo / remate en el aire
   else if (e.button === 2) p1BlockInput();     // clic derecho (extra): salto de bloqueo / salto
 });
 window.addEventListener('mousemove', (e) => {
   pointerMoved = true;
   if (mode === 'game' && camCtl.shiftLock) {
-    if (document.pointerLockElement === canvas) {
-      // Ratón bloqueado: el movimiento relativo gira la cámara 360° alrededor de P1
-      camCtl.yaw -= (e.movementX || 0) * 0.0026;
-      camCtl.pitch += (e.movementY || 0) * 0.0022;
-    } else {
-      // Sin bloqueo de puntero: el ratón cerca de los bordes gira la cámara
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      camCtl.steerX = Math.abs(nx) > 0.12 ? Math.sign(nx) * Math.min(1, (Math.abs(nx) - 0.12) / 0.55) : 0;
-      camCtl.steerY = Math.abs(ny) > 0.12 ? Math.sign(ny) * Math.min(1, (Math.abs(ny) - 0.12) / 0.55) : 0;
-    }
+    // Shift Lock (como Roblox): el cursor está oculto en el centro y solo cuenta el movimiento relativo del ratón.
+    // La cámara NO se mueve sola ni con los bordes de la pantalla: solo gira lo que muevas el ratón.
+    camCtl.yaw -= (e.movementX || 0) * 0.0026;
+    camCtl.pitch += (e.movementY || 0) * 0.0022;
     return;
   }
   pointerNdc.x = (e.clientX / window.innerWidth) * 2 - 1;

@@ -22,7 +22,10 @@ python3 -m http.server 8765
 | `Q` | Colocación (set): arco muy alto junto a la red | **Bloqueo** (arms up) |
 | `C` / `Ctrl` | Palomita (dive): deslizamiento rápido con voleo automático si el balón pasa cerca | — |
 | `F` | **Habilidad**: cuando la barra `HABILIDAD` está llena (5 toques), activa 5 s de remates y saques más fuertes | — |
-| `Shift` | **Shift Lock** (igual que en Roblox): el cursor se bloquea en el centro con una mirilla, el ratón gira la cámara sin botones, la cámara va detrás y sobre el hombro derecho, el personaje siempre mira hacia donde mira la cámara (WASD relativo a ella) y la rueda del ratón acerca hasta primera persona o aleja para ver toda la cancha. Pulsa `Shift` otra vez (o `Esc`) para salir. También hay un botón redondo `🔒` abajo a la derecha para activarlo con el ratón | — |
+| `Shift` | **Shift Lock** (igual que en Roblox): el cursor del ratón se oculta (solo se ve la mirilla del centro), el ratón gira la cámara sin botones y la cámara no se mueve sola, va detrás y sobre el hombro derecho, el personaje mira hacia donde mira la cámara (con `S` se da la vuelta y corre hacia la cámara) y WASD es relativo a ella; la rueda del ratón acerca hasta primera persona o aleja para ver toda la cancha. Pulsa `Shift` otra vez (o `Esc`) para salir. También hay un botón redondo `🔒` abajo a la derecha | — |
+
+- **Girar al personaje para direccionar**: con la mira del ratón (o la mirilla del Shift Lock) sobre la cancha rival, el personaje se voltea hacia ese punto; el remate y el saque salen hacia allí.
+- **Decoración estilo Volleyball Legends**: banner naranja grande `VOLLEYBALL LEGENDS`, carteles de neón (`SPINS`, `TRAINING`, `SHOP`, `STYLES`, `LOCKER`, `ARENA 3D`), balones sueltos junto a las gradas y menú con los colores de VL (Jugar verde, Ruleta morada, Giros gratis dorado).
 | `L` / `E` / clic derecho | Salto de bloqueo rápido (salta y bloquea de una vez) | — |
 
 - **Saque en dos clics** (igual que Volleyball Legends): 1er clic inicia la barra de potencia (verde → amarillo → naranja → morado), 2º clic fija la potencia y lanza el balón al aire. Después **salta (Espacio) y haz clic** para rematar el saque, o deja caer el balón y haz clic en el suelo para volear. Si el balón cae sin golpear, es **falta de saque**. El bot saca solo.
