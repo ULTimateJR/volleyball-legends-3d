@@ -59,9 +59,11 @@
   .style-chip em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
   .pity-line{font-size:12px;color:#b9c8ea;margin-top:5px}
   .pity-line b{color:#ffe27a}
-  #btn-shiftlock{margin-top:8px;width:100%;padding:6px 8px;border-radius:9px;font-size:11px;font-weight:900;letter-spacing:1.2px;color:#bfe9ff;background:rgba(255,255,255,.08);border:1px solid rgba(125,255,207,.45);cursor:pointer;font-family:inherit}
-  #btn-shiftlock:hover{background:rgba(255,255,255,.16)}
-  #btn-shiftlock.on{color:#0b1226;background:#7dffcf;border-color:#7dffcf;box-shadow:0 0 12px rgba(125,255,207,.6)}
+  /* Botón redondo de Shift Lock (como el candado de Roblox) */
+  #btn-shiftlock{position:absolute;right:16px;bottom:16px;width:60px;height:60px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font-size:22px;line-height:1;color:#e6eeff;background:rgba(10,16,36,.74);border:2px solid rgba(255,255,255,.4);cursor:pointer;z-index:25;font-family:inherit}
+  #btn-shiftlock small{font-size:8px;font-weight:900;letter-spacing:1px}
+  #btn-shiftlock:hover{background:rgba(26,38,72,.9)}
+  #btn-shiftlock.on{color:#0b1226;background:#7dffcf;border-color:#7dffcf;box-shadow:0 0 16px rgba(125,255,207,.75)}
   #hud-right{position:absolute;top:16px;right:16px;padding:10px 14px;text-align:right;min-width:170px}
   .tickets{font-size:22px;font-weight:900}
   #dash-box{position:absolute;left:16px;bottom:16px;padding:10px 14px;width:236px}
@@ -225,7 +227,6 @@
       <div class="style-chip"><span id="hud-style-dot"></span><b id="hud-style-name">Novato</b><em id="hud-style-rarity">Común</em></div>
       <div class="pity-line">Pity Ultra Secreto: <b id="hud-pity">0</b>/15</div>
       <div class="pity-line">Toques: <b id="touch-pips">○○○</b></div>
-      <button id="btn-shiftlock" type="button" title="Shift Lock (Shift): cámara libre con el ratón">🔒 SHIFT LOCK · SHIFT</button>
     </div>
     <div id="hud-right" class="glass">
       <div class="lbl">BOLETOS DE RULETA</div>
@@ -242,6 +243,7 @@
         <div class="dash-bar"><div id="abil-fill"></div></div>
       </div>
     </div>
+    <button id="btn-shiftlock" type="button" title="Shift Lock (Shift): bloquea el ratón en el centro y gira la cámara"><span>🔒</span><small>SHIFT</small></button>
     <div id="serve-ui" class="glass hidden">
       <div id="serve-title">TU SAQUE</div>
       <div id="serve-bar"><div id="serve-fill"></div></div>
@@ -2464,14 +2466,14 @@ let menuAngle = 0.7;
 // --- Shift Lock (tecla Shift, como en Volleyball Legends / Roblox) ---
 // Bloquea la cámara alrededor de P1: el ratón la gira 360° para ver toda la cancha,
 // la rueda hace zoom, P1 mira hacia donde apunta la cámara y WASD se mueve relativo a ella.
-const camCtl = { shiftLock: false, yaw: 0, pitch: 0.14, dist: 8.6, steerX: 0, steerY: 0, wasLocked: false };
+const camCtl = { shiftLock: false, yaw: 0, pitch: 0.15, dist: 10.5, steerX: 0, steerY: 0, wasLocked: false };
 const _slFocus = new THREE.Vector3(), _slPos = new THREE.Vector3(), _slLook = new THREE.Vector3();
 function setShiftLock(on, silent) {
   if (on === camCtl.shiftLock) return;
   camCtl.shiftLock = on; camCtl.wasLocked = false;
   camCtl.steerX = 0; camCtl.steerY = 0;
   if (on) {
-    camCtl.yaw = 0; camCtl.pitch = 0.14; camCtl.dist = 8.6;
+    camCtl.yaw = 0; camCtl.pitch = 0.15; camCtl.dist = 10.5;   // como Roblox: detrás y sobre el hombro derecho
     // Intentar bloquear el puntero para que el ratón gire la cámara sin salir de la ventana
     try {
       if (canvas.requestPointerLock) {
@@ -2479,8 +2481,9 @@ function setShiftLock(on, silent) {
         if (r && r.catch) r.catch(() => {});
       }
     } catch (e) { /* si falla, se gira con el ratón en los bordes de la pantalla */ }
-  } else if (document.pointerLockElement === canvas && document.exitPointerLock) {
-    document.exitPointerLock();
+  } else {
+    if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
+    p1.avatar.root.visible = true;                             // volver a mostrar al jugador si estaba en 1ª persona
   }
   $('crosshair').classList.toggle('hidden', !on);
   $('shiftlock-chip').classList.toggle('hidden', !on);
@@ -2500,6 +2503,7 @@ document.addEventListener('pointerlockchange', () => {
 function updateCamera(realDt) {
   if (mode !== 'game') {
     // Cámara cinematográfica orbitando la cancha (menú, ruleta y fin del set)
+    p1.avatar.root.visible = true;
     menuAngle += realDt * 0.17;
     const r = 15.5;
     camPos.set(Math.sin(menuAngle) * r, 6.4 + Math.sin(menuAngle * 0.8) * 1.6, Math.cos(menuAngle) * r - 1.0);
@@ -2514,20 +2518,34 @@ function updateCamera(realDt) {
   // --- Shift Lock: cámara orbital controlada con el ratón alrededor de P1 ---
   zoomKick = Math.max(0, zoomKick - realDt * 2.2);
   if (camCtl.shiftLock) {
+    // ===== Shift Lock idéntico al de Roblox =====
+    //  - el cursor queda bloqueado en el centro (mirilla) y el ratón gira la cámara sin botones
+    //  - la cámara va detrás y un poco por encima del hombro derecho del personaje
+    //  - el personaje siempre mira hacia donde mira la cámara y se mueve con WASD relativo a ella
+    //  - la rueda del ratón acerca/aleja; al acercar del todo pasa a primera persona (como Roblox)
     const locked = document.pointerLockElement === canvas;
     if (!locked) { camCtl.yaw -= camCtl.steerX * 2.4 * realDt; camCtl.pitch += camCtl.steerY * 1.7 * realDt; }
-    camCtl.pitch = clamp(camCtl.pitch, -0.38, 1.2);
+    camCtl.pitch = clamp(camCtl.pitch, -0.85, 1.25);
     const cp = Math.cos(camCtl.pitch), sp = Math.sin(camCtl.pitch);
-    // Dirección de la mirada (la del centro de la pantalla, donde está la mirilla)
-    const dirX = -Math.sin(camCtl.yaw) * cp, dirY = -sp, dirZ = -Math.cos(camCtl.yaw) * cp;
-    _slFocus.set(p1.x * 0.85 + ball.pos.x * 0.15, p1.y * 0.5 + 1.55, p1.z * 0.85 + ball.pos.z * 0.15);
-    _slPos.set(
-      _slFocus.x - dirX * camCtl.dist,
-      Math.max(0.45, _slFocus.y - dirY * camCtl.dist),
-      _slFocus.z - dirZ * camCtl.dist
-    );
-    _slLook.set(_slFocus.x + dirX * 12, _slFocus.y + dirY * 12, _slFocus.z + dirZ * 12);
-    const k2 = 1 - Math.exp(-16 * realDt);
+    const dirX = -Math.sin(camCtl.yaw) * cp, dirY = -sp, dirZ = -Math.cos(camCtl.yaw) * cp;   // hacia dónde mira la cámara
+    const rgtX = Math.cos(camCtl.yaw), rgtZ = -Math.sin(camCtl.yaw);                          // vector "derecha" de la cámara
+    const firstPerson = camCtl.dist < 1.1;
+    if (firstPerson) {
+      // Primera persona: la cámara entra en la cabeza y se oculta el personaje
+      _slPos.set(p1.x + rgtX * 0.1, p1.y * 0.6 + 1.72, p1.z + rgtZ * 0.1);
+    } else {
+      // Tercera persona: pivote en el hombro derecho, cámara a la distancia elegida
+      _slFocus.set(p1.x + rgtX * 0.95, p1.y * 0.5 + 1.62, p1.z + rgtZ * 0.95);
+      _slPos.set(
+        _slFocus.x - dirX * camCtl.dist,
+        Math.max(0.45, _slFocus.y - dirY * camCtl.dist),
+        _slFocus.z - dirZ * camCtl.dist
+      );
+    }
+    p1.avatar.root.visible = !firstPerson;
+    _slLook.set(_slPos.x + dirX * 10, _slPos.y + dirY * 10, _slPos.z + dirZ * 10);
+    // Respuesta casi instantánea (la cámara de Roblox no tiene retraso al girar)
+    const k2 = 1 - Math.exp(-45 * realDt);
     camPos.x += (_slPos.x - camPos.x) * k2; camPos.y += (_slPos.y - camPos.y) * k2; camPos.z += (_slPos.z - camPos.z) * k2;
     camLook.x += (_slLook.x - camLook.x) * k2; camLook.y += (_slLook.y - camLook.y) * k2; camLook.z += (_slLook.z - camLook.z) * k2;
     _shakeOff.set(0, 0, 0);
@@ -2539,12 +2557,13 @@ function updateCamera(realDt) {
     camera.position.set(camPos.x + _shakeOff.x, camPos.y + _shakeOff.y, camPos.z + _shakeOff.z);
     camera.lookAt(camLook);
     camera.rotation.z += _shakeOff.x * 0.05;
-    const fs = damp(camera.fov, 66 - zoomKick * 6, 8, realDt);   // vista más amplia para ver toda la cancha
+    const fs = damp(camera.fov, (firstPerson ? 72 : 70) - zoomKick * 6, 10, realDt);   // FOV 70, el de Roblox
     if (Math.abs(fs - camera.fov) > 0.01) { camera.fov = fs; camera.updateProjectionMatrix(); }
     return;
   }
 
-  // --- Tercera persona detrás del Jugador 1, con ángulo elevado dinámico ---
+  // --- Cámara normal del juego (Shift Lock apagado): detrás del Jugador 1 ---
+  p1.avatar.root.visible = true;
   const bp = ball.pos;
   const tx = p1.x * 0.72 + bp.x * 0.2;                              // sigue lateralmente a P1 y al balón
   const ty = 6.3 + p1.y * 0.35 + clamp((bp.y - 2.2) * 0.1, 0, 0.8); // sube cuando P1 salta o el balón está alto
@@ -2824,7 +2843,7 @@ window.addEventListener('mousemove', (e) => {
 canvas.addEventListener('wheel', (e) => {
   if (mode !== 'game' || spinOpen) return;
   e.preventDefault();
-  camCtl.dist = clamp(camCtl.dist + Math.sign(e.deltaY) * 1.4, 4.0, 22.0);
+  camCtl.dist = clamp(camCtl.dist + Math.sign(e.deltaY) * 1.3, 0, 24.0);   // hasta 0 = primera persona, como Roblox
 }, { passive: false });
 
 /* ----- 47. Botones de la interfaz ----- */

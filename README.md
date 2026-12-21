@@ -22,7 +22,7 @@ python3 -m http.server 8765
 | `Q` | Colocación (set): arco muy alto junto a la red | **Bloqueo** (arms up) |
 | `C` / `Ctrl` | Palomita (dive): deslizamiento rápido con voleo automático si el balón pasa cerca | — |
 | `F` | **Habilidad**: cuando la barra `HABILIDAD` está llena (5 toques), activa 5 s de remates y saques más fuertes | — |
-| `Shift` | **Shift Lock**: bloquea la cámara alrededor de tu jugador; el ratón la gira 360° para ver toda la cancha, la rueda hace zoom y aparece la mirilla (crosshair). WASD se mueve relativo a la cámara y apuntas con el centro de la pantalla. Pulsa `Shift` otra vez (o `Esc`) para salir. También hay un botón `🔒 SHIFT LOCK` en el HUD para activarlo con el ratón | — |
+| `Shift` | **Shift Lock** (igual que en Roblox): el cursor se bloquea en el centro con una mirilla, el ratón gira la cámara sin botones, la cámara va detrás y sobre el hombro derecho, el personaje siempre mira hacia donde mira la cámara (WASD relativo a ella) y la rueda del ratón acerca hasta primera persona o aleja para ver toda la cancha. Pulsa `Shift` otra vez (o `Esc`) para salir. También hay un botón redondo `🔒` abajo a la derecha para activarlo con el ratón | — |
 | `L` / `E` / clic derecho | Salto de bloqueo rápido (salta y bloquea de una vez) | — |
 
 - **Saque en dos clics** (igual que Volleyball Legends): 1er clic inicia la barra de potencia (verde → amarillo → naranja → morado), 2º clic fija la potencia y lanza el balón al aire. Después **salta (Espacio) y haz clic** para rematar el saque, o deja caer el balón y haz clic en el suelo para volear. Si el balón cae sin golpear, es **falta de saque**. El bot saca solo.
