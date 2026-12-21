@@ -202,6 +202,131 @@
     .sb-side{min-width:96px;padding:6px 12px}.sb-mid{min-width:96px;padding:6px 8px}.sb-num{font-size:34px}
     .sb-goal{font-size:13px}
   }
+  /* ============================================================
+     ESTILO VOLLEYBALL LEGENDS: barra superior, minimapa, HUD de
+     partida (marcador, barra de habilidades) y lobby (monedas,
+     nivel, iconos de abajo y paneles).
+     ============================================================ */
+  #topbar{position:absolute;top:10px;left:10px;display:flex;gap:6px;z-index:9;pointer-events:none}
+  #topbar span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,12,20,.72);border:1.5px solid rgba(255,255,255,.35);font-size:15px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  #minimap{position:absolute;right:12px;bottom:12px;width:150px;height:87px;border-radius:8px;border:2px solid #0a0c14;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.45);z-index:9;pointer-events:none;background:#0a0c14}
+
+  /* Marcador de partida (estilo AWAY 16 - 11 HOME) */
+  #sb-wrap{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+  #scoreboard2{display:flex;align-items:stretch;height:52px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}
+  .sb2-side{display:flex;align-items:center;padding:0 26px;font-style:italic;font-weight:900;font-size:20px;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+  .sb2-away{background:linear-gradient(180deg,#ff5a3c,#d6101c);clip-path:polygon(14px 0,100% 0,100% 100%,0 100%);padding-left:34px}
+  .sb2-home{background:linear-gradient(180deg,#eef4ff,#9fb2cf);color:#1a2238;text-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);padding-right:34px}
+  .sb2-score{width:84px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;font-style:italic;background:linear-gradient(180deg,#1b2a55,#0c1530);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+  .sb2-score.sb2-p1{color:#ffe27a}
+  .sb2-sep{width:26px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;background:#0c1530;color:#fff}
+  #sb2-sub{margin-top:2px;padding:2px 22px;border-radius:0 0 12px 12px;background:linear-gradient(180deg,rgba(12,21,48,.92),rgba(12,21,48,.55));font-size:13px;font-weight:900;letter-spacing:2px;color:#fff;display:flex;align-items:center;gap:10px;min-width:110px;justify-content:center}
+  #btn-lobby{position:absolute;top:12px;right:16px;pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:900;font-style:italic;font-size:13px;letter-spacing:1px;color:#fff;padding:9px 16px;border-radius:10px;border:2px solid #ff8a6a;background:linear-gradient(180deg,#ff5040,#c40f1a);box-shadow:0 0 14px rgba(255,70,60,.65),0 3px 0 rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(0,0,0,.5)}
+  #btn-lobby:hover{filter:brightness(1.12)}
+  #hud-left{top:54px;left:10px;padding:6px 10px;min-width:0;background:rgba(10,12,22,.62);border:1.5px solid rgba(255,255,255,.22);border-radius:10px;box-shadow:none}
+  #hud-left .lbl,#hud-right .lbl{display:none}
+  .vl-chip{color:#fff}
+  .vl-chip-row{display:flex;align-items:center;gap:7px;font-size:14px}
+  .vl-chip-row em{font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.14);border:1px solid currentColor;color:#cfe0ff}
+  #hud-left .pity-line{font-size:10px;color:#dbe4f5;margin-top:3px}
+  #hud-right{top:54px;right:10px;padding:6px 10px;min-width:0;text-align:right;background:rgba(10,12,22,.62);border:1.5px solid rgba(255,255,255,.22);border-radius:10px;box-shadow:none}
+  #hud-right .tickets{font-size:15px}
+  #hud-right .vl-chip-row em{color:#ffd23d}
+
+  /* Barra de movimientos y habilidad (abajo en el centro, como en Volleyball Legends) */
+  #ability-strip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+  #abil-head{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:8px;background:linear-gradient(180deg,rgba(24,10,8,.9),rgba(8,4,4,.9));border:2px solid #ff6a3a;box-shadow:0 0 12px rgba(255,90,40,.45);font-size:12px;font-weight:900;font-style:italic;letter-spacing:1px;color:#fff;white-space:nowrap}
+  #abil-head .key{background:#fff;color:#111;border-color:#fff;font-style:normal}
+  .abil-bar{width:120px;height:8px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+  #abil-fill{height:100%;width:0%;border-radius:5px;background:linear-gradient(90deg,#ff8a2b,#ffe27a)}
+  #dash-fill{height:100%;width:100%;background:linear-gradient(90deg,#31c7ff,#7dffcf)}
+  #dash-fill.cooling{background:#7f8fb8}
+  #move-row{display:flex;gap:10px}
+  .mv-tile{position:relative;width:60px;height:60px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#3a1510,#140807 75%);border:2.5px solid #ff7a2a;box-shadow:0 0 12px rgba(255,120,40,.55),inset 0 0 10px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .mv-key{position:absolute;left:-6px;top:-8px;min-width:20px;height:19px;padding:0 4px;border-radius:5px;background:#fff;color:#111;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .mv-ico{font-size:24px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+  .mv-lbl{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:11px;font-weight:900;font-style:italic;letter-spacing:.5px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000,0 0 6px rgba(0,0,0,.9)}
+  .mv-cd{position:absolute;left:6px;right:6px;bottom:6px;height:4px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+  #hints{display:none !important}
+  #btn-shiftlock{right:172px;bottom:14px;width:46px;height:46px;font-size:17px;z-index:26}
+  #btn-shiftlock small{font-size:7px}
+  #serve-ui{bottom:128px}
+  #shiftlock-chip{top:92px}
+  #hud-right{top:54px}
+
+  /* ====== LOBBY (menú principal estilo Volleyball Legends) ====== */
+  #menu{position:absolute;inset:0;z-index:10;display:block;overflow:hidden;padding:0;background:none;pointer-events:none}
+  #menu button{pointer-events:auto}
+  #friends-chip{position:absolute;left:12px;top:128px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:1px;color:#b6ff4a;text-shadow:0 1px 0 #000,0 0 4px rgba(0,0,0,.8)}
+  #friends-chip button{width:26px;height:26px;border-radius:50%;border:2px solid #b6ff4a;background:rgba(40,80,10,.7);color:#b6ff4a;font-weight:900;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  #cur-panels{position:absolute;left:12px;top:172px;display:flex;flex-direction:column;gap:8px;width:190px}
+  .cur-panel{position:relative;display:flex;align-items:center;gap:7px;height:46px;padding:0 12px;border-radius:8px;background:linear-gradient(180deg,#1a1208,#0a0703);font-style:italic;font-weight:900;font-size:20px;color:#fff;overflow:hidden}
+  .cp-yen{border:2.5px solid #ffb21a;box-shadow:0 0 12px rgba(255,170,20,.55),inset 0 0 14px rgba(255,150,0,.2)}
+  .cp-lvl{border:2.5px solid #2aa8ff;box-shadow:0 0 12px rgba(40,160,255,.55),inset 0 0 14px rgba(0,120,255,.2)}
+  .cp-ico{font-size:20px;line-height:1;color:#ffc21a;text-shadow:0 0 8px rgba(255,180,20,.9);font-style:normal}
+  .cp-star{color:#35b8ff;text-shadow:0 0 8px rgba(40,170,255,.9)}
+  .cp-plus{margin-left:auto;font-style:normal;font-weight:900;font-size:22px;color:#ffb21a;text-shadow:0 0 8px rgba(255,160,20,.8)}
+  .cp-plus-b{color:#35b8ff;text-shadow:0 0 8px rgba(40,170,255,.8)}
+  .cp-lvl b{font-size:16px;letter-spacing:1px}
+  .cp-lvl b span{font-size:19px}
+  .cp-bar{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+  .cp-bar i{display:block;height:100%;width:64%;background:linear-gradient(90deg,#2aa8ff,#8fe0ff)}
+  #lobby-right{position:absolute;right:12px;top:170px;display:flex;flex-direction:column;gap:10px;align-items:center;width:120px}
+  .bundle{width:114px;text-align:center;font-weight:900;font-style:italic}
+  .b-timer{display:inline-block;font-style:normal;font-size:10px;padding:2px 8px;border-radius:6px;background:rgba(8,8,12,.85);border:1px solid rgba(255,255,255,.25);color:#ffe27a;font-weight:800}
+  .b-art{margin:3px auto 0;width:84px;height:84px;border-radius:50%;border:3px solid #ffcf4a;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 0 16px rgba(0,0,0,.5)}
+  .b-name{font-size:12px;line-height:1.1;color:#58c8ff;text-shadow:0 1px 0 #000,0 0 5px rgba(0,0,0,.8)}
+  .bundle:nth-child(2) .b-name{color:#b6ff4a}
+  #lobby-dock{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:10px;align-items:flex-end}
+  .dock-btn{position:relative;width:74px;height:74px;border-radius:16px;border:3px solid #111;cursor:pointer;background:radial-gradient(circle at 50% 35%,#2a2a2a,#0c0c0c 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;transition:transform .1s ease,filter .1s ease;box-shadow:0 5px 0 rgba(0,0,0,.45),0 8px 16px rgba(0,0,0,.45);padding:0}
+  .dock-btn:hover{transform:translateY(-3px) scale(1.04);filter:brightness(1.12)}
+  .dock-btn:active{transform:translateY(1px)}
+  .d-ico{font-size:28px;line-height:1;color:#fff}
+  .d-lbl{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 2px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000,0 0 8px rgba(0,0,0,.9)}
+  .d-play{width:88px;height:88px;border-color:#9dff5a;box-shadow:0 0 18px rgba(90,255,60,.6),0 5px 0 rgba(0,0,0,.45);background:radial-gradient(circle at 50% 35%,#2f6a12,#0b1f05 78%)}
+  .d-play .d-ico{font-size:44px;color:#9dff5a;text-shadow:0 0 14px rgba(140,255,60,.9)}
+  .d-magenta{border-color:#ff4df0;box-shadow:0 0 14px rgba(255,60,230,.55),0 5px 0 rgba(0,0,0,.45)}
+  .d-orange{border-color:#ffa32a;box-shadow:0 0 14px rgba(255,150,30,.55),0 5px 0 rgba(0,0,0,.45)}
+  .d-green{border-color:#68ff7a;box-shadow:0 0 14px rgba(80,255,110,.55),0 5px 0 rgba(0,0,0,.45)}
+  .d-blue{border-color:#38b8ff;box-shadow:0 0 14px rgba(40,170,255,.55),0 5px 0 rgba(0,0,0,.45)}
+  /* Panel de la lobby (Estilos, Habilidades, Inventario, Carrera, Clan, Ajustes) */
+  #lobbyPanel{position:absolute;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 45%,rgba(20,10,30,.55),rgba(4,4,10,.88));overflow-y:auto}
+  .lp-panel{width:min(900px,100%);max-height:92vh;overflow-y:auto;padding:18px 18px 22px;border-radius:22px;background:linear-gradient(170deg,rgba(30,22,56,.96),rgba(10,8,22,.97));border:2px solid rgba(255,170,60,.5);box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 40px rgba(255,140,40,.18);text-align:center}
+  .lp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .lp-title{font-size:clamp(22px,4vw,36px);font-weight:900;font-style:italic;letter-spacing:2px;background:linear-gradient(180deg,#fff,#ffd23d 55%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5))}
+  #lp-close{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+  #panel-info{color:#dbe4f5;font-size:14px;line-height:1.5;text-align:left}
+  #panel-info h3{margin:14px 0 6px;color:#ffd23d;font-size:14px;letter-spacing:1.5px;text-transform:uppercase}
+  #panel-info p{margin:6px 0}
+  #panel-info .row{display:flex;justify-content:space-between;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:6px;font-weight:700}
+  #panel-info .row b{color:#8fe0ff}
+  #panel-info kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:1px 6px;font-weight:800;font-size:12px}
+  #panel-styles .equipped-banner{margin:0 auto 12px}
+  @media (max-width:540px){
+    #lobby-dock{gap:4px;bottom:24px}
+    .dock-btn{width:42px;height:42px;border-radius:10px}
+    .d-ico{font-size:17px}
+    .d-play{width:50px;height:50px}
+    .d-play .d-ico{font-size:25px}
+    .d-lbl{font-size:8px;bottom:-12px}
+    #cur-panels{width:140px}
+    #minimap{width:96px;height:56px}
+  }
+  @media (max-width:900px){
+    #lobby-dock{gap:6px;bottom:26px}
+    .dock-btn{width:56px;height:56px;border-radius:12px}
+    .d-ico{font-size:21px}
+    .d-play{width:66px;height:66px}
+    .d-play .d-ico{font-size:32px}
+    .d-lbl{font-size:10px;bottom:-15px}
+    #cur-panels{top:166px;width:158px}
+    .cur-panel{height:38px;font-size:16px}
+    .cp-lvl b{font-size:13px}.cp-lvl b span{font-size:16px}
+    #lobby-right{display:none}
+    #ability-strip{transform:translateX(-50%) scale(.86);transform-origin:bottom center}
+    #minimap{width:112px;height:65px}
+    #hud-left{top:50px;left:6px}#hud-right{top:50px;right:6px}
+  }
 </style>
 </head>
 <body>
@@ -209,41 +334,38 @@
   <!-- Lienzo donde se renderiza el juego 3D -->
   <canvas id="game"></canvas>
 
+  <!-- Barra de iconos superior izquierda (decorativa, como en Volleyball Legends) -->
+  <div id="topbar"><span>☰</span><span>💬</span><span>👥</span><span>⚡</span><span>🎵</span></div>
+  <!-- Minimapa de la cancha (abajo a la derecha) -->
+  <canvas id="minimap" width="180" height="104"></canvas>
+
   <!-- ================= HUD DE PARTIDA ================= -->
   <div id="hud" class="hidden">
-    <div id="scoreboard">
-      <div class="sb-side sb-p1">
-        <div class="sb-tag">TÚ <span class="serve-dot" id="srv-p1"></span></div>
-        <div class="sb-num" id="score-p1">0</div>
+    <div id="sb-wrap">
+      <div id="scoreboard2">
+        <div class="sb2-side sb2-away"><b>BOT</b></div>
+        <div class="sb2-score" id="score-bot">0</div>
+        <div class="sb2-sep">-</div>
+        <div class="sb2-score sb2-p1" id="score-p1">0</div>
+        <div class="sb2-side sb2-home"><b>TÚ</b></div>
       </div>
-      <div class="sb-mid">
-        <div class="sb-set">SET ÚNICO</div>
-        <div class="sb-goal">PRIMERO A 25</div>
-      </div>
-      <div class="sb-side sb-bot">
-        <div class="sb-tag"><span class="serve-dot" id="srv-bot"></span> BOT</div>
-        <div class="sb-num" id="score-bot">0</div>
-      </div>
+      <div id="sb2-sub"><span class="serve-dot" id="srv-bot"></span><span id="sb-time">00:00</span><span class="serve-dot" id="srv-p1"></span></div>
     </div>
-    <div id="hud-left" class="glass">
-      <div class="lbl">ESTILO EQUIPADO</div>
-      <div class="style-chip"><span id="hud-style-dot"></span><b id="hud-style-name">Novato</b><em id="hud-style-rarity">Común</em></div>
-      <div class="pity-line">Pity Ultra Secreto: <b id="hud-pity">0</b>/15</div>
-      <div class="pity-line">Toques: <b id="touch-pips">○○○</b></div>
+    <button id="btn-lobby" type="button">RETURN TO LOBBY</button>
+    <div id="hud-left" class="glass vl-chip">
+      <div class="vl-chip-row"><span id="hud-style-dot"></span><b id="hud-style-name">Novato</b><em id="hud-style-rarity">Común</em></div>
+      <div class="pity-line">Pity Ultra Secreto: <b id="hud-pity">0</b>/15 · Toques: <b id="touch-pips">○○○</b></div>
     </div>
-    <div id="hud-right" class="glass">
-      <div class="lbl">BOLETOS DE RULETA</div>
-      <div class="tickets">🎟️ <b id="hud-tickets">3</b></div>
-      <div class="pity-line">Giros totales: <b id="hud-spins">0</b></div>
+    <div id="hud-right" class="glass vl-chip">
+      <div class="vl-chip-row"><span class="tickets">🎟️ <b id="hud-tickets">3</b></span><em>Giros: <b id="hud-spins">0</b></em></div>
     </div>
-    <div id="dash-box" class="glass">
-      <div class="dash-row">
-        <div class="dash-head"><span>PALOMITA</span><span class="key">C</span></div>
-        <div class="dash-bar"><div id="dash-fill"></div></div>
-      </div>
-      <div class="dash-row">
-        <div class="dash-head"><span>HABILIDAD</span><span class="key">F</span></div>
-        <div class="dash-bar"><div id="abil-fill"></div></div>
+    <div id="ability-strip">
+      <div id="abil-head"><span class="key">F</span><span>HABILIDAD</span><div class="abil-bar"><div id="abil-fill"></div></div><b id="abil-pct">0%</b></div>
+      <div id="move-row">
+        <div class="mv-tile"><span class="mv-key">🖱️</span><span class="mv-ico">👊</span><div class="mv-lbl">BUMP</div></div>
+        <div class="mv-tile"><span class="mv-key">Q</span><span class="mv-ico">🏐</span><div class="mv-lbl">SET</div></div>
+        <div class="mv-tile"><span class="mv-key">C</span><span class="mv-ico">🤾</span><div class="mv-lbl">DIVE</div><div class="mv-cd"><div id="dash-fill"></div></div></div>
+        <div class="mv-tile"><span class="mv-key">L</span><span class="mv-ico">🛡️</span><div class="mv-lbl">STOP</div></div>
       </div>
     </div>
     <button id="btn-shiftlock" type="button" title="Shift Lock (Shift): bloquea el ratón en el centro y gira la cámara"><span>🔒</span><small>SHIFT</small></button>
@@ -251,11 +373,6 @@
       <div id="serve-title">TU SAQUE</div>
       <div id="serve-bar"><div id="serve-fill"></div></div>
       <div id="serve-hint">Clic izquierdo para iniciar el saque</div>
-    </div>
-    <div id="hints" class="glass">
-      <span><b>WASD</b> mover</span><span><b>ESPACIO</b> saltar</span><span><b>CLIC IZQ</b> voleo (suelo) · remate (aire)</span>
-      <span><b>Q</b> colocación (suelo) · bloqueo (aire)</span><span><b>C</b> palomita</span>
-      <span><b>SHIFT</b> shift lock</span><span><b>F</b> habilidad</span>
     </div>
   </div>
 
@@ -267,27 +384,42 @@
   <div id="toast"></div>
   <div id="flash"></div>
 
-  <!-- ================= MENÚ PRINCIPAL ================= -->
+  <!-- ================= LOBBY PRINCIPAL (estilo Volleyball Legends) ================= -->
   <div id="menu">
-    <div class="menu-inner">
-      <div class="kicker">Arcade 3D · Inspirado en Volleyball Legends</div>
-      <h1>VOLLEYBALL <span>LEGENDS</span></h1>
-      <p class="sub">Primero en llegar a <b>25 puntos</b> (con 2 de ventaja) gana el set. Sacas tú: clic para lanzar, clic para la potencia y ¡a jugar! Gira la ruleta y domina la red contra el bot.</p>
-      <div class="equipped-banner" id="menu-equipped"></div>
-      <div class="menu-buttons">
-        <button id="btn-play" class="btn btn-play">▶ Jugar</button>
-        <button id="btn-spins" class="btn btn-spin">🎰 Ruleta / Spins</button>
-        <button id="btn-free" class="btn btn-free">🎁 Giros Gratis</button>
+    <div id="friends-chip"><span>FRIENDS</span><button type="button" title="Amigos">+</button></div>
+    <div id="cur-panels">
+      <div class="cur-panel cp-yen"><span class="cp-ico">¥</span><b id="lobby-coins">8.4K</b><span class="cp-plus">+</span></div>
+      <div class="cur-panel cp-lvl"><span class="cp-ico cp-star">✦</span><b>LVL <span id="lobby-level">75</span></b><span class="cp-plus cp-plus-b">+</span><div class="cp-bar"><i></i></div></div>
+    </div>
+    <div id="lobby-right">
+      <div class="bundle"><div class="b-timer">5d 14h</div><div class="b-art" style="background:radial-gradient(circle at 50% 40%,#ff5a3c,#5a0a0a 72%)">🐺</div><div class="b-name">Naughty List Bundle</div></div>
+      <div class="bundle"><div class="b-timer">19d 14h</div><div class="b-art" style="background:radial-gradient(circle at 50% 40%,#3ecb6a,#0c3a22 72%)">🎁</div><div class="b-name">Season 21</div></div>
+    </div>
+    <div id="lobby-dock">
+      <button id="btn-play" class="dock-btn d-play" type="button"><span class="d-ico">▶</span><span class="d-lbl">Play</span></button>
+      <button class="dock-btn d-magenta" data-panel="habilidades" type="button"><span class="d-ico">🔥</span><span class="d-lbl">Habilidades</span></button>
+      <button id="btn-styles" class="dock-btn d-magenta" type="button"><span class="d-ico">🏐</span><span class="d-lbl">Estilos</span></button>
+      <button class="dock-btn d-orange" data-panel="inventario" type="button"><span class="d-ico">🏐</span><span class="d-lbl">Inventario</span></button>
+      <button id="btn-spins" class="dock-btn d-orange" type="button"><span class="d-ico">🏪</span><span class="d-lbl">Tienda</span></button>
+      <button class="dock-btn d-orange" data-panel="carrera" type="button"><span class="d-ico">🏆</span><span class="d-lbl">Carrera</span></button>
+      <button class="dock-btn d-green" data-panel="clan" type="button"><span class="d-ico">🛡️</span><span class="d-lbl">Clan</span></button>
+      <button class="dock-btn d-blue" data-panel="ajustes" type="button"><span class="d-ico">⚙️</span><span class="d-lbl">Ajustes</span></button>
+    </div>
+  </div>
+
+  <!-- ================= PANEL DE LA LOBBY (Estilos, Habilidades, Inventario...) ================= -->
+  <div id="lobbyPanel" class="hidden">
+    <div class="lp-panel">
+      <div class="lp-head"><div class="lp-title" id="lp-title">ESTILOS</div><button id="lp-close" type="button">✕</button></div>
+      <div id="panel-styles" class="hidden">
+        <div class="equipped-banner" id="menu-equipped"></div>
+        <div id="style-cards"></div>
+        <div class="spin-buttons" style="margin-top:14px">
+          <button id="btn-free" class="btn btn-free" type="button">🎁 Giros Gratis</button>
+          <button id="btn-styles-shop" class="btn btn-spin" type="button">🎰 Abrir Ruleta</button>
+        </div>
       </div>
-      <div class="cards-title">TUS ESTILOS <small>(clic en uno desbloqueado para equiparlo)</small></div>
-      <div id="style-cards"></div>
-      <div class="menu-help">
-        <span><b>WASD / Flechas</b> mover</span><span><b>Espacio</b> saltar</span>
-        <span><b>Clic izq. / J / K</b> voleo en el suelo · remate en el aire</span>
-        <span><b>Q</b> colocación en el suelo · bloqueo en el aire</span>
-        <span><b>C / Ctrl</b> palomita (dive)</span><span><b>Shift</b> Shift Lock: cámara libre con el ratón (crosshair)</span>
-        <span><b>F</b> habilidad (con la barra llena)</span><span><b>L / E</b> salto de bloqueo</span><span><b>Rueda del ratón</b> zoom en Shift Lock</span>
-      </div>
+      <div id="panel-info" class="hidden"></div>
     </div>
   </div>
 
@@ -403,7 +535,7 @@ const STYLE_IDS = ['comun', 'raro', 'legendario', 'ultrasecreto'];
 const PITY_MAX = 15; // giro en el que se garantiza el Ultra Secreto
 
 /* ---------- 3. Guardado local (pity, estilos, boletos) ---------- */
-let save = { pity: 0, tickets: 3, spins: 0, wins: 0, owned: { comun: true }, equipped: 'comun' };
+let save = { pity: 0, tickets: 3, spins: 0, wins: 0, coins: 8400, level: 75, owned: { comun: true }, equipped: 'comun' };
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -446,7 +578,8 @@ const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerH
 camera.position.set(0, 6.4, 14.5);
 
 // Luz ambiental hemisférica (cielo azulado / suelo cálido)
-scene.add(new THREE.HemisphereLight(0x9fc4ff, 0x3a2a22, 1.15));
+const hemi = new THREE.HemisphereLight(0x9fc4ff, 0x3a2a22, 1.15);
+scene.add(hemi);
 
 // Luz direccional principal con sombras en tiempo real
 const sun = new THREE.DirectionalLight(0xfff3dd, 2.4);
@@ -659,149 +792,572 @@ function makeBigScreenTexture() {
 </script>
 <script>
 /* =========================================================================
-   Parte 2: escenario 3D (cancha, red, postes, gimnasio, gradas, carteles)
+   Parte 2 (estilo Volleyball Legends): escenario 3D.
+   - arenaG: pabellón luminoso de la partida (suelo de madera, ventanales
+     azules, galería blanca, banderines de colores y red).
+   - lobbyG: lobby navideño del menú (puertas SHOP | SHOP, LEADERBOARD y
+     RANKED, zonas de cola, árboles, muñeco de nieve, bastones, taquillas).
    ========================================================================= */
+const arenaG = new THREE.Group();
+const lobbyG = new THREE.Group();
+scene.add(arenaG, lobbyG);
+const lobbyPads = [];
 
-// Helper para crear cajas con posición
 function addBox(w, h, d, x, y, z, mat, parent) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
-  (parent || scene).add(m);
+  (parent || arenaG).add(m);
+  return m;
+}
+function addPlane(w, h, x, y, z, mat, parent, ry) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.position.set(x, y, z); if (ry) m.rotation.y = ry;
+  (parent || arenaG).add(m);
   return m;
 }
 
+/* ---------- Texturas procedurales ---------- */
+// Madera clara y brillante (suelo del pabellón y de la lobby)
+function makeWoodTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#e0983e'; g.fillRect(0, 0, 512, 512);
+  for (let x = 0; x < 512; x += 64) {
+    g.fillStyle = 'hsl(' + (32 + randi(-4, 4)) + ',' + (68 + randi(-7, 7)) + '%,' + (57 + randi(-6, 6)) + '%)';
+    g.fillRect(x, 0, 62, 512);
+    g.fillStyle = 'rgba(110,55,10,0.35)'; g.fillRect(x + 62, 0, 2, 512);
+    let y = Math.random() * 180;
+    while (y < 512) { g.fillStyle = 'rgba(110,55,10,0.22)'; g.fillRect(x, y, 62, 2); y += rand(120, 240); }
+  }
+  for (let i = 0; i < 500; i++) {
+    g.fillStyle = Math.random() < 0.5 ? 'rgba(255,235,190,0.10)' : 'rgba(120,60,10,0.10)';
+    g.fillRect(Math.random() * 512, Math.random() * 512, rand(10, 60), 1.2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// Líneas blancas de la cancha (kind = 'arena' 16x26 m · 'lobby' 18x28 m)
+function makeLinesTexture(kind) {
+  const arena = kind === 'arena';
+  const c = document.createElement('canvas');
+  c.width = arena ? 512 : 576; c.height = arena ? 832 : 896;
+  const g = c.getContext('2d');
+  const ppmX = c.width / (arena ? 16 : 18), ppmZ = c.height / (arena ? 26 : 28);
+  const hw = arena ? 4.5 : 7.5, hl = arena ? 9 : 12;
+  const X = (x) => (x + (arena ? 8 : 9)) * ppmX, Y = (z) => (z + (arena ? 13 : 14)) * ppmZ;
+  g.strokeStyle = 'rgba(255,255,255,0.96)'; g.lineCap = 'round';
+  g.shadowColor = 'rgba(255,255,255,0.6)'; g.shadowBlur = 4;
+  g.lineWidth = 7;
+  g.strokeRect(X(-hw), Y(-hl), hw * 2 * ppmX, hl * 2 * ppmZ);
+  g.beginPath(); g.moveTo(X(-hw), Y(0)); g.lineTo(X(hw), Y(0)); g.stroke();
+  if (arena) {
+    g.lineWidth = 6; g.beginPath();
+    for (const z of [-3, 3]) { g.moveTo(X(-hw), Y(z)); g.lineTo(X(hw), Y(z)); }
+    g.stroke();
+  } else {
+    g.lineWidth = 6;
+    g.beginPath(); g.arc(X(0), Y(-1.2), 2.15 * ppmX, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(X(0), Y(-12), 9.5 * ppmX, 0.22, Math.PI - 0.22); g.stroke();
+    g.beginPath(); g.arc(X(0), Y(12), 9.5 * ppmX, Math.PI + 0.22, Math.PI * 2 - 0.22); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// Rayas (postes, antenas y bastones de caramelo)
+function makeStripeTexture(c1, c2) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(0, i * 32, 64, 32); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+// Ventanal arqueado azul con marco blanco y palos
+function drawArchWindow(g, cx, top, w, h, frame, fw) {
+  const r = w / 2;
+  const path = (inset) => {
+    const rr = r - inset, tt = top + inset, bb = top + h - inset;
+    g.beginPath(); g.moveTo(cx - rr, bb); g.lineTo(cx - rr, tt + rr);
+    g.arc(cx, tt + rr, rr, Math.PI, 0); g.lineTo(cx + rr, bb); g.closePath();
+  };
+  path(0); g.fillStyle = frame; g.fill();
+  path(fw); const gl = g.createLinearGradient(0, top, 0, top + h);
+  gl.addColorStop(0, '#c8ecff'); gl.addColorStop(0.5, '#5aa8ff'); gl.addColorStop(1, '#2a6cdc');
+  g.fillStyle = gl; g.fill();
+  g.save(); path(fw); g.clip();
+  g.strokeStyle = frame; g.lineWidth = fw;
+  for (let i = 1; i < 3; i++) { const x = cx - r + (w * i) / 3; g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + h); g.stroke(); }
+  for (let j = 1; j < 4; j++) { const y = top + fw + ((h - fw * 2) * j) / 4; g.beginPath(); g.moveTo(cx - r, y); g.lineTo(cx + r, y); g.stroke(); }
+  g.restore();
+}
+
+// Pared lateral del pabellón de partida (un vano de 5,75 m x 18 m; se repite 8 veces)
+function makeHallSideTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+  const g = c.getContext('2d');
+  const M = (m) => 1024 - (m / 18) * 1024;
+  g.fillStyle = '#ead9bd'; g.fillRect(0, 0, 512, 1024);
+  const sh = g.createLinearGradient(0, M(6), 0, 1024); sh.addColorStop(0, 'rgba(120,80,40,0)'); sh.addColorStop(1, 'rgba(120,80,40,0.28)');
+  g.fillStyle = sh; g.fillRect(0, M(6), 512, 1024 - M(6));
+  drawArchWindow(g, 256, M(5.0), 300, M(0.8) - M(5.0), '#f6f3ea', 14);
+  g.fillStyle = '#b9b3a6'; g.fillRect(0, M(0.7), 512, 1024 - M(0.7));
+  g.fillStyle = '#f6f3ea'; g.fillRect(0, M(5.9), 512, M(5.5) - M(5.9));
+  g.fillStyle = '#d9c8a8'; g.fillRect(0, M(7.3), 512, M(5.9) - M(7.3));
+  g.fillStyle = '#f7f4ec';
+  g.fillRect(0, M(7.4), 512, 14);
+  for (let x = 10; x < 512; x += 30) g.fillRect(x, M(7.1), 12, M(6.0) - M(7.1));
+  drawArchWindow(g, 256, M(12.2), 190, M(7.8) - M(12.2), '#f6f3ea', 10);
+  g.fillStyle = '#7a4a2c'; g.fillRect(0, 0, 512, M(13.2));
+  g.fillStyle = '#9a6238'; g.fillRect(0, M(13.2), 512, 12);
+  g.fillStyle = '#f2eee4'; g.fillRect(0, M(9.2), 26, M(0.7) - M(9.2)); g.fillRect(486, M(9.2), 26, M(0.7) - M(9.2));
+  g.fillStyle = 'rgba(90,60,30,0.25)'; g.fillRect(26, M(9.2), 6, M(0.7) - M(9.2)); g.fillRect(486, M(9.2), 6, M(0.7) - M(9.2));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = MAX_ANISO;
+  return t;
+}
+
+// Pared del fondo del pabellón (ventanales + letrero VOLLEYBALL LEGENDS)
+function makeHallBackTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 400;
+  const g = c.getContext('2d');
+  const M = (m) => 400 - (m / 18) * 400;
+  g.fillStyle = '#ead9bd'; g.fillRect(0, 0, 1024, 400);
+  g.fillStyle = '#b9b3a6'; g.fillRect(0, M(0.8), 1024, 400 - M(0.8));
+  g.fillStyle = '#f6f3ea'; g.fillRect(0, M(6.2), 1024, M(5.7) - M(6.2));
+  g.fillStyle = '#7a4a2c'; g.fillRect(0, 0, 1024, M(13.8));
+  g.fillStyle = '#9a6238'; g.fillRect(0, M(13.8), 1024, 8);
+  for (let i = 0; i < 5; i++) drawArchWindow(g, 125 + i * 193, M(5.9), 130, M(1.0) - M(5.9), '#f6f3ea', 9);
+  g.fillStyle = '#f2eee4';
+  for (let i = 0; i < 6; i++) g.fillRect(i * 204 + 2, M(13.8), 22, M(0.8) - M(13.8) + 12);
+  g.font = 'italic 900 46px "Trebuchet MS", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = 10; g.strokeStyle = '#3d1f10'; g.strokeText('VOLLEYBALL LEGENDS', 512, 42);
+  g.fillStyle = '#ffffff'; g.fillText('VOLLEYBALL LEGENDS', 512, 42);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t;
+}
+
+// Guirnalda de banderines de colores
+function makeBuntingTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 80;
+  const g = c.getContext('2d');
+  const cols = ['#ff2e3e', '#2ecf55', '#ffffff', '#2e8bff', '#ffd23d', '#ff5fb0'];
+  for (let i = 0; i < 24; i++) {
+    const x = i * 44 + 10; g.fillStyle = cols[i % cols.length];
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 36, 0); g.lineTo(x + 18, 72); g.closePath(); g.fill();
+  }
+  g.fillStyle = '#6b4226'; g.fillRect(0, 0, 1024, 6);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t;
+}
+
+// Cartel de puerta grande con marco de madera naranja y letras de neón
+function makeGateSignTexture(text, col, panel) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 240;
+  const g = c.getContext('2d');
+  const wood = g.createLinearGradient(0, 0, 0, 240); wood.addColorStop(0, '#ffc35a'); wood.addColorStop(0.5, '#f09a2e'); wood.addColorStop(1, '#c4651a');
+  g.fillStyle = wood; g.beginPath(); g.roundRect(0, 0, 1024, 240, 34); g.fill();
+  g.lineWidth = 12; g.strokeStyle = '#7a3c0c'; g.stroke();
+  g.fillStyle = panel; g.beginPath(); g.roundRect(46, 30, 932, 180, 22); g.fill();
+  g.lineWidth = 8; g.strokeStyle = '#3a1c08'; g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 96px "Trebuchet MS", "Arial Black", sans-serif';
+  g.shadowColor = col; g.shadowBlur = 26;
+  g.lineWidth = 18; g.strokeStyle = col; g.strokeText(text, 512, 122); g.strokeText(text, 512, 122);
+  g.shadowBlur = 0;
+  g.lineWidth = 7; g.strokeStyle = '#ffffff'; g.strokeText(text, 512, 122);
+  g.fillStyle = col; g.fillText(text, 512, 122);
+  const hi = g.createLinearGradient(0, 78, 0, 170); hi.addColorStop(0, 'rgba(255,255,255,0.7)'); hi.addColorStop(0.5, 'rgba(255,255,255,0.05)'); hi.addColorStop(1, 'rgba(0,0,0,0.2)');
+  g.fillStyle = hi; g.fillText(text, 512, 122);
+  g.fillStyle = '#f09a2e'; g.beginPath(); g.roundRect(-30, 60, 90, 60, 30); g.roundRect(964, 60, 90, 60, 30); g.fill();
+  g.strokeStyle = '#7a3c0c'; g.lineWidth = 8; g.beginPath(); g.roundRect(-30, 60, 90, 60, 30); g.roundRect(964, 60, 90, 60, 30); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t;
+}
+
+// Pasillo iluminado que se ve detrás de cada puerta
+function makeHallwayTexture(bg, floor, accent) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 384); gr.addColorStop(0, bg); gr.addColorStop(1, floor);
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 384);
+  g.fillStyle = floor; g.beginPath(); g.moveTo(210, 250); g.lineTo(302, 250); g.lineTo(470, 384); g.lineTo(42, 384); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(253, 250, 6, 134);
+  const cols = [accent, '#ffffff', '#41e0ff', accent, '#ffd23d', accent, '#ff5fb0'];
+  for (let i = 0; i < 9; i++) {
+    const side = i < 5 ? -1 : 1, k = i % 5;
+    const x = 256 + side * (70 + k * 42), w = 26 - k * 3, h = 110 - k * 12, y = 250 - h - k * 6;
+    g.fillStyle = cols[i % cols.length]; g.globalAlpha = 0.85;
+    g.beginPath(); g.roundRect(x - w / 2, y, w, h, 8); g.fill(); g.globalAlpha = 1;
+  }
+  g.fillStyle = accent; g.shadowColor = accent; g.shadowBlur = 22; g.beginPath(); g.roundRect(196, 132, 120, 34, 10); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = '#f4f8ff'; g.beginPath(); g.ellipse(40, 384, 90, 46, 0, 0, Math.PI * 2); g.ellipse(472, 384, 90, 46, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 5;
+  for (let x = 0; x <= 512; x += 42) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 70); g.stroke(); }
+  for (let y = 0; y <= 70; y += 24) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t;
+}
+
+// Pared del fondo de la lobby: verde abajo, banda blanca con copos, rojo arriba y banderines
+function makeLobbyWallTexture() {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 800;
+  const g = c.getContext('2d');
+  const M = (m) => 800 - (m / 18) * 800;
+  const gg = g.createLinearGradient(0, M(9), 0, 800); gg.addColorStop(0, '#4aa63c'); gg.addColorStop(1, '#2e7a2a');
+  g.fillStyle = gg; g.fillRect(0, M(9.2), 2048, 800 - M(9.2));
+  g.strokeStyle = 'rgba(0,0,0,0.16)'; g.lineWidth = 6;
+  for (let x = 0; x <= 2048; x += 128) { g.beginPath(); g.moveTo(x, M(9.2)); g.lineTo(x, 800); g.stroke(); }
+  g.fillStyle = '#eef8ff'; g.fillRect(0, M(11.4), 2048, M(9.2) - M(11.4));
+  for (let i = 0; i < 46; i++) {
+    const x = (i * 47 + (i % 3) * 13) % 2048, y = M(11.2) + ((i * 29) % (M(9.4) - M(11.2)));
+    g.fillStyle = i % 4 === 0 ? '#7cc4ff' : '#2f8be8';
+    g.beginPath(); g.arc(x, y, 4 + (i % 3) * 2, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = g.fillStyle; g.lineWidth = 2;
+    for (let a = 0; a < 3; a++) { const an = (a / 3) * Math.PI, r = 9 + (i % 3) * 3; g.beginPath(); g.moveTo(x - Math.cos(an) * r, y - Math.sin(an) * r); g.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r); g.stroke(); }
+  }
+  g.fillStyle = '#d61f2c'; g.fillRect(0, 0, 2048, M(11.4));
+  g.fillStyle = 'rgba(255,255,255,0.07)';
+  for (let x = 0; x < 2048; x += 88) g.fillRect(x, 0, 40, M(11.4));
+  g.fillStyle = '#eef8ff'; g.beginPath(); g.moveTo(0, M(13.5));
+  for (let x = 0; x <= 2048; x += 64) g.quadraticCurveTo(x + 32, M(13.9), x + 64, M(13.5));
+  g.lineTo(2048, M(13.0)); g.lineTo(0, M(13.0)); g.closePath(); g.fill();
+  const cols = ['#ff3b3b', '#35d05a', '#ffffff', '#3d9bff', '#ffd23d', '#ff5fb0'];
+  for (let i = 0; i < 42; i++) {
+    const x = i * 50 + 6; g.fillStyle = cols[i % cols.length];
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 42, 0); g.lineTo(x + 21, 62); g.closePath(); g.fill();
+  }
+  const sh = g.createLinearGradient(0, 520, 0, 800); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.25)');
+  g.fillStyle = sh; g.fillRect(0, 520, 2048, 280);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t;
+}
+
+// Pared lateral de la lobby (se repite 4 veces)
+function makeLobbySideTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 800;
+  const g = c.getContext('2d');
+  g.fillStyle = '#3e8e35'; g.fillRect(0, 0, 512, 800);
+  g.fillStyle = '#eef8ff'; g.fillRect(0, 290, 512, 130);
+  g.fillStyle = '#d61f2c'; g.fillRect(0, 0, 512, 300);
+  for (let i = 0; i < 16; i++) { g.fillStyle = i % 3 ? '#2f8be8' : '#7cc4ff'; g.beginPath(); g.arc(20 + (i * 97) % 500, 315 + (i * 37) % 80, 5 + (i % 3) * 3, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#eef8ff'; g.beginPath(); g.moveTo(0, 320);
+  for (let x = 0; x < 512; x += 64) g.quadraticCurveTo(x + 32, 280, x + 64, 320);
+  g.lineTo(512, 260); g.lineTo(0, 260); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(0,0,0,0.12)'; for (let x = 0; x < 512; x += 64) g.fillRect(x, 420, 64, 380);
+  const cols = ['#ff3b3b', '#35d05a', '#ffffff', '#3d9bff', '#ffd23d', '#ff5fb0'];
+  for (let i = 0; i < 12; i++) { const x = i * 44 + 4; g.fillStyle = cols[i % cols.length]; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 38, 0); g.lineTo(x + 19, 56); g.closePath(); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = MAX_ANISO; return t;
+}
+
+// Letrero flotante sobre las zonas de cola (CASUAL QUEUE, PRO SERVERS, AFK SERVERS)
+function makeLabelTexture(text, col, sub) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.font = 'italic 900 56px "Trebuchet MS", "Arial Black", sans-serif';
+  g.lineWidth = 14; g.strokeStyle = '#10131f'; g.strokeText(text, 256, sub ? 46 : 64);
+  g.fillStyle = col; g.fillText(text, 256, sub ? 46 : 64);
+  if (sub) {
+    g.font = '800 21px "Trebuchet MS", Arial, sans-serif';
+    g.lineWidth = 8; g.strokeStyle = '#10131f'; g.strokeText(sub, 256, 98);
+    g.fillStyle = '#ffffff'; g.fillText(sub, 256, 98);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t;
+}
+
+// Hombre de jengibre (adorno de la lobby)
+function makeGingerbreadTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320;
+  const g = c.getContext('2d');
+  g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#7a3e12'; g.fillStyle = '#c97a32';
+  const part = (fn) => { g.beginPath(); fn(); g.fill(); g.stroke(); };
+  g.save(); g.translate(84, 148); g.rotate(-0.75); part(() => g.roundRect(-92, -17, 94, 34, 17)); g.restore();
+  g.save(); g.translate(172, 148); g.rotate(0.75); part(() => g.roundRect(-2, -17, 94, 34, 17)); g.restore();
+  g.save(); g.translate(108, 204); g.rotate(0.3); part(() => g.roundRect(-17, 0, 34, 104, 17)); g.restore();
+  g.save(); g.translate(148, 204); g.rotate(-0.3); part(() => g.roundRect(-17, 0, 34, 104, 17)); g.restore();
+  part(() => g.roundRect(86, 118, 84, 106, 28));
+  part(() => g.arc(128, 82, 52, 0, Math.PI * 2));
+  g.fillStyle = '#fff'; g.strokeStyle = '#7a3e12'; g.lineWidth = 4;
+  for (const s of [-1, 1]) { g.beginPath(); g.arc(128 + s * 20, 74, 10, 0, Math.PI * 2); g.fill(); g.stroke(); }
+  g.fillStyle = '#20120a';
+  for (const s of [-1, 1]) { g.beginPath(); g.arc(128 + s * 20, 76, 5, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(128, 92, 22, 0.25, Math.PI - 0.25); g.stroke();
+  g.fillStyle = '#e8262f'; g.beginPath(); g.arc(128, 144, 9, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#35c05a'; g.beginPath(); g.arc(128, 170, 9, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#2f9bff'; g.beginPath(); g.arc(128, 196, 9, 0, Math.PI * 2); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t;
+}
+
+// Taquillas rojas
+function makeLockersTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#7a1016'; g.fillRect(0, 0, 512, 256);
+  for (let i = 0; i < 4; i++) {
+    const x = i * 128 + 6;
+    const gr = g.createLinearGradient(x, 0, x + 114, 0); gr.addColorStop(0, '#e23a3a'); gr.addColorStop(0.5, '#c2222b'); gr.addColorStop(1, '#a51a22');
+    g.fillStyle = gr; g.fillRect(x, 8, 114, 240);
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let k = 0; k < 5; k++) g.fillRect(x + 26, 34 + k * 12, 62, 4);
+    g.fillStyle = '#5a0e12'; g.fillRect(x + 96, 120, 10, 26);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t;
+}
+</script>
+<script>
+/* =========================================================================
+   Parte 2b: construcción de los dos escenarios (pabellón y lobby).
+   ========================================================================= */
+
+/* ----- Pabellón de partida (como las capturas del partido de Volleyball Legends) ----- */
 function buildArena() {
-  /* ----- 6.1 Suelo general del gimnasio ----- */
-  const surrTex = makeSurroundTexture(); surrTex.repeat.set(22, 22);
-  const gym = new THREE.Mesh(
-    new THREE.PlaneGeometry(120, 120),
-    new THREE.MeshStandardMaterial({ map: surrTex, roughness: 0.9, metalness: 0.05, color: 0xb8c6ff })
-  );
-  gym.rotation.x = -Math.PI / 2; gym.receiveShadow = true; scene.add(gym);
+  const P = arenaG;
+  // Suelo de madera clara y brillante en todo el pabellón
+  const wood = makeWoodTexture(); wood.repeat.set(34, 34);
+  const gym = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.34, metalness: 0.02 }));
+  gym.rotation.x = -Math.PI / 2; gym.receiveShadow = true; P.add(gym);
+  // Líneas blancas de la cancha
+  const courtLines = new THREE.Mesh(new THREE.PlaneGeometry(16, 26), new THREE.MeshBasicMaterial({ map: makeLinesTexture('arena'), transparent: true, depthWrite: false }));
+  courtLines.rotation.x = -Math.PI / 2; courtLines.position.y = 0.02; P.add(courtLines);
 
-  /* ----- 6.2 Tapiz de la cancha con textura procedural ----- */
-  const court = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 26),
-    new THREE.MeshStandardMaterial({ map: makeCourtTexture(), roughness: 0.55, metalness: 0.04 })
-  );
-  court.rotation.x = -Math.PI / 2; court.position.y = 0.012; court.receiveShadow = true; scene.add(court);
-
-  /* ----- 6.3 Red semitransparente, cinta superior, postes y antenas ----- */
+  // Red, cinta blanca y postes rojos con antenas rojas y blancas
   const netTex = makeNetTexture(); netTex.repeat.set(10, 2);
-  const net = new THREE.Mesh(
-    new THREE.PlaneGeometry(NET_HALF_W * 2, 1.0),
-    new THREE.MeshStandardMaterial({
-      map: netTex, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false,
-      roughness: 0.8, metalness: 0.1, emissive: 0x9fb8ff, emissiveIntensity: 0.22
-    })
-  );
-  net.position.set(0, NET_TOP - 0.5, 0); scene.add(net);
-  // Cinta blanca superior e inferior
-  const tapeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, emissive: 0xbfd4ff, emissiveIntensity: 0.25 });
-  addBox(NET_HALF_W * 2, 0.07, 0.035, 0, NET_TOP, 0, tapeMat);
-  addBox(NET_HALF_W * 2, 0.04, 0.03, 0, NET_TOP - 1.0, 0, tapeMat);
-
-  // Postes metálicos
-  const postMat = new THREE.MeshStandardMaterial({ color: 0xaebfd8, metalness: 0.92, roughness: 0.28 });
-  const postPadMat = new THREE.MeshStandardMaterial({ color: 0x1d4fd8, roughness: 0.7, emissive: 0x0a1f66, emissiveIntensity: 0.4 });
+  const net = new THREE.Mesh(new THREE.PlaneGeometry(NET_HALF_W * 2, 1.0), new THREE.MeshStandardMaterial({ map: netTex, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false, roughness: 0.8, metalness: 0.05, emissive: 0xffffff, emissiveIntensity: 0.3 }));
+  net.position.set(0, NET_TOP - 0.5, 0); P.add(net);
+  const tapeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+  addBox(NET_HALF_W * 2, 0.09, 0.06, 0, NET_TOP, 0, tapeMat, P);
+  const stripeTex = makeStripeTexture('#ffffff', '#e8262f');
+  const postTex = stripeTex.clone(); postTex.needsUpdate = true; postTex.repeat.set(1, 2);
+  const postMat = new THREE.MeshStandardMaterial({ map: postTex, roughness: 0.5 });
+  const padMat = new THREE.MeshStandardMaterial({ color: 0xe8262f, roughness: 0.6 });
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x555b66, roughness: 0.6 });
   for (const sx of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, NET_TOP + 0.32, 18), postMat);
-    post.position.set(sx * (NET_HALF_W + 0.12), (NET_TOP + 0.32) / 2, 0); post.castShadow = true; scene.add(post);
-    addBox(0.62, 0.1, 0.62, sx * (NET_HALF_W + 0.12), 0.05, 0, postMat);           // base
-    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 1.15, 14), postPadMat);
-    pad.position.set(sx * (NET_HALF_W + 0.12), 0.68, 0); scene.add(pad);            // protector acolchado
-    // Antena (varilla roja y blanca que marca el límite lateral por encima de la red)
-    const antW = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.9, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    antW.position.set(sx * (COURT_HW + 0.1), NET_TOP - 0.5, 0); scene.add(antW);
-    const antR = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.95, 8), new THREE.MeshBasicMaterial({ color: 0xff2f4a }));
-    antR.position.set(sx * (COURT_HW + 0.1), NET_TOP + 0.45, 0); scene.add(antR);
+    const px = sx * (NET_HALF_W + 0.35);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, NET_TOP + 0.2, 16), postMat);
+    post.position.set(px, (NET_TOP + 0.2) / 2, 0); post.castShadow = true; P.add(post);
+    addBox(0.5, 0.08, 0.5, px, 0.04, 0, baseMat, P);
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 1.1, 12), padMat);
+    pad.position.set(px, 0.62, 0); P.add(pad);
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.7, 8), new THREE.MeshBasicMaterial({ map: stripeTex }));
+    ant.position.set(sx * (COURT_HW + 0.15), NET_TOP + 0.2, 0); P.add(ant);
   }
 
-  /* ----- 6.4 Estructura del gimnasio (paredes, techo, neones) ----- */
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x121a3a, roughness: 0.92, metalness: 0.05 });
-  const wallMat2 = new THREE.MeshStandardMaterial({ color: 0x0e1532, roughness: 0.92, metalness: 0.05 });
-  const ceilMat = new THREE.MeshStandardMaterial({ color: 0x0a0f24, roughness: 1, side: THREE.DoubleSide });
-  addBox(46, 18, 1, 0, 9, -24.5, wallMat);          // pared del fondo
-  addBox(46, 18, 1, 0, 9, 20.5, wallMat);           // pared tras la cámara
-  addBox(1, 18, 46, -22.5, 9, -2, wallMat2);       // pared izquierda
-  addBox(1, 18, 46, 22.5, 9, -2, wallMat2);        // pared derecha
-  addBox(46, 1, 46, 0, 17.8, -2, ceilMat);          // techo
+  // Paredes con ventanales azules (texturas procedurales, siempre iluminadas)
+  const sideTex = makeHallSideTexture(); sideTex.repeat.set(8, 1);
+  const sideMat = new THREE.MeshBasicMaterial({ map: sideTex });
+  addPlane(46, 18,  22.6, 9, -2, sideMat, P, -Math.PI / 2);
+  addPlane(46, 18, -22.6, 9, -2, sideMat, P,  Math.PI / 2);
+  addPlane(46, 18, 0, 9, -24.4, new THREE.MeshBasicMaterial({ map: makeHallBackTexture() }), P, 0);
+  const frontTex = makeHallSideTexture(); frontTex.repeat.set(8, 1);
+  addPlane(46, 18, 0, 9, 20.4, new THREE.MeshBasicMaterial({ map: frontTex }), P, Math.PI);
+  // Techo con vigas blancas
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshBasicMaterial({ color: 0x6e3b22 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 17.8, -2); P.add(ceil);
+  const beamMat = new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: 0.8 });
+  for (let z = -22; z <= 18; z += 5) addBox(45, 0.5, 0.7, 0, 17.3, z, beamMat, P);
+  for (const x of [-11, 0, 11]) addBox(0.7, 0.6, 45, x, 17.2, -2, beamMat, P);
 
-  // Franjas de neón en las paredes laterales y del fondo
-  const neonA = new THREE.MeshBasicMaterial({ color: 0x35d0ff });
-  const neonB = new THREE.MeshBasicMaterial({ color: 0xff4d9a });
+  // Galería blanca, barandilla y columnas a ambos lados
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.82 });
   for (const sx of [-1, 1]) {
-    addBox(0.12, 0.22, 38, sx * 21.9, 4.6, -2, neonA);
-    addBox(0.12, 0.22, 38, sx * 21.9, 10.8, -2, neonB);
-    addBox(0.12, 0.22, 38, sx * 21.9, 14.2, -2, neonA);
+    addBox(2.2, 0.35, 44, sx * 19.6, 5.75, -2, whiteMat, P);
+    for (let z = -22; z <= 18; z += 1.6) addBox(0.09, 1.0, 0.09, sx * 18.6, 6.45, z, whiteMat, P);
+    addBox(0.14, 0.12, 44, sx * 18.6, 6.98, -2, whiteMat, P);
+    for (let z = -20; z <= 16; z += 9) addBox(0.9, 17, 0.9, sx * 20.9, 8.5, z, whiteMat, P);
   }
-  addBox(38, 0.22, 0.12, 0, 15.2, -23.9, neonA);
-  addBox(38, 0.22, 0.12, 0, 3.2, -23.9, neonB);
 
-  /* ----- 6.5 Gradas con asientos de colores a ambos lados ----- */
-  const stepMatA = new THREE.MeshStandardMaterial({ color: 0x18223f, roughness: 0.9 });
-  const stepMatB = new THREE.MeshStandardMaterial({ color: 0x131b36, roughness: 0.9 });
-  const seatCols = [0x2b6cff, 0xff4d6d, 0xffc23d, 0x35d0a5];
-  const seatMats = seatCols.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, emissive: c, emissiveIntensity: 0.12 }));
+  // Banderines rectangulares de colores colgando del techo
+  const banCols = [0xe8262f, 0x24c04a, 0x7fd4f5, 0xf25a8a, 0xffd23d, 0xff8a2a];
+  const banMats = banCols.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, emissive: c, emissiveIntensity: 0.15 }));
+  const ropeMat = new THREE.MeshBasicMaterial({ color: 0x3a2414 });
   for (const sx of [-1, 1]) {
-    for (let r = 0; r < 6; r++) {
-      const h = 0.55 + r * 0.55;
-      const x = sx * (9.9 + r * 1.15);
-      addBox(1.15, h, 27, x, h / 2, -2.5, r % 2 ? stepMatA : stepMatB);
-      for (let s = 0; s < 11; s++) {
-        addBox(0.6, 0.16, 1.9, x - sx * 0.1, h + 0.08, -15 + s * 2.5, seatMats[(r + s) % 4]);
-      }
+    let k = 0;
+    for (let z = -21; z <= 13; z += 2.8, k++) {
+      const mat = banMats[(k + (sx > 0 ? 2 : 0)) % banMats.length];
+      const bn = banMats[k % banMats.length];
+      addBox(0.85, 3.1, 0.09, sx * 7.8, 10.3, z, bn, P);
+      addBox(0.03, 5.4, 0.03, sx * 7.8, 14.5, z, ropeMat, P);
     }
-    // Barandilla luminosa al borde de la grada
-    addBox(0.1, 0.1, 27, sx * 9.25, 1.05, -2.5, sx < 0 ? neonA : neonB);
   }
 
-  /* ----- 6.6 Carteles y pantalla gigante del fondo (decoración estilo Volleyball Legends) ----- */
-  const banners = [
-    { tex: makeVLBannerTexture('VOLLEYBALL LEGENDS'), x: -13.2, y: 8.6, w: 13.5, h: 2.64 },
-    { tex: makeNeonSignTexture('SPINS', '#ffd23d', 'RULETA DE ESTILOS'), x: -13.2, y: 5.3, w: 8.2, h: 2.56 },
-    { tex: makeNeonSignTexture('TRAINING', '#7dffcf', 'ENTRENA TUS REMATES'), x: 13.2, y: 8.6, w: 8.8, h: 2.75 },
-    { tex: makeNeonSignTexture('SHOP', '#35d0ff', 'NUEVOS ESTILOS PRONTO'), x: 13.2, y: 5.3, w: 8.2, h: 2.56 },
-    { tex: makeNeonSignTexture('ARENA 3D', '#ff7ab8', 'PRIMERO A 25'), x: 0, y: 5.0, w: 7.4, h: 2.31 }
+  // Guirnaldas de banderines de colores (arriba, junto a la pared del fondo)
+  const buntMat = new THREE.MeshBasicMaterial({ map: makeBuntingTexture(), transparent: true, side: THREE.DoubleSide, alphaTest: 0.1 });
+  const b1 = new THREE.Mesh(new THREE.PlaneGeometry(36, 1.5), buntMat); b1.position.set(0, 11.0, -15); P.add(b1);
+  const b2 = new THREE.Mesh(new THREE.PlaneGeometry(36, 1.5), buntMat); b2.position.set(0, 13.3, 18.5); b2.rotation.y = Math.PI; P.add(b2);
+
+  // Balones sueltos junto a las paredes
+  const spareGeo = new THREE.SphereGeometry(BALL_R, 18, 12);
+  const spareMat = new THREE.MeshStandardMaterial({ map: makeBallTexture(), roughness: 0.5 });
+  [[-10.6, 2.2], [10.8, -5.2], [-11.2, -10.4], [11.0, 8.4]].forEach(([x, z], i) => {
+    const m = new THREE.Mesh(spareGeo, spareMat); m.position.set(x, BALL_R, z);
+    m.rotation.set(i, i * 2, i * 0.6); m.castShadow = true; P.add(m);
+  });
+}
+
+/* ----- Lobby navideño del menú (como las capturas del lobby de Volleyball Legends) ----- */
+function buildLobby() {
+  const P = lobbyG;
+  const snowMat = new THREE.MeshStandardMaterial({ color: 0xf6faff, roughness: 0.9 });
+  // Suelo de madera + líneas blancas de la cancha de la lobby
+  const wood = makeWoodTexture(); wood.repeat.set(34, 34);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.32, metalness: 0.02 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; P.add(floor);
+  const lines = new THREE.Mesh(new THREE.PlaneGeometry(18, 28), new THREE.MeshBasicMaterial({ map: makeLinesTexture('lobby'), transparent: true, depthWrite: false }));
+  lines.rotation.x = -Math.PI / 2; lines.position.y = 0.02; P.add(lines);
+
+  // Paredes navideñas (rojo arriba, banda blanca con copos y verde abajo)
+  addPlane(46, 18, 0, 9, -24.4, new THREE.MeshBasicMaterial({ map: makeLobbyWallTexture() }), P, 0);
+  const sideTex = makeLobbySideTexture(); sideTex.repeat.set(4, 1);
+  const sideMat = new THREE.MeshBasicMaterial({ map: sideTex });
+  addPlane(46, 18, 22.6, 9, -2, sideMat, P, -Math.PI / 2);
+  addPlane(46, 18, -22.6, 9, -2, sideMat, P, Math.PI / 2);
+  const frontTex = makeLobbySideTexture(); frontTex.repeat.set(4, 1);
+  addPlane(46, 18, 0, 9, 20.4, new THREE.MeshBasicMaterial({ map: frontTex }), P, Math.PI);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshBasicMaterial({ color: 0x5e1a1a }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 17.8, -2); P.add(ceil);
+
+  // ---- Puertas: SHOP | SHOP (centro), LEADERBOARD (izquierda), RANKED (derecha) ----
+  const gates = [
+    { x: 0, w: 8.6, h: 6.6, sign: 'SHOP ||| SHOP', col: '#c46bff', panel: '#241046', bg: '#160a30', floor: '#3a1f6e', accent: '#b45cff' },
+    { x: -11.4, w: 7.4, h: 6.2, sign: 'LEADERBOARD', col: '#4fb4ff', panel: '#0c2a52', bg: '#071a36', floor: '#14407a', accent: '#3d9bff' },
+    { x: 11.4, w: 7.4, h: 6.2, sign: 'RANKED', col: '#ff4a4a', panel: '#4a0d12', bg: '#3a0a0e', floor: '#7a1a20', accent: '#ff3d3d' }
   ];
-  const bannerFrameMat = new THREE.MeshStandardMaterial({ color: 0x0b1022, roughness: 0.8 });
-  for (const b of banners) {
-    addBox(b.w + 0.3, b.h + 0.3, 0.12, b.x, b.y, -24.02, bannerFrameMat);   // marco oscuro del cartel
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.h), new THREE.MeshBasicMaterial({ map: b.tex }));
-    m.position.set(b.x, b.y, -23.9); scene.add(m);
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x555b66, roughness: 0.7 });
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0xf2f6ff, roughness: 0.85 });
+  const signBackMat = new THREE.MeshStandardMaterial({ color: 0x8a4a14, roughness: 0.7 });
+  for (const gt of gates) {
+    // Pasillo iluminado detrás de la puerta
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(gt.w - 0.6, gt.h - 0.3), new THREE.MeshBasicMaterial({ map: makeHallwayTexture(gt.bg, gt.floor, gt.accent) }));
+    inner.position.set(gt.x, (gt.h - 0.3) / 2, -24.25); P.add(inner);
+    // Marco gris con nieve encima
+    addBox(0.55, gt.h, 0.7, gt.x - gt.w / 2, gt.h / 2, -24.05, darkMat, P);
+    addBox(0.55, gt.h, 0.7, gt.x + gt.w / 2, gt.h / 2, -24.05, darkMat, P);
+    addBox(gt.w + 1.1, 0.6, 0.7, gt.x, gt.h, -24.05, darkMat, P);
+    addBox(gt.w + 1.3, 0.22, 0.9, gt.x, gt.h + 0.4, -24.0, snowMat, P);
+    // Cartel de madera con letras de neón
+    addBox(gt.w + 1.6, 2.5, 0.3, gt.x, gt.h + 2.15, -24.1, signBackMat, P);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(gt.w + 2.3, 2.85), new THREE.MeshBasicMaterial({ map: makeGateSignTexture(gt.sign, gt.col, gt.panel), transparent: true }));
+    sign.position.set(gt.x, gt.h + 2.15, -23.9); P.add(sign);
+    // Pilares blancos con nieve a los lados
+    for (const s of [-1, 1]) {
+      const px = gt.x + s * (gt.w / 2 + 1.2);
+      addBox(0.9, 7.6, 0.9, px, 3.8, -23.6, pillarMat, P);
+      addBox(1.15, 0.3, 1.15, px, 7.7, -23.6, snowMat, P);
+    }
+    // Montones de nieve en la base
+    const snowM = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), snowMat);
+    snowM.scale.set(gt.w * 0.42, 0.42, 1.0); snowM.position.set(gt.x - gt.w * 0.42, 0.05, -23.2); P.add(snowM);
+    const snowM2 = snowM.clone(); snowM2.position.x = gt.x + gt.w * 0.42; P.add(snowM2);
   }
-  // Pantalla gigante
-  addBox(13.6, 4.9, 0.5, 0, 12.4, -24.1, new THREE.MeshStandardMaterial({ color: 0x05070f, roughness: 0.6 }));
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(13, 4.55), new THREE.MeshBasicMaterial({ map: makeBigScreenTexture() }));
-  screen.position.set(0, 12.4, -23.82); scene.add(screen);
 
-  // Carteles laterales (en las paredes de los lados): banner naranja de VL + neones
-  const sideVLTex = makeVLBannerTexture('VOLLEYBALL LEGENDS');
-  const sideTexA = makeNeonSignTexture('STYLES', '#ff4da6', 'COLECCIÓN Y RULETA');
-  const sideTexB = makeNeonSignTexture('LOCKER', '#7dffcf', 'EQUIPA TU ESTILO');
-  for (const sx of [-1, 1]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 2.15), new THREE.MeshBasicMaterial({ map: sideVLTex }));
-    m.position.set(sx * 21.9, 8.6, -6); m.rotation.y = sx * -Math.PI / 2; scene.add(m);
-    const a = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 2.7), new THREE.MeshBasicMaterial({ map: sideTexA }));
-    a.position.set(sx * 21.9, 8.6, 4.6); a.rotation.y = sx * -Math.PI / 2; scene.add(a);
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 2.7), new THREE.MeshBasicMaterial({ map: sideTexB }));
-    c.position.set(sx * 21.9, 8.6, -16.4); c.rotation.y = sx * -Math.PI / 2; scene.add(c);
+  // ---- Zonas de cola (plataformas moradas con holograma y letrero) ----
+  const padMatDark = new THREE.MeshStandardMaterial({ color: 0x3a2b5e, roughness: 0.55, metalness: 0.3 });
+  const padMatTop = new THREE.MeshStandardMaterial({ color: 0x2a2048, roughness: 0.4, metalness: 0.4 });
+  function queuePad(x, z, holoColor, label, labelCol, sub) {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 0.3, 28), padMatDark); base.position.set(x, 0.15, z); P.add(base);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.08, 28), padMatTop); top.position.set(x, 0.34, z); P.add(top);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.07, 8, 40), new THREE.MeshBasicMaterial({ color: 0x53e0ff })); ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.34, z); P.add(ring);
+    const holoMat = new THREE.MeshBasicMaterial({ color: holoColor, transparent: true, opacity: 0.78 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 1.5, 12), holoMat); body.position.set(x, 1.55, z); P.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), holoMat); head.position.set(x, 2.62, z); P.add(head);
+    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.05, 20), new THREE.MeshBasicMaterial({ color: holoColor, transparent: true, opacity: 0.35 })); glow.position.set(x, 0.4, z); P.add(glow);
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), new THREE.MeshBasicMaterial({ map: makeLabelTexture(label, labelCol, sub), transparent: true, depthWrite: false }));
+    lab.position.set(x, 4.35, z + 0.2); P.add(lab);
+    lobbyPads.push({ head, body });
   }
-  // Balones sueltos junto a las gradas (decoración del gimnasio)
-  const spareGeo = new THREE.SphereGeometry(BALL_R, 20, 14);
-  const spareMat = new THREE.MeshStandardMaterial({ map: makeBallTexture(), roughness: 0.5, metalness: 0.05 });
-  [[-9.1, 6.2, 0.3], [9.2, -8.6, 1.4], [-9.2, -14.2, 2.2], [9.1, 9.8, 0.9]].forEach(([x, z, r]) => {
-    const m = new THREE.Mesh(spareGeo, spareMat); m.position.set(x, BALL_R, z); m.rotation.set(r, r * 2, r * 0.6); m.castShadow = true; scene.add(m);
+  queuePad(-12.6, -16.2, 0x4fc3ff, 'CASUAL QUEUE', '#3fa9ff');
+  queuePad(-6.7, -16.2, 0xffd23d, 'PRO SERVERS', '#ffd23d');
+  queuePad(10.8, -16.2, 0x9fe8ff, 'AFK SERVERS', '#ffffff', 'PASSIVELY EARN YEN');
+
+  // Bloque de hielo de AFK SERVERS
+  addBox(1.6, 1.5, 1.2, 10.8, 1.05, -16.2, new THREE.MeshStandardMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.72, roughness: 0.15, metalness: 0.1, emissive: 0x3fbfe8, emissiveIntensity: 0.4 }), P);
+
+  // ---- Árboles de Navidad ----
+  function xmasTree(x, z, s) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); P.add(g);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.0, 10), new THREE.MeshStandardMaterial({ color: 0x7a4a22, roughness: 0.85 })); trunk.position.y = 0.5; g.add(trunk);
+    const greens = [0x1f7a34, 0x24913f, 0x2ba84d, 0x35bd5c];
+    for (let i = 0; i < 4; i++) {
+      const r = 1.55 - i * 0.33, h = 1.55 - i * 0.18;
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14), new THREE.MeshStandardMaterial({ color: greens[i], roughness: 0.75 }));
+      cone.position.y = 1.35 + i * 0.95; g.add(cone);
+      const sn = new THREE.Mesh(new THREE.ConeGeometry(r * 0.72, 0.22, 14), snowMat);
+      sn.position.y = 1.35 + i * 0.95 + h * 0.34; g.add(sn);
+    }
+    const ornCols = [0xe8262f, 0xffd23d, 0x3d9bff, 0xff5fb0, 0xffffff];
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4, lvl = i % 4, rr = (1.45 - lvl * 0.3) * 0.86;
+      const oc = ornCols[i % ornCols.length];
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshStandardMaterial({ color: oc, roughness: 0.3, emissive: oc, emissiveIntensity: 0.35 }));
+      o.position.set(Math.cos(a) * rr, 1.35 + lvl * 0.95 - 0.2, Math.sin(a) * rr); g.add(o);
+    }
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), new THREE.MeshBasicMaterial({ color: 0xffd23d })); star.position.y = 5.35; star.scale.set(1, 1.25, 0.6); g.add(star);
+  }
+  xmasTree(6.9, -20.6, 1.15);
+  xmasTree(-16.6, -19.8, 0.95);
+  xmasTree(17.4, -19.6, 0.8);
+
+  // ---- Muñecos de nieve ----
+  function snowman(x, z, sc) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(sc); P.add(g);
+    const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x15161c, roughness: 0.6 });
+    const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 18, 14), white); b1.position.y = 0.75; g.add(b1);
+    const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 14), white); b2.position.y = 1.85; g.add(b2);
+    const b3 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14), white); b3.position.y = 2.72; g.add(b3);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 16), black); brim.position.y = 3.12; g.add(brim);
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.32, 0.62, 16), black); hat.position.y = 3.44; g.add(hat);
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.11, 8, 18), new THREE.MeshStandardMaterial({ color: 0xe8262f, roughness: 0.6 })); scarf.rotation.x = Math.PI / 2; scarf.position.y = 2.32; g.add(scarf);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 10), new THREE.MeshStandardMaterial({ color: 0xff8a1a, roughness: 0.5 })); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.72, 0.56); g.add(nose);
+    for (const s of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), black); eye.position.set(s * 0.16, 2.84, 0.4); g.add(eye); }
+    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), black); bt.position.set(0, 2.05 - i * 0.36, 0.56 - i * 0.03); g.add(bt); }
+  }
+  snowman(13.8, -12.0, 0.9);
+  snowman(-11.6, -21.2, 0.8);
+
+  // ---- Bastones de caramelo ----
+  const caneTex = makeStripeTexture('#ffffff', '#e8262f'); caneTex.repeat.set(2, 2);
+  const caneMat = new THREE.MeshStandardMaterial({ map: caneTex, roughness: 0.45 });
+  function cane(x, z, h, flip) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); P.add(g);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, h, 12), caneMat); pole.position.y = h / 2; g.add(pole);
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.13, 10, 20, Math.PI), caneMat);
+    hook.position.set(flip ? -0.42 : 0.42, h, 0); g.add(hook);
+  }
+  cane(-19.4, -10.5, 3.6, false); cane(-9.6, -21.8, 3.2, true); cane(17.4, -21.6, 3.4, false); cane(19.4, -8.2, 3.0, true);
+
+  // ---- Hombre de jengibre ----
+  function ginger(x, z, ry, sc) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3), new THREE.MeshBasicMaterial({ map: makeGingerbreadTexture(), transparent: true, alphaTest: 0.1 }));
+    m.position.set(x, 1.5 * sc, z); m.rotation.y = ry; m.scale.setScalar(sc); P.add(m);
+  }
+  ginger(15.4, -14.0, -0.25, 1.05);
+  ginger(-17.6, -13.2, 0.3, 0.85);
+
+  // ---- Taquillas rojas contra las paredes laterales ----
+  const lockMat = new THREE.MeshStandardMaterial({ map: makeLockersTexture(), roughness: 0.5, metalness: 0.2 });
+  for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) addBox(0.9, 3.1, 2.5, sx * 20.6, 1.55, -21.5 + i * 2.6, lockMat, P);
+
+  // ---- Regalos ----
+  function gift(x, z, c, s) {
+    addBox(1.1 * s, 1.0 * s, 1.1 * s, x, 0.5 * s, z, new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }), P);
+    const rib = new THREE.MeshStandardMaterial({ color: 0xffd23d, roughness: 0.4 });
+    addBox(1.16 * s, 0.22 * s, 1.16 * s, x, 0.5 * s, z, rib, P);
+    addBox(0.22 * s, 1.06 * s, 1.16 * s, x, 0.5 * s, z, rib, P);
+  }
+  gift(4.8, -20.2, 0xe8262f, 1.1); gift(-15.2, -20.6, 0x2f9bff, 0.9); gift(16.0, -15.6, 0x35c05a, 0.8); gift(-5.2, -21.4, 0xffd23d, 0.7);
+
+  // ---- Montones de nieve ----
+  const snowBall = new THREE.SphereGeometry(1, 14, 10);
+  [[-19.5, -5, 2.4], [19.6, -5, 2.4], [-19.2, 4, 2.2], [19.3, 4, 2.2], [-13.5, -22.6, 3.0], [15.5, -22.4, 2.6], [-18, -19, 2.2], [20, -19, 2.0]].forEach(([x, z, w], i) => {
+    const m = new THREE.Mesh(snowBall, snowMat); m.scale.set(w, 0.42, 1.5 + (i % 2) * 0.5); m.position.set(x, 0.02, z); P.add(m);
   });
 
-  /* ----- 6.7 Focos del techo (cuerpos emisivos) ----- */
-  const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff6dd });
-  for (const lx of [-8, -3, 3, 8]) for (const lz of [-9, -1, 7]) {
-    addBox(1.3, 0.16, 0.5, lx, 16.4, lz, new THREE.MeshStandardMaterial({ color: 0x1b2340, roughness: 0.6 }));
-    addBox(1.15, 0.06, 0.36, lx, 16.3, lz, lampMat);
-  }
+  // ---- Gran cartel colgante VOLLEYBALL LEGENDS (arriba a la derecha) ----
+  const vbSign = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.2), new THREE.MeshBasicMaterial({ map: makeVLBannerTexture('VOLLEYBALL LEGENDS') }));
+  vbSign.position.set(14.5, 13.4, -23.8); vbSign.rotation.z = -0.06; P.add(vbSign);
 }
+
 buildArena();
+buildLobby();
 </script>
 <script>
 /* =========================================================================
@@ -1165,6 +1721,7 @@ const ability = { charge: 0, active: 0 };   // charge: 0..1 (barra) · active: s
 const ABILITY_TOUCHES = 5;                  // toques para llenar la barra
 const ABILITY_TIME = 5.0;                   // duración del modo habilidad (s)
 let score = { p1: 0, bot: 0 };
+let matchT = 0;                 // reloj del partido (segundos)
 let lastHitter = null;             // 'p1' | 'bot' | null
 let lastHitKind = null;            // 'serve' | 'pass' | 'spike' | 'block'
 let hitstopT = 0, shakeT = 0, shakeDur = 0.3, shakeMag = 0, zoomKick = 0;
@@ -2271,7 +2828,9 @@ function startGame() {
   loadSave();
   applyStyle();
   score = { p1: 0, bot: 0 };
-  spinOpen = false; mode = 'game';
+  spinOpen = false; mode = 'game'; matchT = 0;
+  applySceneForMode('game');
+  $('lobbyPanel').classList.add('hidden');
   $('menu').classList.add('hidden');
   $('gameover').classList.add('hidden');
   $('spinOverlay').classList.add('hidden');
@@ -2288,9 +2847,10 @@ function startGame() {
 
 function endMatch() {
   mode = 'over';
+  applySceneForMode('over');
   if (camCtl.shiftLock) setShiftLock(false, true);
   const win = score.p1 > score.bot;
-  if (win) { save.wins = (save.wins || 0) + 1; save.tickets = (save.tickets || 0) + 3; persist(); }
+  if (win) { save.wins = (save.wins || 0) + 1; save.tickets = (save.tickets || 0) + 3; save.coins = (save.coins || 8400) + 150; persist(); }
   $('over-title').textContent = win ? '¡GANASTE EL PARTIDO!' : 'EL BOT GANA EL PARTIDO';
   $('over-title').className = win ? 'win' : 'lose';
   $('over-p1').textContent = score.p1; $('over-bot').textContent = score.bot;
@@ -2303,6 +2863,7 @@ function endMatch() {
 
 function goMenu() {
   mode = 'menu'; spinOpen = false;
+  applySceneForMode('menu');
   if (camCtl.shiftLock) setShiftLock(false, true);
   $('gameover').classList.add('hidden'); $('spinOverlay').classList.add('hidden'); $('hud').classList.add('hidden');
   $('menu').classList.remove('hidden');
@@ -2377,6 +2938,9 @@ function updateHudTickets() {
   $('spin-pity').textContent = (save.pity || 0) + '/' + PITY_MAX;
   $('spin-tickets').textContent = save.tickets || 0;
   $('spin-count').textContent = save.spins || 0;
+  const coins = save.coins || 8400;
+  $('lobby-coins').textContent = coins >= 1000 ? (coins / 1000).toFixed(1) + 'K' : String(coins);
+  $('lobby-level').textContent = save.level || 75;
 }
 
 /* ----- 37. Menú: estilo equipado y tarjetas de la colección ----- */
@@ -2587,10 +3151,48 @@ document.addEventListener('pointerlockerror', () => { camCtl.wasLocked = false; 
 // Cualquier clic sobre la cancha vuelve a intentar atrapar el ratón mientras el Shift Lock esté activo
 window.addEventListener('pointerdown', (e) => { if (e.target === canvas && mode === 'game' && !spinOpen) lockPointer(); }, true);
 
+/* ----- 39a. Cambio de escenario: lobby (menú) o pabellón de partida ----- */
+function applySceneForMode(m) {
+  const lobby = m === 'menu';
+  arenaG.visible = !lobby;
+  lobbyG.visible = lobby;
+  if (lobby) {
+    scene.background.set(0xf3c9a8); scene.fog.color.set(0xf3c9a8); scene.fog.near = 55; scene.fog.far = 140;
+    hemi.color.set(0xffffff); hemi.groundColor.set(0xffe2c4); hemi.intensity = 1.35;
+    sun.color.set(0xfff3e0); sun.intensity = 2.1; sun.position.set(8, 20, 16);
+    pLightA.color.set(0xffe6c8); pLightA.intensity = 260; pLightA.position.set(0, 11.5, -6);
+    pLightB.color.set(0xffe0c0); pLightB.intensity = 180; pLightB.position.set(-1, 11.5, -16);
+    pLightC.color.set(0xffe08a); pLightC.intensity = 140; pLightC.position.set(6, 9, -12);
+    p1.avatar.root.visible = true; bot.avatar.root.visible = false;
+    ball.mesh.visible = false; ballShadow.visible = false;
+  } else {
+    scene.background.set(0xdce9f5); scene.fog.color.set(0xe6edf3); scene.fog.near = 60; scene.fog.far = 150;
+    hemi.color.set(0xffffff); hemi.groundColor.set(0xffd9a8); hemi.intensity = 1.15;
+    sun.color.set(0xfff1d8); sun.intensity = 2.2; sun.position.set(9, 20, 11);
+    pLightA.color.set(0xfff0d0); pLightA.intensity = 220; pLightA.position.set(0, 11.5, 2);
+    pLightB.color.set(0xdfeaff); pLightB.intensity = 140; pLightB.position.set(-1, 11.5, -9);
+    pLightC.color.set(0xffe6c8); pLightC.intensity = 100; pLightC.position.set(10, 8, 4);
+    p1.avatar.root.visible = true; bot.avatar.root.visible = true;
+    ball.mesh.visible = true; ballShadow.visible = true;
+  }
+  renderer.toneMappingExposure = 1.15;
+}
+
 function updateCamera(realDt) {
   if (mode !== 'game') {
-    // Cámara cinematográfica orbitando la cancha (menú, ruleta y fin del set)
     p1.avatar.root.visible = true;
+    if (mode === 'menu') {
+      // Lobby: cámara fija detrás del jugador mirando a las puertas (con vaivén suave)
+      const sw = Math.sin(menuT * 0.35) * 0.45, sh = Math.sin(menuT * 0.5) * 0.1;
+      camPos.set(sw, 4.3 + sh, 13.4);
+      camLook.set(0, 3.1, -8);
+      camera.position.copy(camPos);
+      camera.lookAt(camLook);
+      const fm = damp(camera.fov, 58, 4, realDt);
+      if (Math.abs(fm - camera.fov) > 0.001) { camera.fov = fm; camera.updateProjectionMatrix(); }
+      return;
+    }
+    // Cámara cinematográfica orbitando la cancha (fin del set)
     menuAngle += realDt * 0.17;
     const r = 15.5;
     camPos.set(Math.sin(menuAngle) * r, 6.4 + Math.sin(menuAngle * 0.8) * 1.6, Math.cos(menuAngle) * r - 1.0);
@@ -2720,11 +3322,20 @@ function updateHudAbility() {
   if (w !== updateHudAbility.last) { updateHudAbility.last = w; fill.style.width = w + '%'; }
   const ready = ability.charge >= 1 && ability.active <= 0;
   if (ready !== updateHudAbility.ready) { updateHudAbility.ready = ready; fill.classList.toggle('ready', ready); }
+  const pctTxt = w + '%';
+  if (pctTxt !== updateHudAbility.txt) { updateHudAbility.txt = pctTxt; $('abil-pct').textContent = pctTxt; }
 }
 
 /* ----- 42. Actualización de la partida ----- */
 function updateGame(dt, realDt) {
   if (hitstopT > 0) hitstopT = Math.max(0, hitstopT - realDt);   // el hitstop se mide en tiempo real
+  matchT += dt;
+  const ts = Math.floor(matchT);
+  if (ts !== updateGame.lastSec) {
+    updateGame.lastSec = ts;
+    const mm = Math.floor(ts / 60), ss = ts % 60;
+    $('sb-time').textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
 
   if (rally.phase === 'live') {
     updateP1(dt);
@@ -2803,6 +3414,21 @@ function matchWon() {
 function updateIdle(dt) {
   menuT += dt;
   landingGroup.visible = false;                  // sin círculo de caída fuera de la partida
+  if (mode === 'menu') {
+    // Lobby: el jugador espera de pie frente a las puertas (sin balón, bot ni auras)
+    p1.x = 0; p1.z = 4.9; p1.y = 0; p1.vx = 0; p1.vz = 0; p1.vy = 0; p1.grounded = true; p1.heading = Math.PI;
+    p1.avatar.root.visible = true; bot.avatar.root.visible = false; ball.mesh.visible = false; ballShadow.visible = false;
+    auraP1.visible = false; auraBot.visible = false;
+    for (let i = 0; i < lobbyPads.length; i++) {
+      const ph = lobbyPads[i];
+      ph.head.position.y = 2.62 + Math.sin(menuT * 1.8 + i) * 0.09;
+      ph.body.rotation.y = menuT * 0.6 + i;
+    }
+    updateAvatar(p1, dt);
+    return;
+  }
+  auraP1.visible = true; auraBot.visible = true;
+  bot.avatar.root.visible = true; ball.mesh.visible = true; ballShadow.visible = true;
   // Balón flotando y girando sobre la red
   ball.pos.set(0, 3.1 + Math.sin(menuT * 1.5) * 0.35, 0);
   ball.mesh.position.copy(ball.pos);
@@ -2856,6 +3482,7 @@ function frame(now) {
   }
   updateAim();
   updateCamera(realDt);
+  drawMinimap(now);
   renderer.render(scene, camera);
 }
 
@@ -2879,6 +3506,7 @@ window.addEventListener('keydown', (e) => {
   if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight' || code === 'Space') e.preventDefault();
   if (keys[code]) return;                       // ignorar la repetición automática de la tecla
   keys[code] = true;
+  if (code === 'Escape' && !$('lobbyPanel').classList.contains('hidden')) { closeLobbyPanel(); return; }
   if (spinOpen) { if (code === 'Escape') closeSpins(); return; }
   if (mode !== 'game') return;
   // Con Shift Lock, cualquier tecla vuelve a intentar atrapar el ratón en el centro si aún no lo está
@@ -2928,6 +3556,50 @@ canvas.addEventListener('wheel', (e) => {
   camCtl.dist = clamp(camCtl.dist + Math.sign(e.deltaY) * 1.3, 0, 24.0);   // hasta 0 = primera persona, como Roblox
 }, { passive: false });
 
+/* ----- 46b. Minimapa de la cancha ----- */
+const mmCanvas = $('minimap'), mmCtx = mmCanvas.getContext('2d');
+let mmLast = 0;
+function drawMinimap(now) {
+  if (now - mmLast < 90) return; mmLast = now;
+  const g = mmCtx, W = mmCanvas.width, H = mmCanvas.height;
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#e59a45'); gr.addColorStop(1, '#d07f2c');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const X = (x) => W / 2 + x * 10.4, Z = (z) => H / 2 + z * 3.7;
+  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 2;
+  g.strokeRect(X(-4.5), Z(-9), 9 * 10.4, 18 * 3.7);
+  g.beginPath(); g.moveTo(X(-4.5), Z(0)); g.lineTo(X(4.5), Z(0)); g.stroke();
+  g.strokeStyle = 'rgba(30,30,40,0.85)'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(X(-4.5), Z(0)); g.lineTo(X(4.5), Z(0)); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3; g.strokeRect(4, 4, W - 8, H - 8);
+  if (mode === 'menu') {
+    g.fillStyle = '#2f7bff'; g.beginPath(); g.arc(X(0), Z(4.9), 4, 0, Math.PI * 2); g.fill();
+  } else {
+    g.fillStyle = '#ffb21a'; g.beginPath(); g.arc(X(bot.x), Z(bot.z), 3.6, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#2f7bff'; g.beginPath(); g.arc(X(p1.x), Z(p1.z), 3.6, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(ball.pos.x), Z(ball.pos.z), 2.4, 0, Math.PI * 2); g.fill();
+  }
+}
+
+/* ----- 46c. Paneles de la lobby (Estilos, Habilidades, Inventario, Carrera, Clan, Ajustes) ----- */
+const LOBBY_PANELS = {
+  habilidades: { title: 'HABILIDADES', html: () => '<h3>Habilidad especial (F)</h3><p>La barra de habilidad se llena con cada toque que das al balón (5 toques). Cuando esté llena, pulsa <kbd>F</kbd> para activarla y jugar unos segundos con ventaja.</p><h3>Movimientos</h3><div class="row"><span>Voleo / remate</span><b>Clic izq. · J · K</b></div><div class="row"><span>Colocación / bloqueo</span><b>Q</b></div><div class="row"><span>Palomita (dive)</span><b>C · Ctrl</b></div><div class="row"><span>Salto de bloqueo</span><b>L · E · clic der.</b></div>' },
+  inventario: { title: 'INVENTARIO', html: () => '<h3>Tus estilos</h3>' + STYLE_IDS.map((id) => '<div class="row"><span>' + STYLES[id].icon + ' ' + (save.owned[id] ? STYLES[id].name : '???') + '</span><b>' + (save.owned[id] ? STYLES[id].rarity : 'Bloqueado') + '</b></div>').join('') + '<h3>Objetos</h3><div class="row"><span>Boletos de ruleta</span><b>' + (save.tickets || 0) + '</b></div><div class="row"><span>Giros gratis</span><b>En la ruleta</b></div>' },
+  carrera: { title: 'CARRERA', html: () => '<h3>Nivel ' + (save.level || 75) + '</h3><div class="row"><span>Partidos ganados</span><b>' + (save.wins || 0) + '</b></div><div class="row"><span>Giros realizados</span><b>' + (save.spins || 0) + '</b></div><div class="row"><span>Estilo equipado</span><b>' + STYLES[save.equipped].name + '</b></div>' },
+  clan: { title: 'CLAN', html: () => '<h3>Clanes</h3><p>Próximamente: crea tu clan, invita amigos y sube en la tabla de clanes.</p>' },
+  ajustes: { title: 'AJUSTES', html: () => '<h3>Controles</h3><div class="row"><span>Mover</span><b>W A S D</b></div><div class="row"><span>Saltar</span><b>Espacio</b></div><div class="row"><span>Voleo / remate</span><b>Clic izq. · J · K</b></div><div class="row"><span>Colocación / bloqueo</span><b>Q</b></div><div class="row"><span>Palomita</span><b>C · Ctrl</b></div><div class="row"><span>Shift Lock</span><b>Shift o Esc</b></div><div class="row"><span>Zoom en Shift Lock</span><b>Rueda del ratón</b></div><div class="row"><span>Habilidad</span><b>F</b></div><p style="margin-top:10px">En Shift Lock el ratón queda atrapado en el centro y la cámara gira con él, como en Volleyball Legends.</p>' }
+};
+function openLobbyPanel(name) {
+  const wrap = $('lobbyPanel');
+  const isStyles = name === 'estilos';
+  $('panel-styles').classList.toggle('hidden', !isStyles);
+  $('panel-info').classList.toggle('hidden', isStyles);
+  if (isStyles) { $('lp-title').textContent = 'ESTILOS'; updateMenuEquipped(); updateStyleCards(); }
+  else { const p = LOBBY_PANELS[name]; if (!p) return; $('lp-title').textContent = p.title; $('panel-info').innerHTML = p.html(); }
+  wrap.classList.remove('hidden');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+function closeLobbyPanel() { $('lobbyPanel').classList.add('hidden'); }
+
 /* ----- 47. Botones de la interfaz ----- */
 $('btn-play').addEventListener('click', startGame);
 $('btn-shiftlock').addEventListener('click', (e) => { e.currentTarget.blur(); toggleShiftLock(); });   // botón en pantalla del Shift Lock
@@ -2938,6 +3610,12 @@ $('btn-spin-free').addEventListener('click', () => doSpin(true));
 $('btn-spin-close').addEventListener('click', closeSpins);
 $('btn-again').addEventListener('click', startGame);
 $('btn-menu').addEventListener('click', goMenu);
+$('btn-lobby').addEventListener('click', (e) => { e.currentTarget.blur(); goMenu(); });
+$('lp-close').addEventListener('click', closeLobbyPanel);
+$('lobbyPanel').addEventListener('click', (e) => { if (e.target === $('lobbyPanel')) closeLobbyPanel(); });
+$('btn-styles').addEventListener('click', () => openLobbyPanel('estilos'));
+$('btn-styles-shop').addEventListener('click', () => { closeLobbyPanel(); openSpins(); });
+document.querySelectorAll('.dock-btn[data-panel]').forEach((b) => b.addEventListener('click', () => openLobbyPanel(b.dataset.panel)));
 
 /* ----- 48. Ajuste automático al redimensionar la ventana ----- */
 function onResize() {
@@ -2954,6 +3632,7 @@ window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
 loadSave();
 applyStyle();
 resetForMenu();
+applySceneForMode('menu');
 onResize();
 updateScoreUI();
 updateHudTickets();
