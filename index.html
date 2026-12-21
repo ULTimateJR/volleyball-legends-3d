@@ -59,6 +59,9 @@
   .style-chip em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
   .pity-line{font-size:12px;color:#b9c8ea;margin-top:5px}
   .pity-line b{color:#ffe27a}
+  #btn-shiftlock{margin-top:8px;width:100%;padding:6px 8px;border-radius:9px;font-size:11px;font-weight:900;letter-spacing:1.2px;color:#bfe9ff;background:rgba(255,255,255,.08);border:1px solid rgba(125,255,207,.45);cursor:pointer;font-family:inherit}
+  #btn-shiftlock:hover{background:rgba(255,255,255,.16)}
+  #btn-shiftlock.on{color:#0b1226;background:#7dffcf;border-color:#7dffcf;box-shadow:0 0 12px rgba(125,255,207,.6)}
   #hud-right{position:absolute;top:16px;right:16px;padding:10px 14px;text-align:right;min-width:170px}
   .tickets{font-size:22px;font-weight:900}
   #dash-box{position:absolute;left:16px;bottom:16px;padding:10px 14px;width:236px}
@@ -222,6 +225,7 @@
       <div class="style-chip"><span id="hud-style-dot"></span><b id="hud-style-name">Novato</b><em id="hud-style-rarity">Común</em></div>
       <div class="pity-line">Pity Ultra Secreto: <b id="hud-pity">0</b>/15</div>
       <div class="pity-line">Toques: <b id="touch-pips">○○○</b></div>
+      <button id="btn-shiftlock" type="button" title="Shift Lock (Shift): cámara libre con el ratón">🔒 SHIFT LOCK · SHIFT</button>
     </div>
     <div id="hud-right" class="glass">
       <div class="lbl">BOLETOS DE RULETA</div>
@@ -2480,6 +2484,7 @@ function setShiftLock(on, silent) {
   }
   $('crosshair').classList.toggle('hidden', !on);
   $('shiftlock-chip').classList.toggle('hidden', !on);
+  $('btn-shiftlock').classList.toggle('on', on);
   if (!silent) showToast(on ? '🔒 SHIFT LOCK' : 'SHIFT LOCK OFF', 'plain', 0.6);
 }
 function toggleShiftLock() {
@@ -2534,7 +2539,7 @@ function updateCamera(realDt) {
     camera.position.set(camPos.x + _shakeOff.x, camPos.y + _shakeOff.y, camPos.z + _shakeOff.z);
     camera.lookAt(camLook);
     camera.rotation.z += _shakeOff.x * 0.05;
-    const fs = damp(camera.fov, 62 - zoomKick * 6, 8, realDt);
+    const fs = damp(camera.fov, 66 - zoomKick * 6, 8, realDt);   // vista más amplia para ver toda la cancha
     if (Math.abs(fs - camera.fov) > 0.01) { camera.fov = fs; camera.updateProjectionMatrix(); }
     return;
   }
@@ -2824,6 +2829,7 @@ canvas.addEventListener('wheel', (e) => {
 
 /* ----- 47. Botones de la interfaz ----- */
 $('btn-play').addEventListener('click', startGame);
+$('btn-shiftlock').addEventListener('click', (e) => { e.currentTarget.blur(); toggleShiftLock(); });   // botón en pantalla del Shift Lock
 $('btn-spins').addEventListener('click', openSpins);
 $('btn-free').addEventListener('click', () => { openSpins(); requestAnimationFrame(() => doSpin(true)); });
 $('btn-spin').addEventListener('click', () => doSpin(false));
