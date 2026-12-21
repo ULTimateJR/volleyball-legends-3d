@@ -20,7 +20,9 @@ python3 -m http.server 8765
 | `Espacio` | Saltar (doble salto con el estilo Ultra Secreto) | — |
 | **Clic izquierdo** / `J` / `K` | Voleo (bump) en arco alto hacia la red · con 3er toque: balón de envío por encima de la red | **Remate** (spike) en picada · en el saque: golpea la pelota |
 | `Q` | Colocación (set): arco muy alto junto a la red | **Bloqueo** (arms up) |
-| `Ctrl` / `Shift` | Palomita (dive): deslizamiento rápido con voleo automático si el balón pasa cerca | — |
+| `C` / `Ctrl` | Palomita (dive): deslizamiento rápido con voleo automático si el balón pasa cerca | — |
+| `F` | **Habilidad**: cuando la barra `HABILIDAD` está llena (5 toques), activa 5 s de remates y saques más fuertes | — |
+| `Shift` | **Shift Lock**: bloquea la cámara alrededor de tu jugador; el ratón la gira 360° para ver toda la cancha, la rueda hace zoom y aparece la mirilla (crosshair). WASD se mueve relativo a la cámara y apuntas con el centro de la pantalla. Pulsa `Shift` otra vez (o `Esc`) para salir | — |
 | `L` / `E` / clic derecho | Salto de bloqueo rápido (salta y bloquea de una vez) | — |
 
 - **Saque en dos clics** (igual que Volleyball Legends): 1er clic inicia la barra de potencia (verde → amarillo → naranja → morado), 2º clic fija la potencia y lanza el balón al aire. Después **salta (Espacio) y haz clic** para rematar el saque, o deja caer el balón y haz clic en el suelo para volear. Si el balón cae sin golpear, es **falta de saque**. El bot saca solo.
@@ -29,6 +31,7 @@ python3 -m http.server 8765
 - La **dirección del remate y del saque** es hacia el cursor del ratón cuando está dentro de la cancha rival (mira 3D en el suelo); si no, hacia donde te mueves.
 - **Círculo de caída del balón** (como el *Ball Drop Indicator* de Volleyball Legends): marca en el suelo el punto donde caerá el balón; **verde** si cae dentro de la cancha y **rojo** si cae fuera.
 - El clic derecho sobre el lienzo no abre el menú contextual.
+- **Rendimiento (anti-lag)**: resolución de render con tope 1.5x que baja sola si la máquina va lenta, sombras PCF de 1024 px, partículas que no se recalculan cuando no hay ninguna activa y HUD que solo se actualiza cuando cambia un valor.
 - Partido **a 25 puntos con 2 de ventaja** (24-24 se juega hasta sacar 2 de diferencia). El que anota, saca.
 
 ## ✨ Estilos y ruleta (Spins)

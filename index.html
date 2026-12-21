@@ -61,11 +61,21 @@
   .pity-line b{color:#ffe27a}
   #hud-right{position:absolute;top:16px;right:16px;padding:10px 14px;text-align:right;min-width:170px}
   .tickets{font-size:22px;font-weight:900}
-  #dash-box{position:absolute;left:16px;bottom:16px;padding:10px 14px;width:230px}
+  #dash-box{position:absolute;left:16px;bottom:16px;padding:10px 14px;width:236px}
+  .dash-row + .dash-row{margin-top:9px}
   .dash-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;letter-spacing:2px;color:#cfe0ff;margin-bottom:6px}
   .dash-bar{height:13px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
   #dash-fill{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,#31c7ff,#7dffcf);transition:background .2s}
   #dash-fill.cooling{background:linear-gradient(90deg,#42527a,#7f8fb8)}
+  #abil-fill{height:100%;width:0%;border-radius:8px;background:linear-gradient(90deg,#7a35ff,#b46bff,#ff4da6)}
+  #abil-fill.ready{background:linear-gradient(90deg,#ffe27a,#ff8a2b,#ff4d6d);box-shadow:0 0 12px rgba(255,210,61,.95);animation:abilPulse .55s ease-in-out infinite alternate}
+  @keyframes abilPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+  /* Mirilla (crosshair) y aviso de Shift Lock */
+  #crosshair{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:30}
+  #crosshair .ch-h{position:absolute;left:0;top:50%;width:100%;height:2px;margin-top:-1px;background:linear-gradient(90deg,#fff 0 36%,transparent 36% 64%,#fff 64% 100%);box-shadow:0 0 3px rgba(0,0,0,.9)}
+  #crosshair .ch-v{position:absolute;top:0;left:50%;width:2px;height:100%;margin-left:-1px;background:linear-gradient(180deg,#fff 0 36%,transparent 36% 64%,#fff 64% 100%);box-shadow:0 0 3px rgba(0,0,0,.9)}
+  #crosshair .ch-d{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#7dffcf;box-shadow:0 0 6px #7dffcf}
+  #shiftlock-chip{position:absolute;top:60px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:1.5px;color:#0b1226;background:#7dffcf;pointer-events:none;z-index:30;box-shadow:0 0 14px rgba(125,255,207,.6);white-space:nowrap}
   #hints{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 14px;display:flex;gap:14px;
     font-size:12px;color:#c8d6f5;white-space:nowrap;max-width:96vw;overflow:hidden;flex-wrap:wrap;justify-content:center}
   #hints b{color:#fff;background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.22);font-size:11px}
@@ -219,8 +229,14 @@
       <div class="pity-line">Giros totales: <b id="hud-spins">0</b></div>
     </div>
     <div id="dash-box" class="glass">
-      <div class="dash-head"><span>PALOMITA</span><span class="key">CTRL</span></div>
-      <div class="dash-bar"><div id="dash-fill"></div></div>
+      <div class="dash-row">
+        <div class="dash-head"><span>PALOMITA</span><span class="key">C</span></div>
+        <div class="dash-bar"><div id="dash-fill"></div></div>
+      </div>
+      <div class="dash-row">
+        <div class="dash-head"><span>HABILIDAD</span><span class="key">F</span></div>
+        <div class="dash-bar"><div id="abil-fill"></div></div>
+      </div>
     </div>
     <div id="serve-ui" class="glass hidden">
       <div id="serve-title">TU SAQUE</div>
@@ -229,9 +245,14 @@
     </div>
     <div id="hints" class="glass">
       <span><b>WASD</b> mover</span><span><b>ESPACIO</b> saltar</span><span><b>CLIC IZQ</b> voleo (suelo) · remate (aire)</span>
-      <span><b>Q</b> colocación (suelo) · bloqueo (aire)</span><span><b>CTRL</b> palomita</span>
+      <span><b>Q</b> colocación (suelo) · bloqueo (aire)</span><span><b>C</b> palomita</span>
+      <span><b>SHIFT</b> shift lock</span><span><b>F</b> habilidad</span>
     </div>
   </div>
+
+  <!-- Mirilla del Shift Lock (se muestra solo cuando el Shift Lock está activo) -->
+  <div id="crosshair" class="hidden"><i class="ch-h"></i><i class="ch-v"></i><i class="ch-d"></i></div>
+  <div id="shiftlock-chip" class="hidden">🔒 SHIFT LOCK · SHIFT para salir</div>
 
   <!-- Avisos grandes (¡PUNTO!, ¡REMATE!, etc.) y destello de pantalla -->
   <div id="toast"></div>
@@ -255,7 +276,8 @@
         <span><b>WASD / Flechas</b> mover</span><span><b>Espacio</b> saltar</span>
         <span><b>Clic izq. / J / K</b> voleo en el suelo · remate en el aire</span>
         <span><b>Q</b> colocación en el suelo · bloqueo en el aire</span>
-        <span><b>Ctrl / Shift</b> palomita (dive)</span><span><b>L / E</b> salto de bloqueo</span>
+        <span><b>C / Ctrl</b> palomita (dive)</span><span><b>Shift</b> Shift Lock: cámara libre con el ratón (crosshair)</span>
+        <span><b>F</b> habilidad (con la barra llena)</span><span><b>L / E</b> salto de bloqueo</span><span><b>Rueda del ratón</b> zoom en Shift Lock</span>
       </div>
     </div>
   </div>
@@ -393,10 +415,16 @@ function persist() {
 /* ---------- 4. Renderer, escena, cámara e iluminación ---------- */
 const canvas = $('game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// Resolución de render adaptativa (anti-lag): tope 1.5x y baja sola si la máquina va lenta
+let renderPR = Math.min(window.devicePixelRatio || 1, 1.5);
+function applyPixelRatio(pr) {
+  renderPR = clamp(pr, 0.75, 1.5);
+  renderer.setPixelRatio(renderPR);
+}
+renderer.setPixelRatio(renderPR);
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.shadowMap.enabled = true;                 // sombras en tiempo real
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;      // sombra más barata que PCFSoft (menos lag)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
@@ -416,7 +444,7 @@ const sun = new THREE.DirectionalLight(0xfff3dd, 2.4);
 sun.position.set(9, 20, 11);
 sun.target.position.set(0, 0, -1);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.left = -17; sun.shadow.camera.right = 17;
 sun.shadow.camera.top = 17; sun.shadow.camera.bottom = -17;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
@@ -753,6 +781,7 @@ function updateBallShadow() {
 const PARTICLE_MAX = 560;
 const particles = [];
 let particleIdx = 0, particleMesh = null;
+let particleColorDirty = false, particleActiveUntil = 0;   // control de trabajo por fotograma (anti-lag)
 const _dummy = new THREE.Object3D();
 const _col = new THREE.Color();
 function initParticles() {
@@ -777,7 +806,9 @@ function spawnParticle(x, y, z, vx, vy, vz, life, size, color, grav, drag) {
   p.life = life; p.max = life; p.size = size;
   p.grav = grav === undefined ? 8 : grav; p.drag = drag === undefined ? 2 : drag;
   particleMesh.setColorAt(i, _col.set(color));
-  if (particleMesh.instanceColor) particleMesh.instanceColor.needsUpdate = true;
+  particleColorDirty = true;                     // se sube a la GPU una sola vez por fotograma
+  const until = performance.now() + p.life * 1000 + 80;
+  if (until > particleActiveUntil) particleActiveUntil = until;
 }
 // Ráfaga esférica de partículas
 function burst(x, y, z, color, count, speed, opt) {
@@ -795,6 +826,8 @@ function burst(x, y, z, color, count, speed, opt) {
   }
 }
 function updateParticles(dt) {
+  if (particleMesh.instanceColor && particleColorDirty) { particleMesh.instanceColor.needsUpdate = true; particleColorDirty = false; }
+  if (performance.now() > particleActiveUntil) return;   // sin partículas activas no se recalcula nada (ahorra CPU)
   for (let i = 0; i < PARTICLE_MAX; i++) {
     const p = particles[i];
     if (p.life > 0) {
@@ -1069,6 +1102,10 @@ let curStats = computeStats(curStyle);
 let rally = { phase: 'serve', serveState: 'wait', timer: 0, server: 'p1', nextServer: 'p1', power: 0, powerDir: 1 };
 // phase: 'serve' | 'live' | 'dead'.  En 'serve', serveState: 'wait' (esperando 1er clic) | 'power' (barra de potencia) | 'toss' (balón lanzado al aire)
 const possession = { p1: 0, bot: 0 };   // toques de cada equipo en la posesión actual (máximo 3, como Volleyball Legends)
+// Habilidad (tecla F, como en Volleyball Legends): la barra se llena con cada toque y luego se activa
+const ability = { charge: 0, active: 0 };   // charge: 0..1 (barra) · active: segundos que queda activa
+const ABILITY_TOUCHES = 5;                  // toques para llenar la barra
+const ABILITY_TIME = 5.0;                   // duración del modo habilidad (s)
 let score = { p1: 0, bot: 0 };
 let lastHitter = null;             // 'p1' | 'bot' | null
 let lastHitKind = null;            // 'serve' | 'pass' | 'spike' | 'block'
@@ -1403,7 +1440,7 @@ function p1BlockInput() {
   p1.reachT = Math.max(p1.reachT, 0.3);
 }
 
-// CTRL / SHIFT: palomita (dive): deslizamiento rápido para salvar balones lejanos.
+// C / CTRL: palomita (dive): deslizamiento rápido para salvar balones lejanos.
 function p1DashInput() {
   if (mode !== 'game' || rally.phase !== 'live' || p1.dashCd > 0 || p1.dashT > 0) return;
   // Dirección: la entrada actual o, si no hay, hacia donde caerá el balón
@@ -1462,6 +1499,22 @@ function touchFault(who) {
   if (who === 'p1') scorePoint('bot', 'fourth'); else scorePoint('p1', 'fourth');
 }
 
+// Habilidad (F): cada toque llena la barra; cuando está llena, F la activa
+function gainAbility() {
+  if (ability.active > 0 || ability.charge >= 1) return;
+  ability.charge = Math.min(1, ability.charge + 1 / ABILITY_TOUCHES);
+  if (ability.charge >= 1) showToast('⚡ ¡HABILIDAD LISTA! PULSA F ⚡', 'ultra', 0.9);
+}
+function p1AbilityInput() {
+  if (mode !== 'game' || spinOpen || rally.phase === 'dead') return;
+  if (ability.charge < 1 || ability.active > 0) return;
+  ability.charge = 0; ability.active = ABILITY_TIME;
+  spawnFlash(V3(p1.x, p1.y + 1.2, p1.z), 0xffd23d, 2.4, 0.35);
+  burst(p1.x, p1.y + 1.2, p1.z, [0xffd23d, 0xff4da6, 0x7a35ff, 0xffffff], 30, 6, { life: 0.6, size: 0.12, grav: 3 });
+  shake(0.22, 0.3); zoomKick = 0.9;
+  showToast('⚡ ¡HABILIDAD! ⚡', 'ultra', 0.9);
+}
+
 /* ----- 23. Golpes del Jugador 1 ----- */
 // Objetivo en la cancha rival: la mira del ratón si está dentro; si no, hacia donde te mueves
 function attackTargetP1(from, minZ, maxZ) {
@@ -1486,6 +1539,7 @@ function doP1Bump(isDive) {
   ball.spin.set(rand(-1.5, 1.5), rand(-2.5, 2.5), rand(-1, 1));
   p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.2; p1.buffer = null;
   possession.p1++;
+  gainAbility();
   lastHitter = 'p1'; lastHitKind = 'bump';
   burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 12, 3.4, { life: 0.35, size: 0.09, grav: 3 });
   spawnFlash(from, curStyle.color, 1.1, 0.2);
@@ -1504,6 +1558,7 @@ function doP1Set() {
   ball.spin.set(rand(-1, 1), rand(-1.5, 1.5), rand(-0.5, 0.5));
   p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.22; p1.buffer = null;
   possession.p1++;
+  gainAbility();
   lastHitter = 'p1'; lastHitKind = 'set';
   burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 12, 3.2, { life: 0.35, size: 0.09, grav: 3 });
   spawnFlash(from, curStyle.color, 1.15, 0.2);
@@ -1521,6 +1576,7 @@ function doP1FreeBall() {
   ball.spin.set(rand(-1, 1), rand(-2, 2), rand(-1, 1));
   p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.25; p1.buffer = null;
   possession.p1++;
+  gainAbility();
   lastHitter = 'p1'; lastHitKind = 'over';
   burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 12, 3.4, { life: 0.35, size: 0.09, grav: 3 });
   spawnFlash(from, curStyle.color, 1.2, 0.2);
@@ -1531,13 +1587,19 @@ function doP1FreeBall() {
 function doP1Spike() {
   const from = ball.pos.clone();
   const target = attackTargetP1(from, -8.6, -1.3);
-  const vel = spikeVelocity(from, target, curStats.spikeSpeed, -1);
+  const boost = ability.active > 0 ? 1.3 : 1;              // habilidad (F) activa: remate 30% más rápido
+  const vel = spikeVelocity(from, target, curStats.spikeSpeed * boost, -1);
   ball.vel.copy(vel);
   ball.spin.set(rand(-3, 3), 0, rand(-3, 3));
   p1.action = 'spike'; p1.actionT = 0.34; p1.hitCd = 0.22; p1.buffer = null;
   possession.p1++;
+  gainAbility();
   lastHitter = 'p1'; lastHitKind = 'spike';
   onSpikeFx(p1, from, 'p1');
+  if (boost > 1) {
+    burst(from.x, from.y, from.z, [0xffd23d, 0xff4da6, 0xffffff], 22, 6.5, { life: 0.5, size: 0.13, grav: 3 });
+    shake(0.32, 0.3);
+  }
 }
 
 /* ----- 23.b Saque del Jugador 1 (dos clics + golpeo, como Volleyball Legends) ----- */
@@ -1551,12 +1613,13 @@ function serveTargetP1(far) {
 function doP1ServeSpike() {
   const from = ball.pos.clone();
   const target = serveTargetP1(true);
-  const speed = 12.5 + 10.5 * rally.power;               // 12.5 m/s (potencia 0) .. 23 m/s (potencia máxima)
+  const speed = (12.5 + 10.5 * rally.power) * (ability.active > 0 ? 1.18 : 1);   // 12.5 m/s (potencia 0) .. 23 m/s (potencia máxima) · +18% con la habilidad
   ball.vel.copy(spikeVelocity(from, V3(target.x, 0.16, target.z), speed, -1));
   ball.spin.set(rand(-3, 3), 0, rand(-3, 3));
   p1.action = 'spike'; p1.actionT = 0.34; p1.hitCd = 0.25; p1.buffer = null;
   lastHitter = 'p1'; lastHitKind = 'serve';
   possession.p1 = 1; possession.bot = 0;
+  gainAbility();
   rally.phase = 'live'; rally.serveState = 'done'; rally.timer = 0;
   burst(from.x, from.y, from.z, curStyle.trail, 16, 5.5, { life: 0.4, size: 0.12, grav: 4 });
   spawnFlash(from, curStyle.color, 1.5, 0.24);
@@ -1575,6 +1638,7 @@ function doP1ServeBump() {
   p1.action = 'pass'; p1.actionT = 0.3; p1.hitCd = 0.25; p1.buffer = null;
   lastHitter = 'p1'; lastHitKind = 'serve';
   possession.p1 = 1; possession.bot = 0;
+  gainAbility();
   rally.phase = 'live'; rally.serveState = 'done'; rally.timer = 0;
   burst(from.x, from.y, from.z, [curStyle.color, 0xffffff], 14, 3.8, { life: 0.4, size: 0.1, grav: 4 });
   spawnFlash(from, curStyle.color, 1.3, 0.22);
@@ -1585,12 +1649,18 @@ function doP1ServeBump() {
 
 /* ----- 24. Actualización del Jugador 1 (movimiento, salto, dash, golpes) ----- */
 function updateP1(dt) {
-  // Entrada de movimiento WASD / flechas
-  let ix = 0, iz = 0;
-  if (keys['KeyW'] || keys['ArrowUp']) iz -= 1;
-  if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
-  if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
-  if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+  // Entrada de movimiento WASD / flechas (relativa a la pantalla)
+  let rx = 0, rz = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) rz -= 1;
+  if (keys['KeyS'] || keys['ArrowDown']) rz += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) rx -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) rx += 1;
+  let ix = rx, iz = rz;
+  if (camCtl.shiftLock) {
+    // Con Shift Lock: WASD es relativo a la cámara (como en Roblox / Volleyball Legends)
+    const sy = Math.sin(camCtl.yaw), cy = Math.cos(camCtl.yaw);
+    ix = cy * rx + sy * rz; iz = -sy * rx + cy * rz;
+  }
   const l = Math.hypot(ix, iz); if (l > 1) { ix /= l; iz /= l; }
   p1.inX = ix; p1.inZ = iz;
 
@@ -1634,8 +1704,9 @@ function updateP1(dt) {
     else tryP1Hit(p1.buffer.type);
   }
 
-  // Mirada: hacia la red, inclinándose hacia el balón
-  p1.heading = Math.PI - clamp((ball.pos.x - p1.x) * 0.13, -0.6, 0.6);
+  // Mirada: hacia la red, inclinándose hacia el balón. Con Shift Lock, hacia donde apunta la cámara.
+  if (camCtl.shiftLock) p1.heading = Math.atan2(-Math.sin(camCtl.yaw), -Math.cos(camCtl.yaw));
+  else p1.heading = Math.PI - clamp((ball.pos.x - p1.x) * 0.13, -0.6, 0.6);
 }
 
 /* ----- 25. Indicadores 3D de alcance, muro de bloqueo y mira ----- */
@@ -2138,6 +2209,8 @@ function startGame() {
   $('spinOverlay').classList.add('hidden');
   $('hud').classList.remove('hidden');
   hitstopT = 0; shakeT = 0; zoomKick = 0; reachAlpha = 0;
+  ability.charge = 0; ability.active = 0;                 // la habilidad (F) empieza vacía en cada partido
+  if (camCtl.shiftLock) setShiftLock(false, true);
   setupServe('p1');
   updateScoreUI(); updateHudStyle(); updateHudTickets();
   // Quitar el foco del botón: si no, ESPACIO o ENTER vuelven a pulsar "JUGAR"
@@ -2147,6 +2220,7 @@ function startGame() {
 
 function endMatch() {
   mode = 'over';
+  if (camCtl.shiftLock) setShiftLock(false, true);
   const win = score.p1 > score.bot;
   if (win) { save.wins = (save.wins || 0) + 1; save.tickets = (save.tickets || 0) + 3; persist(); }
   $('over-title').textContent = win ? '¡GANASTE EL PARTIDO!' : 'EL BOT GANA EL PARTIDO';
@@ -2161,6 +2235,7 @@ function endMatch() {
 
 function goMenu() {
   mode = 'menu'; spinOpen = false;
+  if (camCtl.shiftLock) setShiftLock(false, true);
   $('gameover').classList.add('hidden'); $('spinOverlay').classList.add('hidden'); $('hud').classList.add('hidden');
   $('menu').classList.remove('hidden');
   resetForMenu(); updateMenuEquipped(); updateStyleCards(); updateHudTickets(); updateServeUI();
@@ -2183,42 +2258,43 @@ function updateServeDot() {
   $('srv-p1').classList.toggle('on', serving && rally.server === 'p1');
   $('srv-bot').classList.toggle('on', serving && rally.server === 'bot');
 }
+// Caché del HUD: solo se escribe en el DOM cuando un valor cambia (menos trabajo por fotograma = menos lag)
+const _hui = { serveShow: null, title: '', hint: '', clip: '', pips: '' };
 // Panel de saque: título, barra de potencia (verde → amarillo → naranja → morado) y ayuda
 function updateServeUI() {
   const ui = $('serve-ui'); if (!ui) return;
   const show = mode === 'game' && !spinOpen && rally.phase === 'serve';
-  ui.classList.toggle('hidden', !show);
+  if (show !== _hui.serveShow) { _hui.serveShow = show; ui.classList.toggle('hidden', !show); }
   if (!show) return;
-  const fill = $('serve-fill'), title = $('serve-title'), hint = $('serve-hint');
+  let title, hint, clip;
   if (rally.server === 'p1') {
     const pct = Math.round(rally.power * 100);
+    const bar = 'inset(0 ' + ((1 - rally.power) * 100).toFixed(0) + '% 0 0)';
     if (rally.serveState === 'wait') {
-      title.textContent = 'TU SAQUE';
-      hint.textContent = 'Clic izquierdo para iniciar el saque';
-      fill.style.clipPath = 'inset(0 100% 0 0)';
+      title = 'TU SAQUE'; hint = 'Clic izquierdo para iniciar el saque'; clip = 'inset(0 100% 0 0)';
     } else if (rally.serveState === 'power') {
-      title.textContent = 'POTENCIA: ' + pct + '%';
-      hint.textContent = 'Clic izquierdo para fijar la potencia y lanzar el balón';
-      fill.style.clipPath = 'inset(0 ' + ((1 - rally.power) * 100).toFixed(1) + '% 0 0)';
+      title = 'POTENCIA: ' + pct + '%'; hint = 'Clic izquierdo para fijar la potencia y lanzar el balón'; clip = bar;
     } else {
-      title.textContent = '¡GOLPEA!  (' + pct + '%)';
-      hint.textContent = 'Salta (ESPACIO) y clic izquierdo en el aire para rematar · o deja caer y clic en el suelo para volear';
-      fill.style.clipPath = 'inset(0 ' + ((1 - rally.power) * 100).toFixed(1) + '% 0 0)';
+      title = '¡GOLPEA!  (' + pct + '%)';
+      hint = 'Salta (ESPACIO) y clic izquierdo en el aire para rematar · o deja caer y clic en el suelo para volear'; clip = bar;
     }
   } else {
-    title.textContent = rally.serveState === 'wait' ? 'SAQUE DEL BOT' : '¡SAQUE DEL BOT!';
-    hint.textContent = 'Colócate y prepárate para recibir';
-    fill.style.clipPath = 'inset(0 100% 0 0)';
+    title = rally.serveState === 'wait' ? 'SAQUE DEL BOT' : '¡SAQUE DEL BOT!';
+    hint = 'Colócate y prepárate para recibir'; clip = 'inset(0 100% 0 0)';
   }
+  if (title !== _hui.title) { _hui.title = title; $('serve-title').textContent = title; }
+  if (hint !== _hui.hint) { _hui.hint = hint; $('serve-hint').textContent = hint; }
+  if (clip !== _hui.clip) { _hui.clip = clip; $('serve-fill').style.clipPath = clip; }
 }
 // Pips de toques del jugador en la posesión actual (máximo 3)
 function updateTouchUI() {
-  const el = $('touch-pips'); if (!el) return;
   const n = Math.min(3, possession.p1);
   const txt = '●●●'.slice(0, n) + '○○○'.slice(0, 3 - n);
-  if (el.textContent !== txt) el.textContent = txt;
-  const col = n >= 3 ? '#ff6a6a' : n === 2 ? '#ffe27a' : '#7dffb2';
-  if (el.style.color !== col) el.style.color = col;
+  if (txt === _hui.pips) return;
+  _hui.pips = txt;
+  const el = $('touch-pips');
+  el.textContent = txt;
+  el.style.color = n >= 3 ? '#ff6a6a' : n === 2 ? '#ffe27a' : '#7dffb2';
 }
 function updateHudStyle() {
   $('hud-style-dot').style.color = curStyle.css;
@@ -2381,6 +2457,41 @@ const camLook = new THREE.Vector3(0, 1.8, 2);
 const _shakeOff = new THREE.Vector3();
 let menuAngle = 0.7;
 
+// --- Shift Lock (tecla Shift, como en Volleyball Legends / Roblox) ---
+// Bloquea la cámara alrededor de P1: el ratón la gira 360° para ver toda la cancha,
+// la rueda hace zoom, P1 mira hacia donde apunta la cámara y WASD se mueve relativo a ella.
+const camCtl = { shiftLock: false, yaw: 0, pitch: 0.14, dist: 8.6, steerX: 0, steerY: 0, wasLocked: false };
+const _slFocus = new THREE.Vector3(), _slPos = new THREE.Vector3(), _slLook = new THREE.Vector3();
+function setShiftLock(on, silent) {
+  if (on === camCtl.shiftLock) return;
+  camCtl.shiftLock = on; camCtl.wasLocked = false;
+  camCtl.steerX = 0; camCtl.steerY = 0;
+  if (on) {
+    camCtl.yaw = 0; camCtl.pitch = 0.14; camCtl.dist = 8.6;
+    // Intentar bloquear el puntero para que el ratón gire la cámara sin salir de la ventana
+    try {
+      if (canvas.requestPointerLock) {
+        const r = canvas.requestPointerLock();
+        if (r && r.catch) r.catch(() => {});
+      }
+    } catch (e) { /* si falla, se gira con el ratón en los bordes de la pantalla */ }
+  } else if (document.pointerLockElement === canvas && document.exitPointerLock) {
+    document.exitPointerLock();
+  }
+  $('crosshair').classList.toggle('hidden', !on);
+  $('shiftlock-chip').classList.toggle('hidden', !on);
+  if (!silent) showToast(on ? '🔒 SHIFT LOCK' : 'SHIFT LOCK OFF', 'plain', 0.6);
+}
+function toggleShiftLock() {
+  if (mode !== 'game' || spinOpen) return;
+  setShiftLock(!camCtl.shiftLock);
+}
+// Si el navegador quita el bloqueo del puntero (Esc), también se sale del Shift Lock
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement === canvas) camCtl.wasLocked = true;
+  else if (camCtl.shiftLock && camCtl.wasLocked) setShiftLock(false);
+});
+
 function updateCamera(realDt) {
   if (mode !== 'game') {
     // Cámara cinematográfica orbitando la cancha (menú, ruleta y fin del set)
@@ -2392,6 +2503,39 @@ function updateCamera(realDt) {
     camera.lookAt(camLook);
     const f = damp(camera.fov, 55, 3, realDt);
     if (Math.abs(f - camera.fov) > 0.001) { camera.fov = f; camera.updateProjectionMatrix(); }
+    return;
+  }
+
+  // --- Shift Lock: cámara orbital controlada con el ratón alrededor de P1 ---
+  zoomKick = Math.max(0, zoomKick - realDt * 2.2);
+  if (camCtl.shiftLock) {
+    const locked = document.pointerLockElement === canvas;
+    if (!locked) { camCtl.yaw -= camCtl.steerX * 2.4 * realDt; camCtl.pitch += camCtl.steerY * 1.7 * realDt; }
+    camCtl.pitch = clamp(camCtl.pitch, -0.38, 1.2);
+    const cp = Math.cos(camCtl.pitch), sp = Math.sin(camCtl.pitch);
+    // Dirección de la mirada (la del centro de la pantalla, donde está la mirilla)
+    const dirX = -Math.sin(camCtl.yaw) * cp, dirY = -sp, dirZ = -Math.cos(camCtl.yaw) * cp;
+    _slFocus.set(p1.x * 0.85 + ball.pos.x * 0.15, p1.y * 0.5 + 1.55, p1.z * 0.85 + ball.pos.z * 0.15);
+    _slPos.set(
+      _slFocus.x - dirX * camCtl.dist,
+      Math.max(0.45, _slFocus.y - dirY * camCtl.dist),
+      _slFocus.z - dirZ * camCtl.dist
+    );
+    _slLook.set(_slFocus.x + dirX * 12, _slFocus.y + dirY * 12, _slFocus.z + dirZ * 12);
+    const k2 = 1 - Math.exp(-16 * realDt);
+    camPos.x += (_slPos.x - camPos.x) * k2; camPos.y += (_slPos.y - camPos.y) * k2; camPos.z += (_slPos.z - camPos.z) * k2;
+    camLook.x += (_slLook.x - camLook.x) * k2; camLook.y += (_slLook.y - camLook.y) * k2; camLook.z += (_slLook.z - camLook.z) * k2;
+    _shakeOff.set(0, 0, 0);
+    if (shakeT > 0) {
+      shakeT = Math.max(0, shakeT - realDt);
+      const kk = shakeT / shakeDur, m = shakeMag * kk * kk;
+      _shakeOff.set(rand(-1, 1) * m, rand(-1, 1) * m * 0.8, rand(-0.5, 0.5) * m);
+    }
+    camera.position.set(camPos.x + _shakeOff.x, camPos.y + _shakeOff.y, camPos.z + _shakeOff.z);
+    camera.lookAt(camLook);
+    camera.rotation.z += _shakeOff.x * 0.05;
+    const fs = damp(camera.fov, 62 - zoomKick * 6, 8, realDt);
+    if (Math.abs(fs - camera.fov) > 0.01) { camera.fov = fs; camera.updateProjectionMatrix(); }
     return;
   }
 
@@ -2410,7 +2554,6 @@ function updateCamera(realDt) {
   camLook.x += (lx - camLook.x) * kl; camLook.y += (ly - camLook.y) * kl; camLook.z += (lz - camLook.z) * kl;
 
   // Zoom dinámico: se acerca en remates / alcance / bloqueo y se aleja algo en el saque
-  zoomKick = Math.max(0, zoomKick - realDt * 2.2);
   let fovTarget = 52 - zoomKick * 6;
   if (p1.action === 'spike' || (!p1.grounded && p1.reachT > 0)) fovTarget = 45;
   else if (p1.blocking) fovTarget = 49;
@@ -2433,7 +2576,10 @@ function updateCamera(realDt) {
 
 /* ----- 40. Mira: rayo desde la cámara hasta el suelo de la cancha rival ----- */
 function updateAim() {
-  if (!pointerMoved) { mouseAim.valid = false; return; }
+  // Con Shift Lock se apunta con la mirilla del centro de la pantalla (como Volleyball Legends)
+  const useCenter = camCtl.shiftLock;
+  if (useCenter) pointerNdc.set(0, 0);
+  else if (!pointerMoved) { mouseAim.valid = false; return; }
   raycaster.setFromCamera(pointerNdc, camera);
   const o = raycaster.ray.origin, d = raycaster.ray.direction;
   if (Math.abs(d.y) < 1e-4) { mouseAim.valid = false; return; }
@@ -2451,8 +2597,19 @@ function updateAim() {
 function updateHudDash() {
   const pct = p1.dashCd > 0 ? 1 - p1.dashCd / DASH_CD : 1;
   const fill = $('dash-fill');
-  fill.style.width = (clamp(pct, 0, 1) * 100).toFixed(1) + '%';
-  fill.classList.toggle('cooling', pct < 1);
+  const w = Math.round(clamp(pct, 0, 1) * 100);
+  if (w !== updateHudDash.last) { updateHudDash.last = w; fill.style.width = w + '%'; }   // solo escribe en el DOM si cambia
+  const cooling = pct < 1;
+  if (cooling !== updateHudDash.cooling) { updateHudDash.cooling = cooling; fill.classList.toggle('cooling', cooling); }
+}
+// Barra de la habilidad (F): se llena con los toques; parpadea cuando está lista
+function updateHudAbility() {
+  const fill = $('abil-fill');
+  const pct = ability.active > 0 ? ability.active / ABILITY_TIME : ability.charge;
+  const w = Math.round(clamp(pct, 0, 1) * 100);
+  if (w !== updateHudAbility.last) { updateHudAbility.last = w; fill.style.width = w + '%'; }
+  const ready = ability.charge >= 1 && ability.active <= 0;
+  if (ready !== updateHudAbility.ready) { updateHudAbility.ready = ready; fill.classList.toggle('ready', ready); }
 }
 
 /* ----- 42. Actualización de la partida ----- */
@@ -2515,12 +2672,14 @@ function updateGame(dt, realDt) {
       }
     }
   }
+  if (ability.active > 0) ability.active = Math.max(0, ability.active - dt);   // cuenta atrás de la habilidad (F)
   updateAvatar(p1, dt);
   updateAvatar(bot, dt);
   updateReachFx(realDt);
   updateAuras(dt);
   updateLandingMarker(dt);
   updateHudDash();
+  updateHudAbility();
   updateServeUI();
   updateTouchUI();
 }
@@ -2560,11 +2719,18 @@ function updateIdle(dt) {
 
 /* ----- 44. Bucle principal ----- */
 let lastT = performance.now();
+let perfAcc = 0, perfN = 0;                      // calidad adaptativa (anti-lag)
 function frame(now) {
   requestAnimationFrame(frame);
   perfNow = now;
   const realDt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
   lastT = now;
+  // Si la máquina va lenta (más de ~27 ms por fotograma de media), baja la resolución de render
+  perfAcc += realDt; perfN++;
+  if (perfN >= 75) {
+    const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
+    if (avg > 0.027 && renderPR > 0.8) applyPixelRatio(renderPR - 0.2);
+  }
 
   if (mode === 'game' && !spinOpen) {
     const slow = hitstopT > 0;
@@ -2609,12 +2775,17 @@ window.addEventListener('keydown', (e) => {
     case 'Space': p1JumpInput(); break;
     case 'KeyJ': case 'KeyK': p1PrimaryInput(); break;          // voleo (suelo) / remate (aire)
     case 'KeyQ': p1QInput(); break;                             // colocación (suelo) / bloqueo (aire)
+    case 'KeyC': case 'ControlLeft': case 'ControlRight': p1DashInput(); break;   // palomita (dive)
+    case 'KeyF': p1AbilityInput(); break;                       // habilidad (cuando la barra está llena)
+    case 'ShiftLeft': case 'ShiftRight': toggleShiftLock(); break;                 // Shift Lock: cámara libre con el ratón
     case 'KeyL': case 'KeyE': p1BlockInput(); break;            // salto de bloqueo rápido
-    case 'ControlLeft': case 'ControlRight': case 'ShiftLeft': case 'ShiftRight': p1DashInput(); break;   // palomita (dive)
   }
 });
 window.addEventListener('keyup', (e) => { keys[keyCodeOf(e)] = false; });
-window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+window.addEventListener('blur', () => {
+  for (const k in keys) keys[k] = false;
+  camCtl.steerX = 0; camCtl.steerY = 0;
+});
 
 /* ----- 46. Entradas: ratón sobre el lienzo ----- */
 // Bloquea el menú contextual del clic derecho en el lienzo
@@ -2626,10 +2797,30 @@ canvas.addEventListener('mousedown', (e) => {
   else if (e.button === 2) p1BlockInput();     // clic derecho (extra): salto de bloqueo / salto
 });
 window.addEventListener('mousemove', (e) => {
+  pointerMoved = true;
+  if (mode === 'game' && camCtl.shiftLock) {
+    if (document.pointerLockElement === canvas) {
+      // Ratón bloqueado: el movimiento relativo gira la cámara 360° alrededor de P1
+      camCtl.yaw -= (e.movementX || 0) * 0.0026;
+      camCtl.pitch += (e.movementY || 0) * 0.0022;
+    } else {
+      // Sin bloqueo de puntero: el ratón cerca de los bordes gira la cámara
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      camCtl.steerX = Math.abs(nx) > 0.12 ? Math.sign(nx) * Math.min(1, (Math.abs(nx) - 0.12) / 0.55) : 0;
+      camCtl.steerY = Math.abs(ny) > 0.12 ? Math.sign(ny) * Math.min(1, (Math.abs(ny) - 0.12) / 0.55) : 0;
+    }
+    return;
+  }
   pointerNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointerNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
-  pointerMoved = true;
 });
+// Rueda del ratón: zoom de la cámara (con Shift Lock puedes alejarla para ver toda la cancha)
+canvas.addEventListener('wheel', (e) => {
+  if (mode !== 'game' || spinOpen) return;
+  e.preventDefault();
+  camCtl.dist = clamp(camCtl.dist + Math.sign(e.deltaY) * 1.4, 4.0, 22.0);
+}, { passive: false });
 
 /* ----- 47. Botones de la interfaz ----- */
 $('btn-play').addEventListener('click', startGame);
@@ -2644,7 +2835,7 @@ $('btn-menu').addEventListener('click', goMenu);
 /* ----- 48. Ajuste automático al redimensionar la ventana ----- */
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(renderPR);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
