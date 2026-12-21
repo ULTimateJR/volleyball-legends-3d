@@ -261,7 +261,7 @@
 
   <!-- Mirilla del Shift Lock (se muestra solo cuando el Shift Lock está activo) -->
   <div id="crosshair" class="hidden"><i class="ch-h"></i><i class="ch-v"></i><i class="ch-d"></i></div>
-  <div id="shiftlock-chip" class="hidden">🔒 SHIFT LOCK · SHIFT para salir</div>
+  <div id="shiftlock-chip" class="hidden">🔒 SHIFT LOCK · SHIFT o Esc para salir</div>
 
   <!-- Avisos grandes (¡PUNTO!, ¡REMATE!, etc.) y destello de pantalla -->
   <div id="toast"></div>
@@ -2530,12 +2530,30 @@ let menuAngle = 0.7;
 // la rueda hace zoom, P1 mira hacia donde apunta la cámara y WASD se mueve relativo a ella.
 const camCtl = { shiftLock: false, yaw: 0, pitch: 0.15, dist: 10.5, steerX: 0, steerY: 0, wasLocked: false };
 const _slFocus = new THREE.Vector3(), _slPos = new THREE.Vector3(), _slLook = new THREE.Vector3();
-// Pide al navegador bloquear el cursor en el centro (como Roblox). Si lo niega, el ratón sigue girando la cámara en modo relativo.
-function lockPointer() {
-  if (document.pointerLockElement === canvas) return;
+// Atrapa el cursor en el centro de la ventana (igual que Roblox): el ratón queda bloqueado y no puede salir de la ventana.
+// El navegador solo lo permite tras un clic o una tecla; si lo rechaza, se reintenta con el siguiente clic o tecla.
+let _lastLockTry = 0;
+function lockPointer(force) {
+  if (!camCtl.shiftLock || document.pointerLockElement === canvas) return;
+  const now = performance.now();
+  if (!force && now - _lastLockTry < 700) return;              // no repetir la petición más de una vez cada 0,7 s
+  _lastLockTry = now;
+  if (!canvas.requestPointerLock) return;
+  // Si el navegador no devuelve promesa, se pide normal; si devuelve promesa y falla, se reintenta sin opciones
+  const plain = () => { try { const q = canvas.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch (e) { /* nada */ } };
   try {
-    if (canvas.requestPointerLock) { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); }
-  } catch (e) { /* nada */ }
+    // En Chrome se pide el movimiento "crudo" del ratón (sin aceleración, como Roblox)
+    let p;
+    try { p = canvas.requestPointerLock({ unadjustedMovement: true }); } catch (e1) { p = undefined; plain(); return; }
+    if (p && p.catch) p.catch(() => { if (camCtl.shiftLock && document.pointerLockElement !== canvas) plain(); });
+  } catch (e) { plain(); }
+}
+// Texto del aviso: dice si el ratón ya está atrapado o si falta un clic para atraparlo
+function updateShiftChip() {
+  if (!camCtl.shiftLock) return;
+  $('shiftlock-chip').textContent = document.pointerLockElement === canvas
+    ? '🔒 SHIFT LOCK · ratón atrapado · SHIFT o Esc para salir'
+    : '🔒 SHIFT LOCK · haz clic para atrapar el ratón · SHIFT para salir';
 }
 function setShiftLock(on, silent) {
   if (on === camCtl.shiftLock) return;
@@ -2543,7 +2561,7 @@ function setShiftLock(on, silent) {
   camCtl.steerX = 0; camCtl.steerY = 0;
   if (on) {
     camCtl.yaw = 0; camCtl.pitch = 0.15; camCtl.dist = 10.5;   // como Roblox: detrás y sobre el hombro derecho
-    lockPointer();                                             // cursor bloqueado en el centro (como Roblox)
+    lockPointer(true);                                         // cursor atrapado en el centro (como Roblox)
   } else {
     if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
     p1.avatar.root.visible = true;                             // volver a mostrar al jugador si estaba en 1ª persona
@@ -2552,6 +2570,7 @@ function setShiftLock(on, silent) {
   $('crosshair').classList.toggle('hidden', !on);
   $('shiftlock-chip').classList.toggle('hidden', !on);
   $('btn-shiftlock').classList.toggle('on', on);
+  updateShiftChip();
   if (!silent) showToast(on ? '🔒 SHIFT LOCK' : 'SHIFT LOCK OFF', 'plain', 0.6);
 }
 function toggleShiftLock() {
@@ -2562,7 +2581,11 @@ function toggleShiftLock() {
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === canvas) camCtl.wasLocked = true;
   else if (camCtl.shiftLock && camCtl.wasLocked) setShiftLock(false);
+  updateShiftChip();
 });
+document.addEventListener('pointerlockerror', () => { camCtl.wasLocked = false; updateShiftChip(); });
+// Cualquier clic sobre la cancha vuelve a intentar atrapar el ratón mientras el Shift Lock esté activo
+window.addEventListener('pointerdown', (e) => { if (e.target === canvas && mode === 'game' && !spinOpen) lockPointer(); }, true);
 
 function updateCamera(realDt) {
   if (mode !== 'game') {
@@ -2858,6 +2881,8 @@ window.addEventListener('keydown', (e) => {
   keys[code] = true;
   if (spinOpen) { if (code === 'Escape') closeSpins(); return; }
   if (mode !== 'game') return;
+  // Con Shift Lock, cualquier tecla vuelve a intentar atrapar el ratón en el centro si aún no lo está
+  if (camCtl.shiftLock && code !== 'ShiftLeft' && code !== 'ShiftRight' && code !== 'Escape') lockPointer();
   switch (code) {
     case 'Space': p1JumpInput(); break;
     case 'KeyJ': case 'KeyK': p1PrimaryInput(); break;          // voleo (suelo) / remate (aire)
