@@ -381,6 +381,26 @@
     box-shadow:0 28px 80px rgba(0,0,0,.75),0 0 60px rgba(255,140,40,.22),inset 0 1px 0 rgba(255,255,255,.14)}
   .lp-panel::-webkit-scrollbar{width:8px}
   .lp-panel::-webkit-scrollbar-thumb{background:rgba(255,180,80,.5);border-radius:8px}
+  /* ====== INICIO DE SESIÓN OBLIGATORIO ====== */
+  #authGate{position:absolute;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;
+    background:radial-gradient(ellipse at 50% 35%,rgba(24,32,74,.97),rgba(3,5,16,.99) 80%)}
+  .auth-card{width:min(500px,100%);text-align:center;padding:30px 26px 26px;border-radius:26px;display:flex;flex-direction:column;align-items:center;gap:12px;
+    background:linear-gradient(170deg,rgba(28,34,76,.97),rgba(8,10,26,.98));border:2px solid rgba(255,180,70,.6);
+    box-shadow:0 28px 80px rgba(0,0,0,.75),0 0 60px rgba(255,140,40,.22),inset 0 1px 0 rgba(255,255,255,.14)}
+  .auth-logo{font-size:13px;letter-spacing:3px;font-weight:900;color:#ffd23d;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+  .auth-card h2{margin:0;font-size:clamp(26px,4vw,36px);font-weight:900;font-style:italic;letter-spacing:1.5px;
+    background:linear-gradient(180deg,#fff,#ffe27a 45%,#ff8a2a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.5))}
+  .auth-card p{margin:0;color:#c7d6f5;font-size:14px;line-height:1.5;max-width:420px}
+  #auth-signin{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;text-decoration:none}
+  .auth-msg{min-height:20px;font-size:12.5px;color:#ffd23a;font-weight:700}
+  .auth-note{font-size:11px;color:#8fa1cc}
+  /* Chip de la cuenta en el lobby */
+  #acct-chip{position:absolute;right:16px;top:14px;z-index:12;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:999px;
+    background:rgba(10,14,32,.82);border:2px solid rgba(140,180,255,.4);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  #acct-chip b{font-size:12px;color:#dbe8ff;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #btn-signout{cursor:pointer;border:none;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;
+    color:#fff;background:rgba(255,90,110,.85);font-family:inherit}
+  #btn-signout:hover{background:#ff5a6e}
   #lp-close{transition:transform .15s ease,background .15s ease}
   #lp-close:hover{background:rgba(255,90,60,.35);border-color:#ff9a6a;transform:rotate(90deg)}
   .style-card{box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
@@ -448,6 +468,7 @@
 
   <!-- ================= LOBBY PRINCIPAL (estilo Volleyball Legends) ================= -->
   <div id="menu">
+    <div id="acct-chip" class="hidden"><b id="acct-name">Jugador</b><button id="btn-signout" type="button">Salir</button></div>
     <div id="friends-chip"><span>FRIENDS</span><button type="button" title="Amigos">+</button></div>
     <div id="cur-panels">
       <div class="cur-panel cp-yen"><span class="cp-ico">¥</span><b id="lobby-coins">8.4K</b><span class="cp-plus">+</span></div>
@@ -522,6 +543,18 @@
         <button id="btn-again" class="btn btn-play">↻ Revancha</button>
         <button id="btn-menu" class="btn btn-ghost">Menú principal</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= INICIO DE SESIÓN OBLIGATORIO ================= -->
+  <div id="authGate">
+    <div class="auth-card">
+      <div class="auth-logo">🏐 Volleyball Arcade Legends</div>
+      <h2>INICIA SESIÓN PARA JUGAR</h2>
+      <p>Entra o crea tu cuenta con Freebuff (Google, GitHub o Apple). Solo sirven correos reales. Tu progreso, estilos y yenes se guardan en tu cuenta.</p>
+      <a id="auth-signin" class="btn btn-play hidden" href="/auth/freebuff/signin?returnTo=/">Iniciar sesión / Registrarse</a>
+      <p id="auth-msg" class="auth-msg">Comprobando sesión…</p>
+      <p class="auth-note">Al entrar aceptas que se guarde tu progreso del juego en tu cuenta.</p>
     </div>
   </div>
 </div>
@@ -707,6 +740,7 @@ function loadSave() {
 }
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* nada */ }
+  cloudSaveLater();                              // si hay sesión, sube también el progreso a la cuenta
 }
 
 /* ---------- 4. Renderer, escena, cámara e iluminación ---------- */
@@ -3240,6 +3274,7 @@ function resetForMenu() {
 }
 
 function startGame() {
+  if (!authState.user) return;                   // sin sesión iniciada no se juega
   loadSave();
   applyStyle();
   score = { p1: 0, bot: 0 };
@@ -4137,6 +4172,80 @@ function onResize() {
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
 
+/* ----- 49.b Sesión obligatoria (Sign in with Freebuff) y guardado en la nube ----- */
+// Estado de la sesión: el servidor decide quién eres; el cliente solo muestra la interfaz
+const authState = { user: null, saveTimer: null };
+// Muestra la pantalla de inicio de sesión con un mensaje y, si toca, el botón de entrar
+function authGate(msg, showBtn) {
+  $('authGate').classList.remove('hidden');
+  $('auth-msg').textContent = msg || '';
+  $('auth-signin').classList.toggle('hidden', !showBtn);
+}
+// Limpia y adopta la partida recibida del servidor (mismas reglas que loadSave)
+function applyServerSave(d) {
+  const base = { pity: 0, tickets: 3, spins: 0, wins: 0, coins: 8400, level: 75, owned: { [DEFAULT_STYLE]: true }, equipped: DEFAULT_STYLE, abilOwned: { [DEFAULT_ABILITY]: true }, abilEquipped: DEFAULT_ABILITY, abilPity: 0 };
+  save = Object.assign(base, d || {});
+  save.owned = Object.assign({ [DEFAULT_STYLE]: true }, (d && d.owned) || {});
+  save.abilOwned = Object.assign({ [DEFAULT_ABILITY]: true }, (d && d.abilOwned) || {});
+  if (!STYLES[save.equipped] || !save.owned[save.equipped]) save.equipped = DEFAULT_STYLE;
+  if (!ABILITIES[save.abilEquipped] || !save.abilOwned[save.abilEquipped]) save.abilEquipped = DEFAULT_ABILITY;
+  save.pity = clamp(Number(save.pity) || 0, 0, PITY_MAX - 1);
+  save.abilPity = clamp(Number(save.abilPity) || 0, 0, ABILITY_PITY_MAX - 1);
+  save.tickets = Math.max(0, Number(save.tickets) || 0);
+}
+// Refresca toda la interfaz después de cambiar la partida guardada
+function refreshAfterSaveChange() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* nada */ }
+  applyStyle(); updateAbilityHud(); updateMenuEquipped(); updateStyleCards(); updateHudTickets(); updateServeUI();
+}
+// Sube la partida a la cuenta (con un pequeño retraso para no enviar en cada cambio)
+function cloudSaveLater() {
+  if (!authState.user) return;
+  clearTimeout(authState.saveTimer);
+  authState.saveTimer = setTimeout(() => { authState.saveTimer = null; cloudSaveNow(); }, 900);
+}
+async function cloudSaveNow() {
+  if (!authState.user) return;
+  try {
+    await fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ save: save }) });
+  } catch (e) { /* el próximo guardado lo reintenta */ }
+}
+// Comprueba la sesión con el servidor y carga la partida de la cuenta
+async function initAuth() {
+  let data = null, ok = false;
+  try {
+    const r = await fetch('/auth/freebuff/session', { cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (r.ok) { data = await r.json(); ok = true; }
+  } catch (e) { ok = false; }
+  if (!ok) { authGate('No se pudo comprobar la sesión. Abre el juego desde su dirección web (no como archivo local).', false); return; }
+  authState.user = data && data.user ? data.user : null;
+  if (!authState.user) { authGate('', true); return; }          // sin sesión: solo se ve la pantalla de entrar
+  $('authGate').classList.add('hidden');
+  $('acct-chip').classList.remove('hidden');
+  $('acct-name').textContent = authState.user.name || authState.user.email || 'Jugador';
+  try {
+    const r = await fetch('/api/save', { cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.save) { applyServerSave(d.save); refreshAfterSaveChange(); }   // cuenta con partida: manda la nube
+      else await cloudSaveNow();                                               // cuenta nueva: sube la partida local
+    }
+  } catch (e) { /* se sigue con la partida local */ }
+}
+// Al cerrar o cambiar de pestaña, envía el guardado que quede pendiente
+window.addEventListener('pagehide', () => {
+  if (!authState.user || !authState.saveTimer) return;
+  clearTimeout(authState.saveTimer); authState.saveTimer = null;
+  try { fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ save: save }), keepalive: true }); } catch (e) { /* nada */ }
+});
+// Cerrar sesión: se borra la copia local y se envía el formulario POST de salida
+$('btn-signout').addEventListener('click', () => {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nada */ }
+  const f = document.createElement('form');
+  f.method = 'POST'; f.action = '/auth/freebuff/signout';
+  document.body.appendChild(f); f.submit();
+});
+
 /* ----- 49. Arranque ----- */
 loadSave();
 applyStyle();
@@ -4146,6 +4255,7 @@ applySceneForMode('menu');
 onResize();
 updateScoreUI();
 updateHudTickets();
+initAuth();                                     // exige sesión iniciada y carga la partida de la cuenta
 requestAnimationFrame(frame);
 </script>
 </body>

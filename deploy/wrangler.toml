@@ -1,0 +1,21 @@
+# Configuración SOLO para probar en local con `wrangler dev` (no se despliega).
+# Usa el client ID de desarrollo y una base de datos D1 local.
+name = "volleyball-legends-local"
+main = "worker.bundle.js"
+no_bundle = true
+compatibility_date = "2026-12-20"
+
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vl-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+FREEBUFF_CLIENT_ID = "3d72681c-d534-4a0e-8692-3aead9a1d8fa"
+FREEBUFF_ISSUER = "https://freebuff.com/oidc"
+APP_ORIGIN = "http://127.0.0.1:8787"

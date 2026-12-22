@@ -7,3 +7,8 @@ site.json
 
 # Salida de publicacion
 /dist/
+
+# Dependencias y copias de compilacion
+node_modules/
+.wrangler/
+deploy/worker.bundle.js
