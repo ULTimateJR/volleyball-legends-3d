@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Volleyball Arcade Legends 3D</title>
 <style>
   /* ====== BASE ====== */
@@ -407,6 +407,93 @@
   .spin-panel{box-shadow:0 28px 80px rgba(0,0,0,.7),0 0 70px rgba(140,70,255,.32),inset 0 1px 0 rgba(255,255,255,.14)}
   .over-panel{box-shadow:0 28px 80px rgba(0,0,0,.7),0 0 60px rgba(70,140,255,.22),inset 0 1px 0 rgba(255,255,255,.12)}
   #scoreboard2{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,120,80,.22))}
+  /* ====== CONTROLES TÁCTILES, MANDO Y MÓVIL EN HORIZONTAL ====== */
+  html,body{overscroll-behavior:none}
+  /* Aviso para girar el teléfono (solo táctil y en vertical) */
+  #rotate-device{display:none;position:absolute;inset:0;z-index:260;background:#050816;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+  body.portrait-touch #rotate-device{display:flex}
+  #rotate-device .rot-ico{font-size:64px;animation:rotPhone 1.6s ease-in-out infinite alternate}
+  @keyframes rotPhone{from{transform:rotate(0deg)}to{transform:rotate(-90deg)}}
+  #rotate-device b{font-size:22px;font-weight:900;font-style:italic;letter-spacing:1px}
+  #rotate-device span{font-size:13px;color:#c7d6f5;max-width:300px;line-height:1.45}
+  /* Joystick y botones en pantalla (solo en partida y en dispositivos táctiles) */
+  #touch-ui{display:none;position:absolute;inset:0;z-index:14;pointer-events:none}
+  body.touch-mode #touch-ui{display:block}
+  #t-stick{position:absolute;left:16px;bottom:16px;width:128px;height:128px;border-radius:50%;pointer-events:auto;touch-action:none;
+    background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.1),rgba(8,12,26,.55) 70%);border:2px solid rgba(255,255,255,.35);
+    box-shadow:0 0 18px rgba(0,0,0,.45),inset 0 0 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+  #t-knob{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#bfe0ff,#2f6bff 75%);border:2px solid rgba(255,255,255,.75);
+    box-shadow:0 0 14px rgba(70,140,255,.8);pointer-events:none;will-change:transform}
+  #t-btns{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,auto);gap:7px;align-items:center;justify-items:center;pointer-events:none}
+  .t-btn{pointer-events:auto;touch-action:none;width:56px;height:56px;border-radius:50%;border:2.5px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;user-select:none;-webkit-user-select:none;cursor:pointer;
+    background:radial-gradient(circle at 50% 30%,rgba(60,74,120,.92),rgba(10,14,30,.92) 75%);box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 12px rgba(0,0,0,.45)}
+  .t-btn span{font-size:20px;line-height:1}
+  .t-btn small{font-size:7px;font-weight:900;letter-spacing:.5px;text-align:center;line-height:1.05}
+  .t-btn.down,.t-btn:active{transform:scale(.92);filter:brightness(1.35)}
+  .t-btn.t-hit{width:72px;height:72px;border-color:#ffd08a;background:radial-gradient(circle at 50% 30%,#ff9a3c,#b8380c 78%);box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 16px rgba(255,120,40,.6)}
+  .t-btn.t-hit span{font-size:26px}
+  .t-btn.t-jump{width:66px;height:66px;border-color:#b6ffd0;background:radial-gradient(circle at 50% 30%,#2fbf6a,#0c4a24 78%);box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 16px rgba(60,220,120,.55)}
+  .t-btn.t-abil{border-color:#e0b0ff;background:radial-gradient(circle at 50% 30%,#8a3cff,#2a0a5a 78%)}
+  .t-btn.t-abil.ready{box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 20px rgba(255,210,80,.95);border-color:#ffe27a}
+  /* Ajustes del HUD cuando se juega con táctil */
+  body.touch-mode #move-row{display:none}
+  body.touch-mode #ability-strip{bottom:8px}
+  body.touch-mode #btn-shiftlock{right:10px;top:112px;bottom:auto;width:44px;height:44px;font-size:16px;z-index:16}
+  body.touch-mode #minimap{display:none}
+  body.touch-mode #topbar{display:none}
+  /* Pantallas bajas (teléfono en horizontal): HUD y lobby compactos */
+  @media (max-height:520px){
+    #scoreboard2{height:38px}
+    .sb2-side{font-size:14px;padding:0 14px}
+    .sb2-away{padding-left:22px}
+    .sb2-home{padding-right:22px}
+    .sb2-score{font-size:24px;width:58px}
+    .sb2-sep{font-size:20px;width:18px}
+    #sb2-sub{font-size:10px;padding:1px 12px}
+    #btn-lobby{font-size:10px;padding:6px 10px;top:8px;right:8px}
+    #hud-left{top:40px;left:6px;padding:4px 7px}
+    #hud-right{top:40px;right:6px;padding:4px 7px}
+    .vl-chip-row{font-size:11px}
+    #hud-left .pity-line{font-size:9px}
+    #btn-shiftlock{right:8px;top:86px;bottom:auto;width:38px;height:38px;font-size:14px}
+    body.touch-mode #btn-shiftlock{top:84px}
+    #t-stick{left:12px;bottom:12px;width:108px;height:108px}
+    #t-knob{width:46px;height:46px}
+    #t-btns{right:8px;bottom:8px;gap:5px}
+    .t-btn{width:46px;height:46px}
+    .t-btn span{font-size:16px}
+    .t-btn small{font-size:6px}
+    .t-btn.t-hit{width:60px;height:60px}
+    .t-btn.t-hit span{font-size:22px}
+    .t-btn.t-jump{width:54px;height:54px}
+    #minimap{width:96px;height:56px;right:8px;bottom:8px}
+    #friends-chip{display:none}
+    #cur-panels{top:96px;width:132px;gap:5px}
+    .cur-panel{height:32px;font-size:13px;padding:0 8px}
+    .cp-ico{font-size:14px}.cp-plus{font-size:16px}
+    .cp-lvl b{font-size:11px}.cp-lvl b span{font-size:13px}
+    #lobby-dock{bottom:16px;gap:5px}
+    .dock-btn{width:46px;height:46px;border-radius:11px}
+    .d-ico{font-size:18px}
+    .d-play{width:54px;height:54px}
+    .d-play .d-ico{font-size:26px}
+    .d-lbl{font-size:8px;bottom:-12px}
+    #lobbyPanel{padding:8px}
+    .lp-panel{max-height:96vh;padding:12px 14px 16px}
+    .lp-title{font-size:20px}
+    #style-cards{gap:6px}
+    .style-card{min-height:84px;padding:8px}
+    .style-card .sc-top{font-size:12px}
+    .style-card .sc-desc{font-size:9.5px}
+    #abil-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .abil-card{min-height:74px;padding:8px}
+    .abil-card .sc-top{font-size:12px}
+    .abil-card .sc-desc{font-size:9.5px}
+    .auth-card{padding:18px 18px 16px;gap:8px}
+    #auth-card p{font-size:13px}
+    #rotate-device .rot-ico{font-size:44px}
+  }
 </style>
 </head>
 <body>
@@ -448,6 +535,18 @@
         <div class="mv-tile"><span class="mv-key">Q</span><span class="mv-ico">🏐</span><div class="mv-lbl">SET</div></div>
         <div class="mv-tile"><span class="mv-key">C</span><span class="mv-ico">🤾</span><div class="mv-lbl">DIVE</div><div class="mv-cd"><div id="dash-fill"></div></div></div>
         <div class="mv-tile"><span class="mv-key">L</span><span class="mv-ico">🛡️</span><div class="mv-lbl">STOP</div></div>
+      </div>
+    </div>
+    <!-- Controles táctiles (móvil y tablet): joystick izquierdo + botones de acción -->
+    <div id="touch-ui">
+      <div id="t-stick"><i id="t-knob"></i></div>
+      <div id="t-btns">
+        <button class="t-btn t-hit" type="button" data-act="hit"><span>🏐</span><small>GOLPEAR</small></button>
+        <button class="t-btn t-jump" type="button" data-act="jump"><span>⬆️</span><small>SALTAR</small></button>
+        <button class="t-btn" type="button" data-act="set"><span>🙌</span><small>COLOCAR</small></button>
+        <button class="t-btn" type="button" data-act="dive"><span>🤾</span><small>PALOMITA</small></button>
+        <button class="t-btn" type="button" data-act="block"><span>🛡️</span><small>BLOQUEO</small></button>
+        <button class="t-btn t-abil" type="button" data-act="abil"><span>⚡</span><small>HABILIDAD</small></button>
       </div>
     </div>
     <button id="btn-shiftlock" type="button" title="Shift Lock (Shift): bloquea el ratón en el centro y gira la cámara"><span>🔒</span><small>SHIFT</small></button>
@@ -545,6 +644,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Aviso para girar el teléfono en horizontal -->
+  <div id="rotate-device"><div class="rot-ico">📱</div><b>GIRA EL TELÉFONO</b><span>Pon el móvil en horizontal para jugar. Así la cancha y los controles se ven completos.</span></div>
 
   <!-- ================= INICIO DE SESIÓN OBLIGATORIO ================= -->
   <div id="authGate">
@@ -2710,6 +2812,8 @@ function updateP1(dt) {
   if (keys['KeyS'] || keys['ArrowDown']) rz += 1;
   if (keys['KeyA'] || keys['ArrowLeft']) rx -= 1;
   if (keys['KeyD'] || keys['ArrowRight']) rx += 1;
+  if (touchMove.active) { rx += touchMove.x; rz += touchMove.y; }   // joystick táctil (móvil)
+  if (padMove.x || padMove.y) { rx += padMove.x; rz += padMove.y; }  // stick izquierdo / cruceta del mando
   let ix = rx, iz = rz;
   if (camCtl.shiftLock) {
     // Con Shift Lock: WASD es relativo a la cámara (como en Roblox / Volleyball Legends)
@@ -3852,7 +3956,10 @@ function updateHudAbility() {
   const w = Math.round(clamp(pct, 0, 1) * 100);
   if (w !== updateHudAbility.last) { updateHudAbility.last = w; fill.style.width = w + '%'; }
   const ready = ability.charge >= 1 && ability.active <= 0;
-  if (ready !== updateHudAbility.ready) { updateHudAbility.ready = ready; fill.classList.toggle('ready', ready); }
+  if (ready !== updateHudAbility.ready) {
+    updateHudAbility.ready = ready; fill.classList.toggle('ready', ready);
+    const tb = document.querySelector('.t-btn.t-abil'); if (tb) tb.classList.toggle('ready', ready);   // brilla el botón táctil de habilidad
+  }
   const pctTxt = w + '%';
   if (pctTxt !== updateHudAbility.txt) { updateHudAbility.txt = pctTxt; $('abil-pct').textContent = pctTxt; }
 }
@@ -3999,6 +4106,7 @@ function frame(now) {
     if (avg > 0.027 && renderPR > 0.8) applyPixelRatio(renderPR - 0.2);
   }
 
+  pollGamepad(realDt);                              // mando (Switch, Xbox, PS5...)
   if (mode === 'game' && !spinOpen) {
     const slow = hitstopT > 0;
     const dt = realDt * (slow ? 0.12 : 1);          // cámara lenta (hitstop) del Ultra Secreto
@@ -4124,7 +4232,7 @@ const LOBBY_PANELS = {
   } },
   carrera: { title: 'CARRERA', html: () => '<h3>Nivel ' + (save.level || 75) + '</h3><div class="row"><span>Partidos ganados</span><b>' + (save.wins || 0) + '</b></div><div class="row"><span>Giros realizados</span><b>' + (save.spins || 0) + '</b></div><div class="row"><span>Estilo equipado</span><b>' + STYLES[save.equipped].name + '</b></div>' },
   clan: { title: 'CLAN', html: () => '<h3>Clanes</h3><p>Próximamente: crea tu clan, invita amigos y sube en la tabla de clanes.</p>' },
-  ajustes: { title: 'AJUSTES', html: () => '<h3>Controles</h3><div class="row"><span>Mover</span><b>W A S D</b></div><div class="row"><span>Saltar</span><b>Espacio</b></div><div class="row"><span>Voleo / remate</span><b>Clic izq. · J · K</b></div><div class="row"><span>Colocación / bloqueo</span><b>Q</b></div><div class="row"><span>Palomita</span><b>C · Ctrl</b></div><div class="row"><span>Shift Lock</span><b>Shift o Esc</b></div><div class="row"><span>Zoom en Shift Lock</span><b>Rueda del ratón</b></div><div class="row"><span>Habilidad</span><b>F</b></div><p style="margin-top:10px">En Shift Lock el ratón queda atrapado en el centro y la cámara gira con él, como en Volleyball Legends.</p>' }
+  ajustes: { title: 'AJUSTES', html: () => '<h3>Controles</h3><div class="row"><span>Mover</span><b>W A S D</b></div><div class="row"><span>Saltar</span><b>Espacio</b></div><div class="row"><span>Voleo / remate</span><b>Clic izq. · J · K</b></div><div class="row"><span>Colocación / bloqueo</span><b>Q</b></div><div class="row"><span>Palomita</span><b>C · Ctrl</b></div><div class="row"><span>Shift Lock</span><b>Shift o Esc</b></div><div class="row"><span>Zoom en Shift Lock</span><b>Rueda del ratón</b></div><div class="row"><span>Habilidad</span><b>F</b></div><h3>Móvil (táctil)</h3><div class="row"><span>Mover</span><b>Joystick izquierdo</b></div><div class="row"><span>Golpear / saque</span><b>Botón 🏐</b></div><div class="row"><span>Saltar / colocar / bloqueo</span><b>Botones en pantalla</b></div><div class="row"><span>Palomita / habilidad</span><b>Botones en pantalla</b></div><div class="row"><span>Apuntar o girar cámara</span><b>Arrastra el dedo en la cancha</b></div><h3>Mando (Switch, Xbox, PS5)</h3><div class="row"><span>Mover</span><b>Stick izq. o cruceta</b></div><div class="row"><span>Apuntar / girar cámara</span><b>Stick derecho</b></div><div class="row"><span>Saltar</span><b>A / ✕ (PS)</b></div><div class="row"><span>Golpear / saque</span><b>X / □ (PS)</b></div><div class="row"><span>Colocar</span><b>B / ○ (PS)</b></div><div class="row"><span>Bloqueo</span><b>Y / △ (PS)</b></div><div class="row"><span>Palomita</span><b>RB / R1</b></div><div class="row"><span>Habilidad</span><b>RT / R2</b></div><div class="row"><span>Shift Lock</span><b>LB / L1</b></div><p style="margin-top:10px">En Shift Lock el ratón queda atrapado en el centro y la cámara gira con él, como en Volleyball Legends. En el móvil, juega con el teléfono en horizontal.</p>' }
 };
 function openLobbyPanel(name) {
   const wrap = $('lobbyPanel');
@@ -4171,6 +4279,148 @@ function onResize() {
 }
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
+
+/* ----- 49.a Controles táctiles (móvil) y mando (Switch, Xbox, PS5...) ----- */
+// Estado del joystick táctil y del stick del mando (se lee en updateP1 como si fuera WASD)
+const touchMove = { active: false, id: null, x: 0, y: 0 };
+const padMove = { x: 0, y: 0 };
+let padPrev = [], padOn = false;
+// ¿Es un dispositivo táctil sin ratón (móvil, tablet)? Entonces se muestran los controles en pantalla
+function isTouchUI() {
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) return true;
+  return navigator.maxTouchPoints > 0 && !(window.matchMedia && matchMedia('(any-pointer: fine)').matches);
+}
+// Activa las clases del cuerpo: controles táctiles y aviso de girar el teléfono
+function updateDeviceModes() {
+  const touch = isTouchUI();
+  document.body.classList.toggle('touch-mode', touch);
+  document.body.classList.toggle('portrait-touch', touch && window.innerHeight > window.innerWidth && window.innerWidth < 900);
+}
+updateDeviceModes();
+window.addEventListener('resize', updateDeviceModes);
+window.addEventListener('orientationchange', () => setTimeout(updateDeviceModes, 150));
+
+// --- Joystick táctil (abajo a la izquierda) ---
+const stickEl = $('t-stick'), knobEl = $('t-knob');
+function stickSet(t) {
+  const r = stickEl.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * 0.36;
+  let dx = (t.clientX - cx) / R, dy = (t.clientY - cy) / R;
+  const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+  touchMove.x = dx; touchMove.y = dy;
+  knobEl.style.transform = 'translate(' + (dx * R).toFixed(1) + 'px,' + (dy * R).toFixed(1) + 'px)';
+}
+stickEl.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const t = e.changedTouches[0]; touchMove.active = true; touchMove.id = t.identifier; stickSet(t);
+}, { passive: false });
+stickEl.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  for (const t of e.changedTouches) if (t.identifier === touchMove.id) stickSet(t);
+}, { passive: false });
+function stickEnd(e) {
+  for (const t of e.changedTouches) if (t.identifier === touchMove.id) {
+    touchMove.active = false; touchMove.x = 0; touchMove.y = 0; knobEl.style.transform = 'translate(0,0)';
+  }
+}
+stickEl.addEventListener('touchend', stickEnd);
+stickEl.addEventListener('touchcancel', stickEnd);
+
+// --- Botones táctiles de acción (abajo a la derecha) ---
+const TOUCH_ACTS = { hit: p1PrimaryInput, jump: p1JumpInput, set: p1QInput, dive: p1DashInput, block: p1BlockInput, abil: p1AbilityInput };
+document.querySelectorAll('#t-btns .t-btn').forEach((b) => {
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (mode !== 'game' || spinOpen) return;
+    const f = TOUCH_ACTS[b.dataset.act]; if (f) f();
+    b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 110);
+  });
+});
+
+// --- Arrastrar el dedo sobre la cancha: apunta o gira la cámara (con Shift Lock) ---
+let touchAim = null;
+canvas.addEventListener('touchstart', (e) => {
+  if (mode !== 'game' || spinOpen) return;
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (touchAim) break;
+    touchAim = { id: t.identifier, x: t.clientX, y: t.clientY };
+    if (!camCtl.shiftLock) { pointerNdc.x = (t.clientX / window.innerWidth) * 2 - 1; pointerNdc.y = -(t.clientY / window.innerHeight) * 2 + 1; pointerMoved = true; }
+  }
+}, { passive: false });
+canvas.addEventListener('touchmove', (e) => {
+  if (!touchAim || mode !== 'game') return;
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier !== touchAim.id) continue;
+    const dx = t.clientX - touchAim.x, dy = t.clientY - touchAim.y;
+    touchAim.x = t.clientX; touchAim.y = t.clientY;
+    if (camCtl.shiftLock) {
+      camCtl.yaw -= dx * 0.006; camCtl.pitch = clamp(camCtl.pitch + dy * 0.005, -0.85, 1.25);
+    } else {
+      pointerNdc.x = clamp(pointerNdc.x + dx / window.innerWidth * 2, -0.95, 0.95);
+      pointerNdc.y = clamp(pointerNdc.y - dy / window.innerHeight * 2, -0.9, 0.9);
+      pointerMoved = true;
+    }
+  }
+}, { passive: false });
+function touchAimEnd(e) {
+  for (const t of e.changedTouches) if (touchAim && t.identifier === touchAim.id) touchAim = null;
+}
+canvas.addEventListener('touchend', touchAimEnd);
+canvas.addEventListener('touchcancel', touchAimEnd);
+
+// --- Mando: se lee el estado del gamepad en cada fotograma (mapeo estándar: Xbox, PS5, Switch Pro) ---
+window.addEventListener('gamepadconnected', () => { padPrev = []; padOn = false; });
+function pollGamepad(dt) {
+  if (!navigator.getGamepads) return;
+  let gp = null;
+  try { for (const p of navigator.getGamepads()) { if (p && p.connected) { gp = p; break; } } } catch (e) { return; }
+  if (!gp) { padMove.x = 0; padMove.y = 0; padPrev = []; padOn = false; document.body.classList.remove('pad-mode'); return; }
+  if (!padOn) { padOn = true; padPrev = []; document.body.classList.add('pad-mode'); showToast('🎮 MANDO CONECTADO', 'plain', 1.2); }
+  const raw = [];
+  for (let i = 0; i < gp.buttons.length; i++) raw.push(!!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)));
+  const edge = (i) => !!raw[i] && !padPrev[i];
+  // Stick izquierdo + cruceta: mover (igual que WASD)
+  let ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  if (Math.abs(ax) < 0.2) ax = 0; if (Math.abs(ay) < 0.2) ay = 0;
+  if (raw[14]) ax = -1; if (raw[15]) ax = 1; if (raw[12]) ay = -1; if (raw[13]) ay = 1;
+  padMove.x = ax; padMove.y = ay;
+  // Stick derecho: gira la cámara con Shift Lock o mueve la mira
+  const rsx = Math.abs(gp.axes[2] || 0) < 0.16 ? 0 : (gp.axes[2] || 0);
+  const rsy = Math.abs(gp.axes[3] || 0) < 0.16 ? 0 : (gp.axes[3] || 0);
+  if (mode === 'game' && !spinOpen) {
+    if (camCtl.shiftLock) {
+      camCtl.yaw -= rsx * 2.8 * dt;
+      camCtl.pitch = clamp(camCtl.pitch + rsy * 2.2 * dt, -0.85, 1.25);
+    } else if (rsx || rsy) {
+      pointerNdc.x = clamp(pointerNdc.x + rsx * 1.9 * dt, -0.95, 0.95);
+      pointerNdc.y = clamp(pointerNdc.y - rsy * 1.5 * dt, -0.9, 0.9);
+      pointerMoved = true;
+    }
+  }
+  // Botones: A saltar · X golpear/saque · B colocar · Y bloqueo · RB palomita · RT habilidad · LB Shift Lock
+  if (mode === 'game' && !spinOpen) {
+    if (edge(0)) p1JumpInput();
+    if (edge(2)) p1PrimaryInput();
+    if (edge(1)) p1QInput();
+    if (edge(3)) p1BlockInput();
+    if (edge(5)) p1DashInput();
+    if (edge(7)) p1AbilityInput();
+    if (edge(4)) toggleShiftLock();
+  } else if (mode === 'menu') {
+    if (edge(0)) {
+      if (!$('lobbyPanel').classList.contains('hidden')) closeLobbyPanel();
+      else if (spinOpen) closeSpins();
+      else if (authState.user) startGame();
+    }
+    if (edge(1)) { if (!$('lobbyPanel').classList.contains('hidden')) closeLobbyPanel(); else if (spinOpen) closeSpins(); }
+  } else if (mode === 'over') {
+    if (edge(0)) startGame();
+    if (edge(1)) goMenu();
+  }
+  padPrev = raw;
+}
 
 /* ----- 49.b Sesión obligatoria (Sign in with Freebuff) y guardado en la nube ----- */
 // Estado de la sesión: el servidor decide quién eres; el cliente solo muestra la interfaz
