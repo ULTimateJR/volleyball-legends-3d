@@ -1733,69 +1733,106 @@ function updateFlashes(dt) {
   }
 }
 
-/* ----- 10. Avatares articulados estilo bloque/anime ----- */
-// Devuelve una jerarquía de grupos (cadera, rodilla, hombro, codo, cabeza, pelo...)
+/* ----- 10. Avatares tipo Roblox (bloques rectos, como Volleyball Legends) ----- */
+// Color numérico a texto CSS (#rrggbb) para dibujar las texturas
+function cssHex(n) { return '#' + n.toString(16).padStart(6, '0'); }
+// Cara clásica de Roblox: dos ojos ovalados y una sonrisa, en un lienzo transparente
+function makeRobloxFaceTexture() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#141414';
+  g.beginPath(); g.ellipse(44, 50, 9, 14, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(84, 50, 9, 14, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#141414'; g.lineWidth = 7; g.lineCap = 'round';
+  g.beginPath(); g.arc(64, 62, 25, Math.PI * 0.14, Math.PI * 0.86); g.stroke();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+// Camiseta de voleibol tipo Roblox: color del equipo, bandas laterales, cuello en V y dorsal
+function makeJerseyTexture(primary, secondary, num) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  g.fillStyle = cssHex(primary); g.fillRect(0, 0, 128, 128);
+  g.fillStyle = cssHex(secondary);
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(16, 0); g.quadraticCurveTo(4, 64, 16, 128); g.lineTo(0, 128); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(128, 0); g.lineTo(112, 0); g.quadraticCurveTo(124, 64, 112, 128); g.lineTo(128, 128); g.closePath(); g.fill();
+  // Cuello en V
+  g.beginPath(); g.moveTo(38, 0); g.lineTo(64, 26); g.lineTo(90, 0); g.closePath(); g.fill();
+  g.strokeStyle = cssHex(secondary); g.lineWidth = 4;
+  g.beginPath(); g.moveTo(30, 0); g.lineTo(64, 34); g.lineTo(98, 0); g.stroke();
+  // Dorsal
+  g.font = '900 60px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 7; g.strokeStyle = '#0b1226'; g.strokeText(num, 64, 82);
+  g.fillStyle = '#ffffff'; g.fillText(num, 64, 82);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+// Caja con esquinas redondeadas (cabeza de Roblox): rectángulo redondeado extruido con bisel
+function makeRoundedBoxGeo(w, h, d, r, b) {
+  const sw = w - 2 * b, sh = h - 2 * b, x = -sw / 2, y = -sh / 2;
+  const s = new THREE.Shape();
+  s.moveTo(x + r, y);
+  s.lineTo(x + sw - r, y); s.quadraticCurveTo(x + sw, y, x + sw, y + r);
+  s.lineTo(x + sw, y + sh - r); s.quadraticCurveTo(x + sw, y + sh, x + sw - r, y + sh);
+  s.lineTo(x + r, y + sh); s.quadraticCurveTo(x, y + sh, x, y + sh - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 5 });
+  geo.translate(0, 0, -(d - 2 * b) / 2);
+  return geo;
+}
+// Devuelve una jerarquía de grupos (hombro, codo, cadera, rodilla, cabeza, pelo...) con cuerpo de bloques Roblox
 function createAvatar(c) {
-  const matP = new THREE.MeshStandardMaterial({ color: c.primary, roughness: 0.5, metalness: 0.12 });
-  const matS = new THREE.MeshStandardMaterial({ color: c.secondary, roughness: 0.55, metalness: 0.1 });
-  const matD = new THREE.MeshStandardMaterial({ color: c.dark, roughness: 0.65 });
-  const matSkin = new THREE.MeshStandardMaterial({ color: c.skin, roughness: 0.75 });
-  const matHair = new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.45, emissive: c.hair, emissiveIntensity: 0.12 });
-  const matGlow = new THREE.MeshBasicMaterial({ color: c.glow });
+  // Escala Roblox: 1 stud = 0,42 unidades (piernas 2, torso 2, cabeza 1,2)
+  const matP = new THREE.MeshStandardMaterial({ color: c.primary, roughness: 0.7, metalness: 0 });
+  const matS = new THREE.MeshStandardMaterial({ color: c.secondary, roughness: 0.65, metalness: 0 });
+  const matD = new THREE.MeshStandardMaterial({ color: c.dark, roughness: 0.75, metalness: 0 });
+  const matSkin = new THREE.MeshStandardMaterial({ color: c.skin, roughness: 0.85, metalness: 0 });
+  const matHair = new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.8, metalness: 0 });
 
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
 
-  // Cadera y torso
-  const hips = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.24, 0.3), matD); hips.position.y = 0.94; body.add(hips);
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.34), matP); torso.position.y = 1.37; body.add(torso);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.1, 0.36), matS); stripe.position.y = 1.5; body.add(stripe);
-  const number = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.02), matGlow); number.position.set(0, 1.34, 0.175); body.add(number);
+  // Torso: bloque de 2x2x1 studs con la camiseta dibujada delante y detrás
+  const jerseyMat = new THREE.MeshStandardMaterial({ map: makeJerseyTexture(c.primary, c.secondary, c.num || '1'), roughness: 0.7, metalness: 0 });
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.84, 0.42), [matP, matP, matP, matD, jerseyMat, jerseyMat]);
+  torso.position.y = 1.26; body.add(torso);
 
-  // Cabeza y pelo estilo Roblox (bloques rectos: tupé, flequillo, nuca y patillas)
-  const head = new THREE.Group(); head.position.y = 1.86; body.add(head);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), matSkin); head.add(skull);
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.46), matHair);
-  hairCap.position.y = 0.02; head.add(hairCap);
-  const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.13, 0.44), matHair); hairTop.position.y = 0.17; head.add(hairTop);
-  const hairFront = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.07), matHair); hairFront.position.set(0.02, 0.11, 0.2); hairFront.rotation.z = -0.06; head.add(hairFront);
-  const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.08), matHair); hairBack.position.set(0, 0.02, -0.2); head.add(hairBack);
+  // Cabeza: bloque redondeado de 1,2 studs con la cara clásica de Roblox y pelo de bloques
+  const head = new THREE.Group(); head.position.y = 1.93; body.add(head);
+  const skull = new THREE.Mesh(makeRoundedBoxGeo(0.5, 0.5, 0.5, 0.07, 0.022), matSkin); head.add(skull);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshBasicMaterial({ map: makeRobloxFaceTexture(), transparent: true, depthWrite: false }));
+  face.position.set(0, -0.03, 0.2535); head.add(face);
+  const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.64), matHair); hairTop.position.set(0, 0.27, -0.01); head.add(hairTop);
+  const hairFringe = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.13, 0.1), matHair); hairFringe.position.set(0, 0.2, 0.27); head.add(hairFringe);
+  const hairSwoop = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.17, 0.11), matHair); hairSwoop.position.set(0.14, 0.155, 0.265); hairSwoop.rotation.z = -0.12; head.add(hairSwoop);
+  const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.32, 0.1), matHair); hairBack.position.set(0, 0.05, -0.285); head.add(hairBack);
+  const hairTuft = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.22), matHair); hairTuft.position.set(-0.13, 0.36, 0.07); hairTuft.rotation.y = 0.45; head.add(hairTuft);
   for (const sx of [-1, 1]) {
-    const sb = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.17, 0.3), matHair); sb.position.set(sx * 0.2, 0.05, -0.03); head.add(sb);
-  }
-  // Sonrisa
-  const smile = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.022, 0.02), matD); smile.position.set(0, -0.085, 0.205); head.add(smile);
-  // Ojos
-  for (const sx of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.075, 0.02), matD); eye.position.set(sx * 0.08, 0.02, 0.195); head.add(eye);
-    const shine = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 0.02), matGlow); shine.position.set(sx * 0.08 + 0.012, 0.04, 0.203); head.add(shine);
+    const sb = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.25, 0.58), matHair); sb.position.set(sx * 0.295, 0.09, -0.02); head.add(sb);
   }
 
-  // Brazos: hombro -> brazo -> codo -> antebrazo -> mano
+  // Brazos: bloque de 1x2x1 studs (manga arriba, piel abajo, cinta en la muñeca)
   function makeArm(side) {
-    const shoulder = new THREE.Group(); shoulder.position.set(side * 0.4, 1.6, 0); body.add(shoulder);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.15, 0.24), matS); pad.position.y = 0.02; shoulder.add(pad);
-    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.16), matP); upper.position.y = -0.18; shoulder.add(upper);
-    const elbow = new THREE.Group(); elbow.position.y = -0.36; shoulder.add(elbow);
-    const fore = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.33, 0.14), matSkin); fore.position.y = -0.165; elbow.add(fore);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.07, 0.155), matS); band.position.y = -0.1; elbow.add(band);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.092, 10, 8), matSkin); hand.position.y = -0.36; elbow.add(hand);
+    const shoulder = new THREE.Group(); shoulder.position.set(side * 0.63, 1.68, 0); body.add(shoulder);
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), matP); upper.position.y = -0.21; shoulder.add(upper);
+    const elbow = new THREE.Group(); elbow.position.y = -0.42; shoulder.add(elbow);
+    const fore = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.42, 0.4), matSkin); fore.position.y = -0.21; elbow.add(fore);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.42), matS); band.position.y = -0.33; elbow.add(band);
     return { shoulder, elbow };
   }
-  // Piernas: cadera -> muslo -> rodilla -> espinilla -> zapato
+  // Piernas: bloque de 1x2x1 studs (pantalón corto, piel, calcetín y zapatilla)
   function makeLeg(side) {
-    const hip = new THREE.Group(); hip.position.set(side * 0.17, 0.9, 0); body.add(hip);
-    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.44, 0.22), matD); thigh.position.y = -0.22; hip.add(thigh);
-    const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
-    const shin = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.38, 0.19), matSkin); shin.position.y = -0.19; knee.add(shin);
-    const sock = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.12, 0.205), matS); sock.position.y = -0.3; knee.add(sock);
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.33), matS); shoe.position.set(0, -0.41, 0.055); knee.add(shoe);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.035, 0.34), matGlow); sole.position.set(0, -0.485, 0.055); knee.add(sole);
+    const hip = new THREE.Group(); hip.position.set(side * 0.21, 0.84, 0); body.add(hip);
+    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.42, 0.44), matD); thigh.position.y = -0.21; hip.add(thigh);
+    const knee = new THREE.Group(); knee.position.y = -0.42; hip.add(knee);
+    const shin = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.26, 0.4), matSkin); shin.position.y = -0.13; knee.add(shin);
+    const sock = new THREE.Mesh(new THREE.BoxGeometry(0.41, 0.08, 0.41), matS); sock.position.y = -0.3; knee.add(sock);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.58), matS); shoe.position.set(0, -0.35, 0.06); knee.add(shoe);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.045, 0.6), matD); sole.position.set(0, -0.4, 0.06); knee.add(sole);
     return { hip, knee };
   }
 
   const armL = makeArm(-1), armR = makeArm(1), legL = makeLeg(-1), legR = makeLeg(1);
   root.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  face.castShadow = false;                                    // la cara es un plano: no proyecta sombra
   return { root, body, head, armL, armR, legL, legR };
 }
 
@@ -1918,8 +1955,8 @@ function updateLandingMarker(dt) {
 }
 
 /* ----- 13. Jugadores (P1 azul y Bot rojo) ----- */
-const P1_PALETTE = { primary: 0x1f6bff, secondary: 0x9fe3ff, dark: 0x14224a, skin: 0xffd9bf, hair: 0x1b2f8a, glow: 0x9fe8ff };
-const BOT_PALETTE = { primary: 0xe2263c, secondary: 0xffc36b, dark: 0x3a1220, skin: 0xffd2b0, hair: 0x5a0d16, glow: 0xffb36b };
+const P1_PALETTE = { primary: 0x1f6bff, secondary: 0xf2f6ff, dark: 0x14224a, skin: 0xffd9bf, hair: 0x9a5a2b, glow: 0x9fe8ff, num: '7' };
+const BOT_PALETTE = { primary: 0xd61f36, secondary: 0xfff1e0, dark: 0x3a1220, skin: 0xffd2b0, hair: 0x2a1a14, glow: 0xffb36b, num: '3' };
 
 function createPlayer(id, palette, x, z, limits) {
   const avatar = createAvatar(palette);
