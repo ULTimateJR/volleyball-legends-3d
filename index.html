@@ -494,6 +494,126 @@
     #auth-card p{font-size:13px}
     #rotate-device .rot-ico{font-size:44px}
   }
+  /* ====== MÓVIL: JOYSTICK FLOTANTE, HUD DESPEJADO, RULETAS Y RANURAS ====== */
+  /* Zona del joystick: mitad izquierda de la pantalla. Al tocar ahí, el joystick aparece bajo el dedo. */
+  #t-zone{position:absolute;left:0;bottom:0;width:45%;height:76%;pointer-events:none;touch-action:none}
+  body.touch-mode #t-zone{pointer-events:auto}
+  #t-stick{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:122px;height:122px;z-index:30;opacity:.85;transition:opacity .15s ease}
+  #t-stick.on{opacity:1}
+  #t-stick,#t-zone,#t-btns,.t-btn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* En partida táctil se quita lo que estorba: estilo, boletos, Shift Lock, minimapa, barra de iconos y fila de teclas */
+  body.touch-mode #hud-left,body.touch-mode #hud-right,body.touch-mode #btn-shiftlock,body.touch-mode #minimap,
+  body.touch-mode #topbar,body.touch-mode #move-row,body.touch-mode #friends-chip,body.touch-mode #lobby-right{display:none !important}
+  body.touch-mode #btn-lobby{top:calc(6px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));font-size:9px;padding:6px 9px;border-width:1.5px;letter-spacing:.5px;border-radius:8px}
+  body.touch-mode #serve-ui{top:calc(50px + env(safe-area-inset-top,0px));bottom:auto;width:min(320px,62vw);padding:5px 10px 6px;border-radius:10px}
+  body.touch-mode #serve-title{font-size:11px;margin-bottom:3px;letter-spacing:1.5px}
+  body.touch-mode #serve-bar{height:10px;margin-bottom:3px}
+  body.touch-mode #serve-hint{font-size:9px;line-height:1.25}
+  body.touch-mode #toast{top:34%}
+  body.touch-mode #ability-strip{bottom:calc(6px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 312px)}
+  body.touch-mode #abil-head{padding:3px 8px;font-size:10px;gap:5px;max-width:100%;pointer-events:auto;cursor:pointer}
+  body.touch-mode #abil-head .key{display:none}
+  body.touch-mode .abil-bar{width:54px;height:6px}
+  body.touch-mode #abil-name{max-width:112px;overflow:hidden;text-overflow:ellipsis}
+  body.touch-mode #abil-pct{font-size:10px}
+  body.touch-mode #t-btns{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:5px}
+  body.touch-mode .t-btn{width:50px;height:50px}
+  body.touch-mode .t-btn span{font-size:17px}
+  body.touch-mode .t-btn small{font-size:6px}
+  body.touch-mode .t-btn.t-hit{width:64px;height:64px}
+  body.touch-mode .t-btn.t-hit span{font-size:23px}
+  body.touch-mode .t-btn.t-jump{width:56px;height:56px}
+  /* Tarjeta de resultado de giro: lo que hace, estadísticas y ranura */
+  #spin-result{width:100%}
+  #aspin-result{padding:12px 18px;border-radius:16px;max-width:460px;width:100%;margin:0 auto;animation:pop .35s cubic-bezier(.2,1.7,.4,1)}
+  #areel{position:absolute;left:0;top:0;width:100%;will-change:transform}
+  #areel .reel-item{font-size:17px;gap:6px}
+  .sr-perks{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px}
+  .sr-perk{font-size:10px;font-weight:900;letter-spacing:.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+  .sr-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin-top:8px;text-align:left}
+  .sr-stat{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;letter-spacing:.5px}
+  .sr-stat span{width:66px;color:#cfe0ff;flex:none}
+  .sr-stat .sr-bar{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+  .sr-stat .sr-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff8a2b,#ffe27a)}
+  .sr-stat b{width:22px;text-align:right;flex:none}
+  .sr-slot{margin-top:8px;font-size:11px;font-weight:900;letter-spacing:1px;color:#9dffcf}
+  /* Ranuras (slots) de estilos y habilidades */
+  .slot-wrap{margin:0 auto 10px;max-width:760px;background:rgba(8,14,36,.72);border:1px solid rgba(140,180,255,.3);border-radius:14px;padding:8px 10px}
+  .slot-head{font-size:10px;letter-spacing:2px;font-weight:900;color:#9fb6e6;margin-bottom:6px}
+  .slot-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:stretch}
+  .slot-btn{position:relative;display:flex;align-items:center;gap:5px;min-width:104px;max-width:170px;padding:6px 9px;border-radius:11px;cursor:pointer;background:linear-gradient(165deg,rgba(22,32,66,.92),rgba(8,12,28,.92));border:2px solid rgba(120,150,220,.3);color:#fff;font-family:inherit}
+  .slot-btn i{position:absolute;left:-4px;top:-7px;min-width:17px;height:17px;border-radius:5px;background:#fff;color:#111;font-style:normal;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 3px}
+  .slot-btn span{font-size:16px;line-height:1}
+  .slot-btn b{font-size:10px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot-btn.active{border-color:#ffe27a;box-shadow:0 0 14px rgba(255,210,80,.55)}
+  .slot-btn.empty b{color:#8fa1cc;font-weight:700}
+  .slot-buy{display:flex;align-items:center;gap:4px;padding:6px 9px;border-radius:11px;cursor:pointer;font-family:inherit;font-size:10px;font-weight:900;color:#3a1c00;background:linear-gradient(180deg,#ffd84a,#ff8f1f);border:2px solid rgba(255,255,255,.4)}
+  .slot-buy:disabled{filter:grayscale(.8);opacity:.6;cursor:default}
+  .slot-hint{font-size:10px;color:#8fa1cc;margin-top:5px}
+  #abilSpinOverlay{position:absolute;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;background:radial-gradient(ellipse at 50% 40%,rgba(70,20,90,.55),rgba(3,4,14,.92) 75%)}
+  /* Pantallas bajas (teléfono en horizontal): todo más compacto */
+  @media (max-height:520px){
+    body.touch-mode #t-stick{width:106px;height:106px}
+    body.touch-mode #t-knob{width:42px;height:42px}
+    body.touch-mode #acct-chip{top:6px;right:6px;padding:3px 5px 3px 8px}
+    body.touch-mode #acct-chip b{max-width:100px;font-size:10px}
+    body.touch-mode #btn-signout{padding:3px 7px;font-size:9px}
+    #lobby-dock{bottom:14px;gap:4px}
+    .dock-btn{width:44px;height:44px;border-radius:10px}
+    .d-ico{font-size:17px}
+    .d-play{width:52px;height:52px}
+    .d-play .d-ico{font-size:25px}
+    .d-lbl{font-size:7.5px;bottom:-11px}
+    #cur-panels{top:62px;left:8px;width:116px;gap:4px}
+    .cur-panel{height:28px;font-size:12px;padding:0 6px;gap:5px}
+    .cp-ico{font-size:13px}.cp-plus{font-size:15px}
+    .cp-lvl b{font-size:10px}.cp-lvl b span{font-size:12px}
+    #lobbyPanel{padding:6px}
+    .lp-panel{padding:8px 10px 12px;border-radius:16px;max-height:97vh}
+    .lp-head{margin-bottom:6px}
+    .lp-title{font-size:18px}
+    #lp-close{width:32px;height:32px;font-size:15px}
+    .equipped-banner{padding:4px 10px;font-size:11px;gap:5px}
+    .cards-title{margin-top:4px;font-size:9.5px}
+    #style-cards{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:5px}
+    .style-card{min-height:62px;padding:6px 7px;border-radius:11px}
+    .style-card .sc-top{font-size:11px;gap:4px}
+    .style-card .sc-rar{font-size:8px;margin-top:1px}
+    .style-card .sc-desc{font-size:8.5px;margin-top:3px;line-height:1.2}
+    .style-card .sc-state{font-size:7.5px;padding:2px 4px;right:5px;top:5px}
+    #abil-cards{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:5px}
+    .abil-card{min-height:58px;padding:6px 7px}
+    .abil-card .sc-top{font-size:11px}
+    .abil-card .sc-desc{font-size:8.5px;margin-top:3px;line-height:1.2}
+    .abil-card .sc-state{font-size:7.5px;padding:2px 4px;right:5px;top:5px}
+    .slot-wrap{padding:5px 6px;margin-bottom:6px}
+    .slot-head{font-size:8px;margin-bottom:4px;letter-spacing:1px}
+    .slot-btn{min-width:74px;padding:4px 6px;gap:4px}
+    .slot-btn b{font-size:9px}
+    .slot-btn span{font-size:13px}
+    .slot-hint{font-size:8px;margin-top:3px}
+    .spin-panel{padding:8px 10px 10px;gap:5px;border-radius:18px}
+    .spin-panel h2{font-size:22px}
+    .spin-panel .kicker{display:none}
+    .reel-window{height:88px;width:min(300px,78vw)}
+    .sr-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .odds{font-size:9px}
+    #spin-result,#aspin-result{padding:8px 12px}
+    .sr-name{font-size:21px}
+    .sr-desc{font-size:11px}
+    .sr-perk{font-size:8.5px;padding:1px 6px}
+    .sr-stats{gap:2px 10px;margin-top:5px}
+    .sr-stat{font-size:8.5px;gap:4px}
+    .sr-stat span{width:56px}
+    .sr-stat .sr-bar{height:5px}
+    .sr-slot{font-size:9px;margin-top:5px}
+    .spin-buttons .btn{font-size:12px;padding:8px 14px}
+    .glass.mini{padding:4px 8px;font-size:10px}
+    .over-panel{padding:14px;border-radius:18px}
+    .over-panel h2{font-size:26px}
+    .over-score{font-size:38px;margin:2px 0}
+    #over-sub{font-size:11px;margin:2px 0 8px}
+  }
 </style>
 </head>
 <body>
@@ -539,6 +659,7 @@
     </div>
     <!-- Controles táctiles (móvil y tablet): joystick izquierdo + botones de acción -->
     <div id="touch-ui">
+      <div id="t-zone"></div>
       <div id="t-stick"><i id="t-knob"></i></div>
       <div id="t-btns">
         <button class="t-btn t-hit" type="button" data-act="hit"><span>🏐</span><small>GOLPEAR</small></button>
@@ -594,6 +715,7 @@
     <div class="lp-panel">
       <div class="lp-head"><div class="lp-title" id="lp-title">ESTILOS</div><button id="lp-close" type="button">✕</button></div>
       <div id="panel-styles" class="hidden">
+        <div id="style-slots"></div>
         <div class="equipped-banner" id="menu-equipped"></div>
         <div class="cards-title">COLECCIÓN <small><span id="style-count">1</span>/<span id="style-total">46</span> estilos</small></div>
         <div id="style-cards"></div>
@@ -615,6 +737,7 @@
         <div class="glass mini">Pity ×50 <b id="spin-pity">0/50</b></div>
         <div class="glass mini">Boletos 🎟️ <b id="spin-tickets">3</b></div>
         <div class="glass mini">Giros <b id="spin-count">0</b></div>
+        <div class="glass mini">Ranuras <b id="spin-slots">2/6</b></div>
       </div>
       <div class="reel-window">
         <div id="reel"></div>
@@ -627,6 +750,30 @@
         <button id="btn-spin" class="btn btn-spin">🎰 Girar (1 boleto)</button>
         <button id="btn-spin-free" class="btn btn-free">🎁 Giro Gratis</button>
         <button id="btn-spin-close" class="btn btn-ghost">Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RULETA DE HABILIDADES ================= -->
+  <div id="abilSpinOverlay" class="hidden">
+    <div class="spin-panel abil-spin-panel">
+      <div class="kicker">Ruleta de habilidades</div>
+      <h2>⚡ ABILITY SPINS</h2>
+      <div class="spin-top">
+        <div class="glass mini">Pity ×50 <b id="aspin-pity">0/50</b></div>
+        <div class="glass mini">Yenes ¥ <b id="aspin-coins">0</b></div>
+        <div class="glass mini">Precio <b>250 ¥</b></div>
+      </div>
+      <div class="reel-window">
+        <div id="areel"></div>
+        <div class="reel-fade top"></div><div class="reel-fade bottom"></div>
+        <div class="reel-marker left"></div><div class="reel-marker right"></div>
+      </div>
+      <div id="aspin-result" class="hidden"></div>
+      <div class="odds">Común 62.5% · Raro 35% · Legendario 2% · Godly 0.495% · Secreto 0.01% · Pity: cada 50 giros garantiza Legendario (95%) o Godly (5%)</div>
+      <div class="spin-buttons">
+        <button id="btn-abil-spin-go" class="btn btn-spin">🎰 Girar habilidad (250 ¥)</button>
+        <button id="btn-abil-spin-close" class="btn btn-ghost">Volver</button>
       </div>
     </div>
   </div>
@@ -779,6 +926,33 @@ for (const row of STYLE_LIST) {
   STYLE_IDS.push(row[0]);
   (STYLES_BY_RARITY[row[2]] = STYLES_BY_RARITY[row[2]] || []).push(row[0]);
 }
+// Estadísticas del estilo (0-100) para mostrar "lo que hace" en la ruleta, como en Volleyball Legends
+const RARITY_TIER = { comun: 0, raro: 1, legendario: 2, godly: 3, secreto: 4, ultra: 4.6, evo: 5 };
+function styleStats(st) {
+  let h = 7;
+  for (let i = 0; i < st.id.length; i++) h = (h * 31 + st.id.charCodeAt(i) + i * 17) >>> 0;
+  const tier = RARITY_TIER[st.rarityKey] || 0;
+  const v = (k, extra) => clamp(Math.round(42 + tier * 9 + (((h >> (k * 3)) & 7) - 3) + (extra || 0)), 30, 99);
+  return [
+    ['saque', 'SAQUE', v(0)],
+    ['remate', 'REMATE', v(1, Math.round(((st.spikeMul || 1) - 1) * 70))],
+    ['set', 'COLOCACIÓN', v(2)],
+    ['bloqueo', 'BLOQUEO', v(3)],
+    ['salto', 'SALTO', v(4, Math.round(((st.jumpMul || 1) - 1) * 60))],
+    ['vel', 'VELOCIDAD', v(5)]
+  ];
+}
+// Ventajas reales del estilo, en etiquetas cortas
+function stylePerks(st) {
+  const out = [];
+  if ((st.jumpMul || 1) > 1) out.push('Salto +' + Math.round((st.jumpMul - 1) * 100) + '%');
+  if ((st.spikeMul || 1) > 1) out.push('Remate +' + Math.round((st.spikeMul - 1) * 100) + '%');
+  if (st.fire) out.push('Estela de fuego');
+  if (st.lightning) out.push('Chispas de rayo');
+  if (st.doubleJump) out.push('Doble salto');
+  if (st.hitstop) out.push('Cámara lenta');
+  return out;
+}
 // Orden de rarezas y probabilidades de cada giro (en %)
 const RARITY_ORDER = ['comun', 'raro', 'legendario', 'godly', 'secreto', 'ultra', 'evo'];
 const SPIN_ODDS = RARITY_ORDER.map((k) => [k, RARITIES[k].weight]);
@@ -821,6 +995,39 @@ const ABILITY_PITY_MAX = 50;   // cada 50 giros de habilidad: Legendario o Godly
 const ABIL_COST = 250;         // precio de un giro de habilidad en yenes (¥)
 const DEFAULT_STYLE = 'hakochi', DEFAULT_ABILITY = 'rolling_thunder';
 function curAbil() { return ABILITIES[save.abilEquipped] || ABILITIES[DEFAULT_ABILITY]; }
+const MAX_SLOTS = 6;           // ranuras máximas de estilos y de habilidades
+// Rellena y corrige las ranuras (slots). La ranura activa marca el estilo y la habilidad equipados.
+function ensureSlots() {
+  save.styleSlotCount = clamp(Number(save.styleSlotCount) || 2, 2, MAX_SLOTS);
+  save.abilSlotCount = clamp(Number(save.abilSlotCount) || 2, 2, MAX_SLOTS);
+  if (!Array.isArray(save.styleSlots)) save.styleSlots = [];
+  if (!Array.isArray(save.abilSlots)) save.abilSlots = [];
+  save.styleSlots.length = save.styleSlotCount;
+  save.abilSlots.length = save.abilSlotCount;
+  for (let i = 0; i < save.styleSlotCount; i++) {
+    const id = save.styleSlots[i];
+    if (!id || !STYLES[id] || !save.owned[id]) save.styleSlots[i] = '';
+  }
+  for (let i = 0; i < save.abilSlotCount; i++) {
+    const id = save.abilSlots[i];
+    if (!id || !ABILITIES[id] || !save.abilOwned[id]) save.abilSlots[i] = '';
+  }
+  save.styleSlot = clamp(Number(save.styleSlot) || 0, 0, save.styleSlotCount - 1);
+  save.abilSlot = clamp(Number(save.abilSlot) || 0, 0, save.abilSlotCount - 1);
+  // Partida guardada antigua (solo "equipped"): el estilo equipado pasa a la ranura activa
+  if (!save.styleSlots[save.styleSlot]) {
+    const eqS = save.owned[save.equipped] ? save.equipped : (save.styleSlots.find(Boolean) || DEFAULT_STYLE);
+    save.styleSlots[save.styleSlot] = eqS;
+  }
+  save.equipped = save.styleSlots[save.styleSlot] || save.styleSlots.find(Boolean) || DEFAULT_STYLE;
+  if (!save.abilSlots[save.abilSlot]) {
+    const eqA = save.abilOwned[save.abilEquipped] ? save.abilEquipped : (save.abilSlots.find(Boolean) || DEFAULT_ABILITY);
+    save.abilSlots[save.abilSlot] = eqA;
+  }
+  save.abilEquipped = save.abilSlots[save.abilSlot] || save.abilSlots.find(Boolean) || DEFAULT_ABILITY;
+}
+// Precio de la siguiente ranura: la 3.ª cuesta 1200 ¥, la 4.ª 2400 ¥, la 5.ª 3600 ¥ y la 6.ª 4800 ¥
+function slotCost(count) { return 1200 * (count - 1); }
 
 /* ---------- 3. Guardado local (pity, estilos, habilidades, boletos) ---------- */
 let save = { pity: 0, tickets: 3, spins: 0, wins: 0, coins: 8400, level: 75, owned: { [DEFAULT_STYLE]: true }, equipped: DEFAULT_STYLE, abilOwned: { [DEFAULT_ABILITY]: true }, abilEquipped: DEFAULT_ABILITY, abilPity: 0 };
@@ -839,6 +1046,7 @@ function loadSave() {
       save.tickets = Math.max(0, Number(save.tickets) || 0);
     }
   } catch (e) { /* localStorage no disponible: seguimos en memoria */ }
+  ensureSlots();
 }
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* nada */ }
@@ -3388,12 +3596,13 @@ function startGame() {
   $('menu').classList.add('hidden');
   $('gameover').classList.add('hidden');
   $('spinOverlay').classList.add('hidden');
+  $('abilSpinOverlay').classList.add('hidden');
   $('hud').classList.remove('hidden');
   hitstopT = 0; shakeT = 0; zoomKick = 0; reachAlpha = 0;
   ability.charge = 0; ability.active = 0; ability.fx = {};  // la habilidad (F) empieza vacía en cada partido
   if (camCtl.shiftLock) setShiftLock(false, true);
   setupServe('p1');
-  updateScoreUI(); updateHudStyle(); updateHudTickets();
+  updateScoreUI(); updateHudStyle(); updateAbilityHud(); updateHudTickets();
   // Quitar el foco del botón: si no, ESPACIO o ENTER vuelven a pulsar "JUGAR"
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   showToast('¡PRIMERO A 25 PUNTOS!', 'plain', 1.3);
@@ -3419,7 +3628,7 @@ function goMenu() {
   mode = 'menu'; spinOpen = false;
   applySceneForMode('menu');
   if (camCtl.shiftLock) setShiftLock(false, true);
-  $('gameover').classList.add('hidden'); $('spinOverlay').classList.add('hidden'); $('hud').classList.add('hidden');
+  $('gameover').classList.add('hidden'); $('spinOverlay').classList.add('hidden'); $('abilSpinOverlay').classList.add('hidden'); $('hud').classList.add('hidden');
   $('menu').classList.remove('hidden');
   resetForMenu(); updateMenuEquipped(); updateStyleCards(); updateHudTickets(); updateServeUI();
 }
@@ -3492,6 +3701,10 @@ function updateHudTickets() {
   $('spin-pity').textContent = (save.pity || 0) + '/' + PITY_MAX;
   $('spin-tickets').textContent = save.tickets || 0;
   $('spin-count').textContent = save.spins || 0;
+  ensureSlots();
+  const sl = $('spin-slots'); if (sl) sl.textContent = save.styleSlotCount + '/' + MAX_SLOTS;
+  const asp = $('aspin-pity'); if (asp) asp.textContent = (save.abilPity || 0) + '/' + ABILITY_PITY_MAX;
+  const asc = $('aspin-coins'); if (asc) asc.textContent = save.coins || 8400;
   const coins = save.coins || 8400;
   $('lobby-coins').textContent = coins >= 1000 ? (coins / 1000).toFixed(1) + 'K' : String(coins);
   $('lobby-level').textContent = save.level || 75;
@@ -3509,14 +3722,17 @@ function updateMenuEquipped() {
 function updateStyleCards() {
   const wrap = $('style-cards');
   wrap.innerHTML = '';
+  ensureSlots();
+  renderStyleSlots();
   let ownedCount = 0;
   for (const id of STYLE_IDS) {
     const st = STYLES[id], owned = !!save.owned[id], eq = save.equipped === id;
+    const slotAt = save.styleSlots.indexOf(id);
     if (owned) ownedCount++;
     const card = document.createElement('div');
     card.className = 'style-card r-' + st.rarityKey + (owned ? ' owned' : ' locked') + (eq ? ' equipped' : '');
     card.innerHTML =
-      '<div class="sc-state">' + (eq ? 'EQUIPADO' : owned ? 'EQUIPAR' : '🔒 BLOQUEADO') + '</div>' +
+      '<div class="sc-state">' + (eq ? 'EQUIPADO' : owned ? (slotAt >= 0 ? 'RANURA ' + (slotAt + 1) : 'EQUIPAR') : '🔒 BLOQUEADO') + '</div>' +
       '<div class="sc-top"><span>' + (owned ? st.icon : '❔') + '</span><span>' + (owned ? st.name : '???') + '</span></div>' +
       '<div class="sc-rar">' + st.rarity + '</div>' +
       '<div class="sc-desc">' + (owned ? st.desc : 'Consíguelo en la Ruleta / Spins.') + '</div>';
@@ -3527,9 +3743,44 @@ function updateStyleCards() {
   if (cnt) cnt.textContent = ownedCount;
   if (tot) tot.textContent = STYLE_IDS.length;
 }
+// Ranuras de estilo: se elige la ranura activa y el estilo que va en cada una
+function renderStyleSlots() {
+  const wrap = $('style-slots'); if (!wrap) return;
+  ensureSlots();
+  const eq = STYLES[save.equipped] || STYLES[DEFAULT_STYLE];
+  let h = '<div class="slot-head">RANURAS DE ESTILO · ' + save.styleSlotCount + '/' + MAX_SLOTS + ' · ESTILO ACTIVO: ' + eq.name.toUpperCase() + '</div><div class="slot-row">';
+  for (let i = 0; i < save.styleSlotCount; i++) {
+    const st = STYLES[save.styleSlots[i]];
+    h += '<button class="slot-btn' + (i === save.styleSlot ? ' active' : '') + (st ? '' : ' empty') + '" type="button" data-style-slot="' + i + '"><i>' + (i + 1) + '</i><span>' + (st ? st.icon : '➕') + '</span><b style="color:' + (st ? st.css : '') + '">' + (st ? st.name : 'Vacía') + '</b></button>';
+  }
+  if (save.styleSlotCount < MAX_SLOTS) h += '<button class="slot-buy" id="btn-buy-style-slot" type="button">➕ Ranura · ' + slotCost(save.styleSlotCount) + ' ¥</button>';
+  else h += '<div class="slot-buy" style="cursor:default;opacity:.7">MÁXIMO ' + MAX_SLOTS + ' RANURAS</div>';
+  h += '</div><div class="slot-hint">Toca una ranura y luego un estilo de tu colección para ponerlo en ella. El estilo de la ranura dorada es el que juegas.</div>';
+  wrap.innerHTML = h;
+}
 function equipStyle(id) {
   if (!save.owned[id]) return;
-  save.equipped = id; persist(); applyStyle();   // applyStyle refresca HUD, tarjetas y colores 3D
+  ensureSlots();
+  save.styleSlots[save.styleSlot] = id;
+  ensureSlots(); persist(); applyStyle();   // applyStyle refresca HUD, tarjetas, ranuras y colores 3D
+}
+// Elige la ranura de estilo activa (la dorada)
+function selectStyleSlot(i) {
+  ensureSlots();
+  save.styleSlot = clamp(i, 0, save.styleSlotCount - 1);
+  if (!save.styleSlots[save.styleSlot]) save.styleSlots[save.styleSlot] = save.equipped || DEFAULT_STYLE;
+  ensureSlots(); persist(); applyStyle();
+}
+// Compra la siguiente ranura de estilo con yenes
+function buyStyleSlot() {
+  ensureSlots();
+  if (save.styleSlotCount >= MAX_SLOTS) return;
+  const cost = slotCost(save.styleSlotCount);
+  if ((save.coins || 0) < cost) { showToast('Te faltan ¥ para otra ranura', 'plain', 1.3); return; }
+  save.coins = (save.coins || 0) - cost; save.styleSlotCount++; save.styleSlots.push(''); save.styleSlot = save.styleSlotCount - 1;
+  ensureSlots(); persist(); updateHudTickets();
+  showToast('➕ RANURA ' + save.styleSlotCount + ' ABIERTA', 'plain', 1);
+  openLobbyPanel('estilos');
 }
 
 /* ----- 37.b Habilidades: lista, equipar y giro de habilidad ----- */
@@ -3541,9 +3792,46 @@ function updateAbilityHud() {
 }
 function equipAbility(id) {
   if (!save.abilOwned || !save.abilOwned[id]) return;
-  save.abilEquipped = id; persist(); updateAbilityHud();
+  ensureSlots();
+  save.abilSlots[save.abilSlot] = id;
+  ensureSlots(); persist(); updateAbilityHud();
   if (!$('lobbyPanel').classList.contains('hidden')) openLobbyPanel('habilidades');
-  showToast('⚡ ' + ABILITIES[id].name.toUpperCase() + ' EQUIPADA', 'plain', 0.9);
+  showToast('⚡ ' + ABILITIES[id].name.toUpperCase() + ' EN RANURA ' + (save.abilSlot + 1), 'plain', 0.9);
+}
+// Elige la ranura de habilidad activa (la dorada)
+function selectAbilSlot(i) {
+  ensureSlots();
+  save.abilSlot = clamp(i, 0, save.abilSlotCount - 1);
+  if (!save.abilSlots[save.abilSlot]) save.abilSlots[save.abilSlot] = save.abilEquipped || DEFAULT_ABILITY;
+  ensureSlots(); persist(); updateAbilityHud();
+  if (!$('lobbyPanel').classList.contains('hidden')) openLobbyPanel('habilidades');
+}
+// Compra la siguiente ranura de habilidad con yenes
+function buyAbilSlot() {
+  ensureSlots();
+  if (save.abilSlotCount >= MAX_SLOTS) return;
+  const cost = slotCost(save.abilSlotCount);
+  if ((save.coins || 0) < cost) { showToast('Te faltan ¥ para otra ranura', 'plain', 1.3); return; }
+  save.coins = (save.coins || 0) - cost; save.abilSlotCount++; save.abilSlots.push(''); save.abilSlot = save.abilSlotCount - 1;
+  ensureSlots(); persist(); updateHudTickets();
+  showToast('➕ RANURA ' + save.abilSlotCount + ' ABIERTA', 'plain', 1);
+  openLobbyPanel('habilidades');
+}
+// Cambia la habilidad activa en partida (ranuras): teclas 1-6 o tocar la barra de habilidad en móvil
+function cycleAbilSlot(next) {
+  ensureSlots();
+  if (next != null) {
+    if (next >= save.abilSlotCount || !save.abilSlots[next] || next === save.abilSlot) return;
+    save.abilSlot = next;
+  } else {
+    if (save.abilSlotCount <= 1) return;
+    let i = save.abilSlot, found = -1;
+    for (let n = 0; n < save.abilSlotCount; n++) { i = (i + 1) % save.abilSlotCount; if (save.abilSlots[i]) { if (i !== save.abilSlot) found = i; break; } }
+    if (found < 0) return;
+    save.abilSlot = found;
+  }
+  ensureSlots(); persist(); updateAbilityHud();
+  showToast('⚡ ' + curAbil().name.toUpperCase(), 'plain', 0.8);
 }
 // Giro de habilidad: cuesta 250 ¥, con las probabilidades de Volleyball Legends y pity cada 50 giros
 function rollAbility() {
@@ -3555,28 +3843,105 @@ function rollAbility() {
   const res = pool[Math.floor(Math.random() * pool.length)] || DEFAULT_ABILITY;
   const isNew = !(save.abilOwned && save.abilOwned[res]);
   save.abilOwned = save.abilOwned || {}; save.abilOwned[res] = true;
-  save.abilEquipped = res;
+  ensureSlots();
+  save.abilSlots[save.abilSlot] = res;     // la habilidad nueva va a la ranura activa
+  ensureSlots();
   return { res: res, isNew: isNew };
 }
-function spinAbility() {
+// --- Ruleta de habilidad: carrete y tarjeta de resultado con lo que hace (como en Volleyball Legends) ---
+let abilSpinning = false;
+function randomAbilityOfRarity(rk) {
+  const pool = ABILITY_IDS.filter((id) => ABILITIES[id].rarityKey === rk);
+  return pool[Math.floor(Math.random() * pool.length)] || DEFAULT_ABILITY;
+}
+function weightedRandomAbility() { return randomAbilityOfRarity(rollRarity(ABILITY_ODDS)); }
+function setAbilSpinButtons(enabled) { $('btn-abil-spin-go').disabled = !enabled; $('btn-abil-spin-close').disabled = !enabled; }
+// Etiquetas con lo que hace la habilidad
+function abilPerks(a) {
+  const fx = a.fx || {}, out = [];
+  if (fx.speed) out.push('Velocidad +' + Math.round(fx.speed * 100) + '%');
+  if (fx.jump) out.push('Salto +' + Math.round(fx.jump * 100) + '%');
+  if (fx.spike) out.push('Remate +' + Math.round(fx.spike * 100) + '%');
+  if (fx.dive) out.push('Palomita sin espera');
+  if (fx.airJump) out.push('Salto en el aire');
+  if (fx.air) out.push('Control en el aire');
+  if (fx.extraTouch) out.push('Toque extra');
+  if (fx.ground) out.push('Caída instantánea');
+  if (fx.pull) out.push('Atrae el balón');
+  if (fx.bump) out.push('Voleo alto');
+  if (fx.set) out.push('Colocación flotante');
+  return out;
+}
+function updateAbilSpinUI() {
+  ensureSlots();
+  const c = $('aspin-coins'); if (c) c.textContent = save.coins || 0;
+  const p = $('aspin-pity'); if (p) p.textContent = (save.abilPity || 0) + '/' + ABILITY_PITY_MAX;
+  setAbilSpinButtons(!abilSpinning);
+}
+function doAbilitySpin() {
+  if (abilSpinning || mode === 'game') return;
   if ((save.coins || 0) < ABIL_COST) { showToast('Te faltan ¥ para girar una habilidad', 'plain', 1.4); return; }
   save.coins = (save.coins || 0) - ABIL_COST;
+  abilSpinning = true;
   const roll = rollAbility();
+  const slotNo = save.abilSlot + 1;
   persist(); updateAbilityHud(); updateHudTickets();
-  openLobbyPanel('habilidades');
-  const a = ABILITIES[roll.res], el = $('abil-result');
-  if (el) {
-    el.className = 'r-' + a.rarityKey;
-    el.style.cssText = 'padding:12px 18px;border-radius:16px;max-width:460px;margin:12px auto 0;text-align:center;animation:pop .35s cubic-bezier(.2,1.7,.4,1)';
-    el.innerHTML = '<div class="sr-rarity">' + a.rarity + (roll.isNew ? ' · ¡NUEVO!' : '') + '</div>' +
-      '<div class="sr-name">' + a.icon + ' ' + a.name + '</div><div class="sr-desc">' + a.desc + '</div>';
-  }
-  showToast('🎰 ¡' + a.name.toUpperCase() + '!', 'plain', 1.0);
+  // Carrete: 28 habilidades aleatorias y el resultado real al final
+  const items = [];
+  for (let i = 0; i < 28; i++) items.push(weightedRandomAbility());
+  items.push(roll.res);
+  const reel = $('areel');
+  reel.innerHTML = items.map((id) => { const a = ABILITIES[id]; return '<div class="reel-item r-' + a.rarityKey + '"><span class="reel-ico">' + a.icon + '</span><span>' + a.name + '</span><small>' + a.rarity + '</small></div>'; }).join('');
+  reel.style.transition = 'none'; reel.style.transform = 'translateY(0px)'; void reel.offsetHeight;
+  const resEl = $('aspin-result'); resEl.className = 'hidden'; resEl.innerHTML = '';
+  updateAbilSpinUI();
+  requestAnimationFrame(() => {
+    reel.style.transition = 'transform 2.8s cubic-bezier(.12,.72,.08,1)';
+    reel.style.transform = 'translateY(' + (-(items.length - 1) * REEL_STEP) + 'px)';
+  });
+  setTimeout(() => {
+    abilSpinning = false;
+    const a = ABILITIES[roll.res];
+    const perks = abilPerks(a).map((p) => '<span class="sr-perk">' + p + '</span>').join('');
+    resEl.className = 'r-' + a.rarityKey;
+    resEl.innerHTML =
+      '<div class="sr-rarity">' + a.rarity + (roll.isNew ? ' · ¡NUEVO!' : '') + '</div>' +
+      '<div class="sr-name">' + a.icon + ' ' + a.name + '</div>' +
+      '<div class="sr-desc">' + a.desc + '</div>' +
+      (perks ? '<div class="sr-perks">' + perks + '</div>' : '') +
+      '<div class="sr-perks"><span class="sr-perk">Se carga con ' + ABILITY_TOUCHES + ' toques</span><span class="sr-perk">Se activa con F o botón HABILIDAD</span></div>' +
+      '<div class="sr-slot">✓ EQUIPADA EN RANURA ' + slotNo + '</div>';
+    updateAbilSpinUI(); updateAbilityHud();
+    if (!$('lobbyPanel').classList.contains('hidden')) openLobbyPanel('habilidades');
+  }, 2900);
 }
-// HTML del panel Habilidades: habilidad equipada, lista de las 14 habilidades y botón de giro
+function openAbilSpins() {
+  if (mode === 'game') return;
+  closeLobbyPanel();
+  spinOpen = true;
+  $('abilSpinOverlay').classList.remove('hidden');
+  updateAbilSpinUI();
+  const resEl = $('aspin-result'); if (resEl) { resEl.className = 'hidden'; resEl.innerHTML = ''; }
+  const reel = $('areel');
+  if (!abilSpinning) {
+    reel.style.transition = 'none'; reel.style.transform = 'translateY(0px)';
+    reel.innerHTML = '<div class="reel-item r-secreto"><span class="reel-ico">⚡</span><span>¡GIRA!</span><small>Habilidad</small></div>';
+  }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+// HTML del panel Habilidades: ranuras, habilidad equipada, lista de las 14 habilidades y botón de ruleta
 function abilitiesHTML() {
   const ab = curAbil(), owned = save.abilOwned || {};
-  let h = '<div class="equipped-banner" style="margin:0 auto 12px">' +
+  ensureSlots();
+  let h = '<div class="slot-wrap"><div class="slot-head">RANURAS DE HABILIDAD · ' + save.abilSlotCount + '/' + MAX_SLOTS + ' · HABILIDAD ACTIVA: ' + ab.name.toUpperCase() + '</div><div class="slot-row">';
+  for (let i = 0; i < save.abilSlotCount; i++) {
+    const a = ABILITIES[save.abilSlots[i]];
+    h += '<button class="slot-btn' + (i === save.abilSlot ? ' active' : '') + (a ? '' : ' empty') + '" type="button" data-abil-slot="' + i + '"><i>' + (i + 1) + '</i><span>' + (a ? a.icon : '➕') + '</span><b style="color:' + (a ? a.css : '') + '">' + (a ? a.name : 'Vacía') + '</b></button>';
+  }
+  if (save.abilSlotCount < MAX_SLOTS) h += '<button class="slot-buy" id="btn-buy-abil-slot" type="button">➕ Ranura · ' + slotCost(save.abilSlotCount) + ' ¥</button>';
+  else h += '<div class="slot-buy" style="cursor:default;opacity:.7">MÁXIMO ' + MAX_SLOTS + ' RANURAS</div>';
+  h += '</div><div class="slot-hint">Toca una ranura y luego una habilidad para ponerla en ella. En partida cambia de habilidad con 1-' + save.abilSlotCount + ' (o tocando la barra de habilidad en móvil).</div></div>';
+  h += '<div class="equipped-banner" style="margin:0 auto 12px">' +
     '<span class="badge" style="color:' + ab.css + ';border:1px solid ' + ab.css + '">' + ab.rarity.toUpperCase() + '</span>' +
     '<span style="font-size:20px">' + ab.icon + '</span><b style="color:' + ab.css + '">' + ab.name + '</b>' +
     '<span style="color:#b9c8ea;font-weight:600;font-size:12px">· ' + ab.desc + '</span></div>';
@@ -3584,16 +3949,16 @@ function abilitiesHTML() {
   h += '<div id="abil-cards">';
   for (const id of ABILITY_IDS) {
     const a = ABILITIES[id], has = !!owned[id], eq = save.abilEquipped === id;
+    const slotAt = save.abilSlots.indexOf(id);
     h += '<div class="abil-card r-' + a.rarityKey + (has ? ' owned' : ' locked') + (eq ? ' equipped' : '') + '" data-abil="' + id + '">' +
-      '<div class="sc-state">' + (eq ? 'EQUIPADA' : has ? 'EQUIPAR' : '🔒') + '</div>' +
+      '<div class="sc-state">' + (eq ? 'EQUIPADA' : has ? (slotAt >= 0 ? 'RANURA ' + (slotAt + 1) : 'EQUIPAR') : '🔒') + '</div>' +
       '<div class="sc-top"><span>' + a.icon + '</span><span>' + (has ? a.name : '???') + '</span></div>' +
       '<div class="sc-rar">' + a.rarity + '</div>' +
       '<div class="sc-desc">' + (has ? a.desc : 'Consíguela en el giro de habilidad.') + '</div></div>';
   }
   h += '</div>';
-  h += '<div id="abil-result" class="hidden"></div>';
   h += '<div class="spin-buttons" style="margin-top:12px">' +
-    '<button id="btn-abil-spin" class="btn btn-spin" type="button">🎰 Girar habilidad (' + ABIL_COST + ' ¥)</button>' +
+    '<button id="btn-abil-spin" class="btn btn-spin" type="button">🎰 Abrir ruleta de habilidad (' + ABIL_COST + ' ¥)</button>' +
     '<span class="glass mini" style="align-self:center">Tienes <b>' + (save.coins || 0) + '</b> ¥ · Pity <b>' + (save.abilPity || 0) + '/' + ABILITY_PITY_MAX + '</b></span></div>';
   h += '<p class="odds" style="margin-top:8px">Común 62.5% · Raro 35% · Legendario 2% · Godly 0.495% · Secreto 0.01%. Cada 50 giros: Legendario 95% o Godly 5%.</p>';
   return h;
@@ -3669,11 +4034,16 @@ function doSpin(free) {
   setTimeout(() => {
     spinning = false;
     const st = STYLES[roll.res];
+    const perks = stylePerks(st).map((p) => '<span class="sr-perk">' + p + '</span>').join('');
+    const statHtml = styleStats(st).map((s) => '<div class="sr-stat"><span>' + s[1] + '</span><div class="sr-bar"><i style="width:' + s[2] + '%"></i></div><b>' + s[2] + '</b></div>').join('');
     resEl.className = 'r-' + st.rarityKey;
     resEl.innerHTML =
       '<div class="sr-rarity">' + st.rarity + (roll.pity ? ' · ¡PITY!' : '') + (roll.isNew ? ' · ¡NUEVO!' : '') + '</div>' +
       '<div class="sr-name">' + st.icon + ' ' + st.name + '</div>' +
-      '<div class="sr-desc">' + st.desc + '</div>';
+      '<div class="sr-desc">' + st.desc + '</div>' +
+      (perks ? '<div class="sr-perks">' + perks + '</div>' : '') +
+      '<div class="sr-stats">' + statHtml + '</div>' +
+      '<div class="sr-slot">✓ EQUIPADO EN RANURA ' + (save.styleSlot + 1) + '</div>';
     equipStyle(roll.res);
     setSpinButtons(true);
     updateHudTickets();
@@ -3683,6 +4053,7 @@ function doSpin(free) {
 function openSpins() {
   if (mode === 'game') return;
   spinOpen = true;
+  $('abilSpinOverlay').classList.add('hidden');
   $('spinOverlay').classList.remove('hidden');
   updateHudTickets();
   setSpinButtons(!spinning);
@@ -3696,9 +4067,10 @@ function openSpins() {
 }
 
 function closeSpins() {
-  if (spinning) return;
+  if (spinning || abilSpinning) return;
   spinOpen = false;
   $('spinOverlay').classList.add('hidden');
+  $('abilSpinOverlay').classList.add('hidden');
   updateMenuEquipped(); updateStyleCards(); updateHudTickets();
 }
 </script>
@@ -4159,6 +4531,7 @@ window.addEventListener('keydown', (e) => {
     case 'KeyF': p1AbilityInput(); break;                       // habilidad (cuando la barra está llena)
     case 'ShiftLeft': case 'ShiftRight': toggleShiftLock(); break;                 // Shift Lock: cámara libre con el ratón
     case 'KeyL': case 'KeyE': p1BlockInput(); break;            // salto de bloqueo rápido
+    case 'Digit1': case 'Digit2': case 'Digit3': case 'Digit4': case 'Digit5': case 'Digit6': cycleAbilSlot(Number(code.slice(5)) - 1); break;   // cambia de ranura de habilidad
   }
 });
 window.addEventListener('keyup', (e) => { keys[keyCodeOf(e)] = false; });
@@ -4232,7 +4605,7 @@ const LOBBY_PANELS = {
   } },
   carrera: { title: 'CARRERA', html: () => '<h3>Nivel ' + (save.level || 75) + '</h3><div class="row"><span>Partidos ganados</span><b>' + (save.wins || 0) + '</b></div><div class="row"><span>Giros realizados</span><b>' + (save.spins || 0) + '</b></div><div class="row"><span>Estilo equipado</span><b>' + STYLES[save.equipped].name + '</b></div>' },
   clan: { title: 'CLAN', html: () => '<h3>Clanes</h3><p>Próximamente: crea tu clan, invita amigos y sube en la tabla de clanes.</p>' },
-  ajustes: { title: 'AJUSTES', html: () => '<h3>Controles</h3><div class="row"><span>Mover</span><b>W A S D</b></div><div class="row"><span>Saltar</span><b>Espacio</b></div><div class="row"><span>Voleo / remate</span><b>Clic izq. · J · K</b></div><div class="row"><span>Colocación / bloqueo</span><b>Q</b></div><div class="row"><span>Palomita</span><b>C · Ctrl</b></div><div class="row"><span>Shift Lock</span><b>Shift o Esc</b></div><div class="row"><span>Zoom en Shift Lock</span><b>Rueda del ratón</b></div><div class="row"><span>Habilidad</span><b>F</b></div><h3>Móvil (táctil)</h3><div class="row"><span>Mover</span><b>Joystick izquierdo</b></div><div class="row"><span>Golpear / saque</span><b>Botón 🏐</b></div><div class="row"><span>Saltar / colocar / bloqueo</span><b>Botones en pantalla</b></div><div class="row"><span>Palomita / habilidad</span><b>Botones en pantalla</b></div><div class="row"><span>Apuntar o girar cámara</span><b>Arrastra el dedo en la cancha</b></div><h3>Mando (Switch, Xbox, PS5)</h3><div class="row"><span>Mover</span><b>Stick izq. o cruceta</b></div><div class="row"><span>Apuntar / girar cámara</span><b>Stick derecho</b></div><div class="row"><span>Saltar</span><b>A / ✕ (PS)</b></div><div class="row"><span>Golpear / saque</span><b>X / □ (PS)</b></div><div class="row"><span>Colocar</span><b>B / ○ (PS)</b></div><div class="row"><span>Bloqueo</span><b>Y / △ (PS)</b></div><div class="row"><span>Palomita</span><b>RB / R1</b></div><div class="row"><span>Habilidad</span><b>RT / R2</b></div><div class="row"><span>Shift Lock</span><b>LB / L1</b></div><p style="margin-top:10px">En Shift Lock el ratón queda atrapado en el centro y la cámara gira con él, como en Volleyball Legends. En el móvil, juega con el teléfono en horizontal.</p>' }
+  ajustes: { title: 'AJUSTES', html: () => '<h3>Controles</h3><div class="row"><span>Mover</span><b>W A S D</b></div><div class="row"><span>Saltar</span><b>Espacio</b></div><div class="row"><span>Voleo / remate</span><b>Clic izq. · J · K</b></div><div class="row"><span>Colocación / bloqueo</span><b>Q</b></div><div class="row"><span>Palomita</span><b>C · Ctrl</b></div><div class="row"><span>Shift Lock</span><b>Shift o Esc</b></div><div class="row"><span>Zoom en Shift Lock</span><b>Rueda del ratón</b></div><div class="row"><span>Habilidad</span><b>F</b></div><div class="row"><span>Cambiar habilidad (ranuras)</span><b>1-6</b></div><h3>Móvil (táctil)</h3><div class="row"><span>Mover</span><b>Joystick izquierdo</b></div><div class="row"><span>Golpear / saque</span><b>Botón 🏐</b></div><div class="row"><span>Saltar / colocar / bloqueo</span><b>Botones en pantalla</b></div><div class="row"><span>Palomita / habilidad</span><b>Botones en pantalla</b></div><div class="row"><span>Cambiar habilidad</span><b>Toca la barra de habilidad</b></div><div class="row"><span>Apuntar o girar cámara</span><b>Arrastra el dedo en la cancha</b></div><h3>Mando (Switch, Xbox, PS5)</h3><div class="row"><span>Mover</span><b>Stick izq. o cruceta</b></div><div class="row"><span>Apuntar / girar cámara</span><b>Stick derecho</b></div><div class="row"><span>Saltar</span><b>A / ✕ (PS)</b></div><div class="row"><span>Golpear / saque</span><b>X / □ (PS)</b></div><div class="row"><span>Colocar</span><b>B / ○ (PS)</b></div><div class="row"><span>Bloqueo</span><b>Y / △ (PS)</b></div><div class="row"><span>Palomita</span><b>RB / R1</b></div><div class="row"><span>Habilidad</span><b>RT / R2</b></div><div class="row"><span>Shift Lock</span><b>LB / L1</b></div><p style="margin-top:10px">En Shift Lock el ratón queda atrapado en el centro y la cámara gira con él, como en Volleyball Legends. En el móvil, juega con el teléfono en horizontal.</p>' }
 };
 function openLobbyPanel(name) {
   const wrap = $('lobbyPanel');
@@ -4254,6 +4627,9 @@ $('btn-free').addEventListener('click', () => { openSpins(); requestAnimationFra
 $('btn-spin').addEventListener('click', () => doSpin(false));
 $('btn-spin-free').addEventListener('click', () => doSpin(true));
 $('btn-spin-close').addEventListener('click', closeSpins);
+$('btn-abil-spin-go').addEventListener('click', doAbilitySpin);
+$('btn-abil-spin-close').addEventListener('click', closeSpins);
+$('abil-head').addEventListener('click', () => { if (mode === 'game' && !spinOpen) cycleAbilSlot(null); });   // en móvil: toca la barra para cambiar de habilidad
 $('btn-again').addEventListener('click', startGame);
 $('btn-menu').addEventListener('click', goMenu);
 $('btn-lobby').addEventListener('click', (e) => { e.currentTarget.blur(); goMenu(); });
@@ -4261,11 +4637,22 @@ $('lp-close').addEventListener('click', closeLobbyPanel);
 $('lobbyPanel').addEventListener('click', (e) => { if (e.target === $('lobbyPanel')) closeLobbyPanel(); });
 $('btn-styles').addEventListener('click', () => openLobbyPanel('estilos'));
 $('btn-styles-shop').addEventListener('click', () => { closeLobbyPanel(); openSpins(); });
-// Panel Habilidades: clic en una habilidad para equiparla y botón para girar una nueva
+// Panel Habilidades: ranuras, tarjetas y botón de ruleta
 $('panel-info').addEventListener('click', (e) => {
-  const card = e.target.closest ? e.target.closest('[data-abil]') : null;
+  const t = e.target; if (!t || !t.closest) return;
+  const card = t.closest('[data-abil]');
   if (card) { equipAbility(card.dataset.abil); return; }
-  if (e.target.closest && e.target.closest('#btn-abil-spin')) spinAbility();
+  const slot = t.closest('[data-abil-slot]');
+  if (slot) { selectAbilSlot(Number(slot.dataset.abilSlot)); return; }
+  if (t.closest('#btn-abil-spin')) openAbilSpins();
+  else if (t.closest('#btn-buy-abil-slot')) buyAbilSlot();
+});
+// Panel Estilos: ranuras de estilo y compra de ranura
+$('lobbyPanel').addEventListener('click', (e) => {
+  const t = e.target; if (!t || !t.closest) return;
+  const slot = t.closest('[data-style-slot]');
+  if (slot) { selectStyleSlot(Number(slot.dataset.styleSlot)); return; }
+  if (t.closest('#btn-buy-style-slot')) buyStyleSlot();
 });
 document.querySelectorAll('.dock-btn[data-panel]').forEach((b) => b.addEventListener('click', () => openLobbyPanel(b.dataset.panel)));
 
@@ -4284,10 +4671,14 @@ window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
 // Estado del joystick táctil y del stick del mando (se lee en updateP1 como si fuera WASD)
 const touchMove = { active: false, id: null, x: 0, y: 0 };
 const padMove = { x: 0, y: 0 };
-let padPrev = [], padOn = false;
-// ¿Es un dispositivo táctil sin ratón (móvil, tablet)? Entonces se muestran los controles en pantalla
+let padPrev = [], padOn = false, sawTouch = false;
+// ¿Es un dispositivo táctil (móvil, tablet)? Entonces se muestran los controles en pantalla.
+// También vale cualquier toque real, o abrir el juego con ?touch=1 para probarlo en un PC.
 function isTouchUI() {
+  if (/[?&]touch=1/.test(location.search)) return true;
+  if (sawTouch) return true;
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches) return true;
+  if ('ontouchstart' in window && navigator.maxTouchPoints > 0) return true;
   return navigator.maxTouchPoints > 0 && !(window.matchMedia && matchMedia('(any-pointer: fine)').matches);
 }
 // Activa las clases del cuerpo: controles táctiles y aviso de girar el teléfono
@@ -4299,32 +4690,55 @@ function updateDeviceModes() {
 updateDeviceModes();
 window.addEventListener('resize', updateDeviceModes);
 window.addEventListener('orientationchange', () => setTimeout(updateDeviceModes, 150));
+// Si llega cualquier toque real, se activan los controles táctiles aunque la detección falle
+window.addEventListener('touchstart', () => { if (!sawTouch) { sawTouch = true; updateDeviceModes(); } }, { passive: true, capture: true });
 
-// --- Joystick táctil (abajo a la izquierda) ---
-const stickEl = $('t-stick'), knobEl = $('t-knob');
+// --- Joystick táctil flotante (abajo a la izquierda) ---
+// La mitad izquierda de la pantalla es la zona del joystick: al tocar ahí, el joystick salta bajo el dedo.
+const stickEl = $('t-stick'), knobEl = $('t-knob'), stickZone = $('t-zone');
+function stickHome() {
+  stickEl.style.left = ''; stickEl.style.top = ''; stickEl.style.right = ''; stickEl.style.bottom = ''; stickEl.style.transform = '';
+}
+function stickMoveTo(x, y) {
+  const r = stickEl.getBoundingClientRect(), half = (r.width || 112) / 2;
+  stickEl.style.left = clamp(x, half + 4, window.innerWidth - half - 4) + 'px';
+  stickEl.style.top = clamp(y, half + 4, window.innerHeight - half - 4) + 'px';
+  stickEl.style.right = 'auto'; stickEl.style.bottom = 'auto'; stickEl.style.transform = 'translate(-50%,-50%)';
+}
 function stickSet(t) {
   const r = stickEl.getBoundingClientRect();
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * 0.36;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * 0.34;
   let dx = (t.clientX - cx) / R, dy = (t.clientY - cy) / R;
   const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
   touchMove.x = dx; touchMove.y = dy;
   knobEl.style.transform = 'translate(' + (dx * R).toFixed(1) + 'px,' + (dy * R).toFixed(1) + 'px)';
 }
-stickEl.addEventListener('touchstart', (e) => {
-  e.preventDefault();
-  const t = e.changedTouches[0]; touchMove.active = true; touchMove.id = t.identifier; stickSet(t);
-}, { passive: false });
-stickEl.addEventListener('touchmove', (e) => {
-  e.preventDefault();
-  for (const t of e.changedTouches) if (t.identifier === touchMove.id) stickSet(t);
-}, { passive: false });
-function stickEnd(e) {
-  for (const t of e.changedTouches) if (t.identifier === touchMove.id) {
-    touchMove.active = false; touchMove.x = 0; touchMove.y = 0; knobEl.style.transform = 'translate(0,0)';
-  }
+function stickDown(e) {
+  if (mode !== 'game' || spinOpen) return;
+  if (e.cancelable) e.preventDefault();
+  touchMove.active = true; touchMove.id = e.pointerId;
+  if (e.currentTarget === stickZone) stickMoveTo(e.clientX, e.clientY);   // el joystick aparece donde tocas
+  stickSet(e);
+  stickEl.classList.add('on');
+  if (e.pointerType === 'touch' && !sawTouch) { sawTouch = true; updateDeviceModes(); }
 }
-stickEl.addEventListener('touchend', stickEnd);
-stickEl.addEventListener('touchcancel', stickEnd);
+function stickMove(e) {
+  if (!touchMove.active || e.pointerId !== touchMove.id) return;
+  if (e.cancelable) e.preventDefault();
+  stickSet(e);
+}
+function stickUp(e) {
+  if (!touchMove.active || (e.pointerId != null && e.pointerId !== touchMove.id)) return;
+  touchMove.active = false; touchMove.id = null; touchMove.x = 0; touchMove.y = 0;
+  knobEl.style.transform = 'translate(0,0)';
+  stickHome(); stickEl.classList.remove('on');
+}
+stickEl.addEventListener('pointerdown', stickDown);
+stickZone.addEventListener('pointerdown', stickDown);
+window.addEventListener('pointermove', stickMove, { passive: false });
+window.addEventListener('pointerup', stickUp);
+window.addEventListener('pointercancel', stickUp);
+window.addEventListener('blur', () => stickUp({ pointerId: null }));
 
 // --- Botones táctiles de acción (abajo a la derecha) ---
 const TOUCH_ACTS = { hit: p1PrimaryInput, jump: p1JumpInput, set: p1QInput, dive: p1DashInput, block: p1BlockInput, abil: p1AbilityInput };
@@ -4442,6 +4856,7 @@ function applyServerSave(d) {
   save.pity = clamp(Number(save.pity) || 0, 0, PITY_MAX - 1);
   save.abilPity = clamp(Number(save.abilPity) || 0, 0, ABILITY_PITY_MAX - 1);
   save.tickets = Math.max(0, Number(save.tickets) || 0);
+  ensureSlots();
 }
 // Refresca toda la interfaz después de cambiar la partida guardada
 function refreshAfterSaveChange() {
